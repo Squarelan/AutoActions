@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using CodectoryCore;
 using Microsoft.Win32;
 
 namespace AutoActions.Threading
@@ -40,7 +39,7 @@ namespace AutoActions.Threading
             lock (_lockThreadAcces)
             {
                    _lastWakeup = DateTime.Now;
-                NewLog?.BeginInvoke(this, "Waking up...", null, null);
+                NewLog?.Invoke(this, "Waking up...");
                 if (IsActive)
                     InternalStartThreads();
             }
@@ -50,7 +49,7 @@ namespace AutoActions.Threading
         {
             lock (_lockThreadAcces)
             {
-                NewLog?.BeginInvoke(this, "Going to sleep...", null, null);
+                NewLog?.Invoke(this, "Going to sleep...");
 
                 InternalStopThreads();
             }
@@ -83,10 +82,10 @@ namespace AutoActions.Threading
             {
                 if (IsActive)
                     return;
-                NewLog?.BeginInvoke(this, "Starting threads...", null, null);
+                NewLog?.Invoke(this, "Starting threads...");
 
                 InternalStartThreads();
-                NewLog?.BeginInvoke(this, "Threads started.", null, null);
+                NewLog?.Invoke(this, "Threads started.");
 
                 IsActive = true;
             }
@@ -111,12 +110,12 @@ namespace AutoActions.Threading
         }
         private void InternalStopThreads()
         {
-            NewLog?.BeginInvoke(this, "Stopping threads...", null, null);
+            NewLog?.Invoke(this, "Stopping threads...");
 
             foreach (IManagedThread thread in ManagedThreds)
                 if (thread.ManagedThreadIsActive)
                     thread.StopManagedThread();
-            NewLog?.BeginInvoke(this, "Threads stopped.", null, null);
+            NewLog?.Invoke(this, "Threads stopped.");
         }
     }
 }

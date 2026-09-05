@@ -17,7 +17,7 @@ namespace AutoActions.Profiles.Actions
     [JsonObject(MemberSerialization.OptIn)]
     public class DisplayAction : ProfileActionBase
     {
-        public override bool CanSave => (!ChangeResolution || Resolution != null) && (!ChangeRefreshRate || RefreshRate != 0) && (!ChangeColorDepth || ColorDepth !=  ColorDepth.BPCUnkown);
+        public override bool CanSave => (!ChangeResolution || Resolution != default) && (!ChangeRefreshRate || RefreshRate != 0) && (!ChangeColorDepth || ColorDepth !=  ColorDepth.BPCUnkown);
         public override string CannotSaveMessage => ProjectLocales.MessageInvalidSettings;
         public List<Display> AllDisplays
         {

@@ -8,7 +8,7 @@
              xmlns:info="clr-namespace:AutoActions.Info"
              xmlns:thm="clr-namespace:AutoActions.Theming"
              xmlns:tb="http://www.hardcodet.net/taskbar"
-             xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+            
              xmlns:system="clr-namespace:System;assembly=mscorlib"
              xmlns:pres="clr-namespace:AutoActions.ProjectResources;assembly=AutoActions.ProjectResources"
 

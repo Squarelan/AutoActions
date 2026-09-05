@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net48</TargetFramework>
-    <LangVersion>7.3</LangVersion>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
     <UseWPF>true</UseWPF>
     <Platforms>x64;x86</Platforms>
     <PlatformTarget>$(Platform)</PlatformTarget>
@@ -16,6 +16,7 @@
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
     <!-- App.xaml must stay a Page: the app ships a hand-written [STAThread] Main()
          (single-instance mutex + language setup) in App.xaml.cs instead of a
          generated entry point. -->
@@ -49,9 +50,6 @@
     <Reference Include="CodectoryCore">
       <HintPath>..\Externals\CodectoryCore.dll</HintPath>
     </Reference>
-    <Reference Include="CodectoryCore.Logging">
-      <HintPath>..\Externals\CodectoryCore.Logging.dll</HintPath>
-    </Reference>
     <Reference Include="CodectoryCore.UI.Wpf">
       <HintPath>..\Externals\CodectoryCore.UI.Wpf.dll</HintPath>
     </Reference>
@@ -61,27 +59,17 @@
     <Reference Include="CodectoryCore.Windows.FileSystem">
       <HintPath>..\Externals\CodectoryCore.Windows.FileSystem.dll</HintPath>
     </Reference>
-    <Reference Include="System.Windows.Interactivity">
-      <HintPath>..\Externals\System.Windows.Interactivity.dll</HintPath>
-    </Reference>
-    <Reference Include="Windows">
-      <HintPath>..\Externals\Windows.winmd</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="System.Management" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="ControlzEx" Version="5.0.1" />
-    <PackageReference Include="GithubSharp.Core" Version="0.0.5.1" />
-    <PackageReference Include="GithubSharp.Plugins.All" Version="0.0.5.1" />
-    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
-    <PackageReference Include="Microsoft.PowerShell.5.ReferenceAssemblies" Version="1.1.0" />
-    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.39" />
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
+    
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.158" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <PackageReference Include="Octokit" Version="0.50.0" />
-    <PackageReference Include="System.ComponentModel.Annotations" Version="4.6.0" />
-    <PackageReference Include="System.Drawing.Common" Version="6.0.0" />
+    
+    <PackageReference Include="System.Management" Version="10.0.11" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
     <PackageReference Include="WPF-UI.Abstractions" Version="4.3.0" />
   </ItemGroup>

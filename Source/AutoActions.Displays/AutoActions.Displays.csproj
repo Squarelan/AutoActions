@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
-    <LangVersion>7.3</LangVersion>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <UseWPF>true</UseWPF>
     <Platforms>x64;x86</Platforms>
     <PlatformTarget>$(Platform)</PlatformTarget>
     <RootNamespace>AutoActions.Displays</RootNamespace>
@@ -10,6 +11,7 @@
     <Deterministic>true</Deterministic>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -32,14 +34,19 @@
     <Reference Include="CodectoryCore.UI.Wpf">
       <HintPath>..\Externals\CodectoryCore.UI.Wpf.dll</HintPath>
     </Reference>
-    <Reference Include="WindowsBase" />
-    <Reference Include="System.Management" />
+    <!-- net35/net45 packages no longer restore on modern .NET; the DLLs are
+         vendored (pure P/Invoke wrappers, load via the compat shim). -->
+    <Reference Include="CCDWrapper">
+      <HintPath>..\Externals\CCDWrapper.dll</HintPath>
+    </Reference>
+    <Reference Include="NvAPIWrapper">
+      <HintPath>..\Externals\NvAPIWrapper.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="CCDWrapper" Version="1.0.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
-    <PackageReference Include="NvAPIWrapper.Net" Version="0.8.1.101" />
+    
   </ItemGroup>
 
   <ItemGroup>

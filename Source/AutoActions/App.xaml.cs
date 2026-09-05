@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Diagnostics;
 using System.Linq;
@@ -31,6 +30,16 @@ namespace AutoActions
             {
                 var application = new App();
                 application.InitializeComponent();
+                // Last-resort logging: the app previously had NO global handlers, so
+                // unhandled exceptions vanished silently or killed the process with
+                // no trace in the log file.
+                AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+                    Globals.Logs.AddException(e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString() ?? "Unknown non-exception failure"));
+                application.DispatcherUnhandledException += (s, e) =>
+                {
+                    Globals.Logs.AddException(e.Exception);
+                    e.Handled = true; // keep the tray app alive; a UI hiccup must not kill HDR/audio automation
+                };
                 // Pick the UI theme from the current Windows setting before any window
                 // is shown. Dark overrides are layered on top of the (light) defaults.
                 ApplyWindowsTheme(application);

@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -53,10 +54,15 @@ namespace AutoActions.Updater
             if (download)
             {
                 Console.WriteLine($"Downloading from {path}...");
-                using (WebClient myWebClient = new WebClient())
+                // WebClient is obsolete on modern .NET; HttpClient with TLS 1.2+
+                // defaults replaces it (sync-over-async is fine for this console tool).
+                using (var httpClient = new HttpClient())
+                using (var response = httpClient.GetAsync(path).GetAwaiter().GetResult())
                 {
-                    // Download the Web resource and save it into the current filesystem folder.
-                    myWebClient.DownloadFile(path, updateZip);
+                    response.EnsureSuccessStatusCode();
+                    using (var stream = response.Content.ReadAsStreamAsync().GetAwaiter().GetResult())
+                    using (var file = File.Create(updateZip))
+                        stream.CopyTo(file);
                 }
                 Console.WriteLine($"Finished download.");
 

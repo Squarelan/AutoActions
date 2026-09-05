@@ -4,8 +4,6 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Management.Automation;
-using System.Security.Permissions;
 using System.Security.Principal;
 
 using Windows.Management.Deployment;

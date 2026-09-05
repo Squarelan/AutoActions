@@ -34,6 +34,11 @@ namespace AutoActions
 
         bool _stopRequested = false;
         bool _isRunning = false;
+        // Generation token: incremented on every start. The loop captures its own
+        // generation, so an abandoned watcher (stop timed out while stuck inside a
+        // slow profile action) exits as soon as a newer watcher has started — this
+        // keeps the "at most one watcher" invariant without blocking forever.
+        private volatile int _generation = 0;
         public bool IsRunning { get => _isRunning; private set => _isRunning = value; }
 
         public bool ManagedThreadIsActive => IsRunning;
@@ -82,41 +87,43 @@ namespace AutoActions
 
         public void StartManagedThread()
         {
-            if (_stopRequested || IsRunning)
-                return;
             lock (_accessLock)
             {
+                if (IsRunning)
+                    return;
                 CallNewLog($"Starting process watcher...");
-                //startWatch.Start();
-                //stopWatch.Start();
+                _stopRequested = false;
+                int generation = ++_generation;
                 _isRunning = true;
                 _watchProcessThread = new Thread(WatchProcessLoop);
                 _watchProcessThread.IsBackground = true;
-                _watchProcessThread.Start();
+                _watchProcessThread.Start(generation);
                 CallNewLog($"Process watcher started");
             }
         }
 
         public void StopManagedThread()
         {
-            if (_stopRequested || !IsRunning)
-                return;
             lock (_accessLock)
             {
+                if (!IsRunning)
+                    return;
                 CallNewLog($"Stopping process watcher...");
                 _stopRequested = true;
-                _watchProcessThread.Join();
-                _stopRequested = false;
+                if (_watchProcessThread != null && !_watchProcessThread.Join(TimeSpan.FromSeconds(10)))
+                    CallNewLog("Process watcher thread did not stop within 10s; it will exit after finishing its current action.");
                 _isRunning = false;
                 _watchProcessThread = null;
                 CallNewLog($"Process watcher stopped.");
             }
         }
 
-        private void WatchProcessLoop()
+        private void WatchProcessLoop(object state)
         {
-            while (!_stopRequested)
+            int generation = (int)state;
+            while (!_stopRequested && generation == _generation)
             {
+                List<Tuple<ApplicationItem, ApplicationChangedType>> pendingEvents = null;
                 // A transient failure (e.g. a process exiting mid-enumeration, or the
                 // foreground window disappearing behind the secure desktop) must never
                 // escape this loop — an unhandled exception on a background thread
@@ -124,12 +131,19 @@ namespace AutoActions
                 try
                 {
                     lock (_applicationsLock)
-                        UpdateApplications();
+                        pendingEvents = UpdateApplications();
                 }
                 catch (Exception ex)
                 {
                     CallNewLog($"Process watcher iteration failed: {ex.Message}");
                 }
+                // Fire events OUTSIDE the lock: handlers run profile actions
+                // synchronously (waiting for program exit, restarting apps). Holding
+                // _applicationsLock during that froze AddProcess/RemoveProcess callers
+                // and deadlocked with synchronous Dispatcher.Invoke on the UI thread.
+                if (pendingEvents != null)
+                    foreach (var pending in pendingEvents)
+                        CallApplicationChanged(pending.Item1, pending.Item2);
                 Thread.Sleep(Globals.GlobalRefreshInterval);
             }
         }
@@ -139,12 +153,11 @@ namespace AutoActions
             ApplicationChanged?.Invoke(this, new ApplicationChangedEventArgs(application,changedType));
 
         }
-        private void UpdateApplications()
+        private List<Tuple<ApplicationItem, ApplicationChangedType>> UpdateApplications()
         {
-
-            lock (_applicationsLock)
-            {
-
+            // Caller holds _applicationsLock. Event handlers must NOT run under this
+            // lock — changes are collected here and fired by the loop after release.
+            List<Tuple<ApplicationItem, ApplicationChangedType>> pendingEvents = new List<Tuple<ApplicationItem, ApplicationChangedType>>();
 
                 List<ApplicationItem> applications = _applications.Select(a => a.Key).ToList();
 
@@ -197,20 +210,21 @@ namespace AutoActions
 
                     _applications[application] = state;
                     if (callNewRunning)
-                        CallApplicationChanged(application, ApplicationChangedType.Started);
+                        pendingEvents.Add(Tuple.Create(application, ApplicationChangedType.Started));
                     if (callGotFocus)
-                        CallApplicationChanged(application, ApplicationChangedType.GotFocus);
+                        pendingEvents.Add(Tuple.Create(application, ApplicationChangedType.GotFocus));
                     if (callLostFocus)
-                        CallApplicationChanged(application, ApplicationChangedType.LostFocus);
+                        pendingEvents.Add(Tuple.Create(application, ApplicationChangedType.LostFocus));
                     if (callClosed)
-                        CallApplicationChanged(application, ApplicationChangedType.Closed);
+                        pendingEvents.Add(Tuple.Create(application, ApplicationChangedType.Closed));
                 }
 
                 // GetProcesses() hands out disposable objects; without this the
                 // watcher leaked a few hundred handles per round until the GC ran.
                 foreach (var process in processes)
                     process.Dispose();
-            }
+
+            return pendingEvents;
         }
 
         /// <summary>

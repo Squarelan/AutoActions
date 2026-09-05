@@ -151,7 +151,7 @@ namespace AutoActions
                 Globals.Logs.Add($"Newer version availabe.", false);
                 if (!Settings.AutoUpdate)
                 {
-                    Application.Current.Dispatcher.Invoke(
+                    Application.Current.Dispatcher.BeginInvoke(
                       (Action)(() =>
                       {
                           ShowInfo(data);
@@ -178,7 +178,7 @@ namespace AutoActions
             process.StartInfo.Arguments = $"true \"{ (Environment.Is64BitOperatingSystem ? data.DirectDownload64 : data.DirectDownload86)}\" \"{applicationPath.FullName.Substring(0, applicationPath.FullName.Length-1)}\" \"{Process.GetCurrentProcess().ProcessName}\"";
             process.Start();
 
-            App.Current.Dispatcher.Invoke(() => Application.Current.Shutdown());
+            App.Current.Dispatcher.BeginInvoke(new Action(() => Application.Current.Shutdown()));
         }
 
         private static void DirectoryCopy(string sourceDirName, string destDirName, bool copySubDirs)

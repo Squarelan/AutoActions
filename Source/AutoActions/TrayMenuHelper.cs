@@ -178,6 +178,12 @@ namespace AutoActions
             }
         }
 
+        // GDI objects returned by GetHbitmap() are not tracked by the GC; the menu
+        // is rebuilt on every right click, so without DeleteObject each rebuild
+        // leaks one HBITMAP until the process hits the GDI handle limit.
+        [DllImport("gdi32.dll")]
+        private static extern bool DeleteObject(IntPtr hObject);
+
         /// <summary>
         /// Converts a System.Drawing.Bitmap (the type ApplicationItem.Icon
         /// holds) to a frozen WPF BitmapSource sized for a 16x16 menu icon.
@@ -187,10 +193,12 @@ namespace AutoActions
         {
             if (bitmap == null)
                 return null;
+            IntPtr hBitmap = IntPtr.Zero;
             try
             {
+                hBitmap = bitmap.GetHbitmap();
                 BitmapSource bs = Imaging.CreateBitmapSourceFromHBitmap(
-                    bitmap.GetHbitmap(),
+                    hBitmap,
                     IntPtr.Zero,
                     Int32Rect.Empty,
                     BitmapSizeOptions.FromWidthAndHeight(16, 16));
@@ -206,6 +214,11 @@ namespace AutoActions
             catch
             {
                 return null;
+            }
+            finally
+            {
+                if (hBitmap != IntPtr.Zero)
+                    DeleteObject(hBitmap);
             }
         }
 

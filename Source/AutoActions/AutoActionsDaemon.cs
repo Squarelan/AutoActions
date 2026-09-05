@@ -153,7 +153,10 @@ namespace AutoActions
                             CheckUpdateResult result = Globals.Instance.CheckUpdate();
                             if (result.UpdateAvailable && Settings.AutoUpdate)
                             {
-                            Application.Current.Dispatcher.Invoke(() =>
+                            // BeginInvoke: never block this background thread on the UI
+                            // thread. The 1s grace period moves to this thread so the
+                            // splash no longer freezes the UI while it is displayed.
+                            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
                             {
                                 CodectoryCore.UI.Wpf.SplashScreen updateScreen = new CodectoryCore.UI.Wpf.SplashScreen();
                                 updateScreen.SetImageFromBitmap(ProjectLocales.SplashScreen);
@@ -161,9 +164,9 @@ namespace AutoActions
                                 if (!Settings.HideSplashScreenOnAutoUpdate)
                                 {
                                     updateScreen.Show();
-                                    System.Threading.Thread.Sleep(1000);
                                 }
-                            });
+                            }));
+                            System.Threading.Thread.Sleep(1000);
 
                                 Globals.Instance.AutoUpdate(result.GitHubData);
                             }
@@ -223,7 +226,7 @@ namespace AutoActions
         {
             lock (_accessLock)
             {
-                ApplicationProfileAssignment assignment = Settings.ApplicationProfileAssignments.First(a => a.Application.ApplicationFilePath.Equals(application.ApplicationFilePath));
+                ApplicationProfileAssignment assignment = Settings.ApplicationProfileAssignments.FirstOrDefault(a => a.Application.ApplicationFilePath.Equals(application.ApplicationFilePath));
 
                 if (assignment == null)
                 {
@@ -258,10 +261,10 @@ namespace AutoActions
                         break;
                 }
                 if (actions.Count > 0)
-                    App.Current.Dispatcher.Invoke(() => LastActions.Clear());
+                    App.Current.Dispatcher.BeginInvoke(new Action(() => LastActions.Clear()));
                 foreach (var action in actions)
                 {
-                    App.Current.Dispatcher.Invoke(() => LastActions.Add(action));
+                    App.Current.Dispatcher.BeginInvoke(new Action(() => LastActions.Add(action)));
                     action.NewLog += ActionLog;
                     action.RunAction(changedType);
                     action.NewLog -= ActionLog;

@@ -1,0 +1,63 @@
+// Vendored: DialogService + window/user-control bases from CodectoryCore.UI.Wpf.
+// DialogService.ShowDialogModal(viewModel, size) resolves the view through the
+// application-level DataTemplates (App.xaml maps each dialog view-model to its
+// view) and hosts the view-model in a modal window.
+using System;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace CodectoryCore.UI.Wpf
+{
+    public class DialogService
+    {
+        public void ShowDialogModal(object contentViewModel)
+            => ShowDialogModal(contentViewModel, new System.Drawing.Size(600, 400));
+
+        public void ShowDialogModal(object contentViewModel, System.Drawing.Size size)
+        {
+            if (contentViewModel == null)
+                return;
+
+            var window = new Window
+            {
+                Content = contentViewModel,
+                Width = size.Width,
+                Height = size.Height,
+                SizeToContent = SizeToContent.Manual,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                ShowInTaskbar = false,
+                MinWidth = 200,
+                MinHeight = 100
+            };
+
+            // Dialog view-models may expose a Title; bind silently (no-op when the
+            // property does not exist on the view-model).
+            window.SetBinding(Window.TitleProperty, new System.Windows.Data.Binding("Title"));
+            window.ShowDialog();
+        }
+    }
+
+    public class MainWindowBase : Window
+    {
+        public static readonly DependencyProperty DialogServiceProperty =
+            DependencyProperty.Register(nameof(DialogService), typeof(DialogService), typeof(MainWindowBase));
+
+        public DialogService DialogService
+        {
+            get => (DialogService)GetValue(DialogServiceProperty);
+            set => SetValue(DialogServiceProperty, value);
+        }
+    }
+
+    public class UserControlBase : UserControl
+    {
+        public static readonly DependencyProperty DialogServiceProperty =
+            DependencyProperty.Register(nameof(DialogService), typeof(DialogService), typeof(UserControlBase));
+
+        public DialogService DialogService
+        {
+            get => (DialogService)GetValue(DialogServiceProperty);
+            set => SetValue(DialogServiceProperty, value);
+        }
+    }
+}

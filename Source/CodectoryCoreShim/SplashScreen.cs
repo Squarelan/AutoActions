@@ -1,0 +1,76 @@
+// Vendored: SplashScreen from CodectoryCore.UI.Wpf.
+// API used by AutoActionsDaemon: parameterless ctor, SetImageFromBitmap(Bitmap),
+// settable Text, Show(), Close().
+using System;
+using System.Drawing;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace CodectoryCore.UI.Wpf
+{
+    public class SplashScreen : Window
+    {
+        private readonly System.Windows.Controls.Image _image = new System.Windows.Controls.Image();
+        private readonly TextBlock _textBlock = new TextBlock
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(8),
+            FontSize = 14
+        };
+
+        public SplashScreen()
+        {
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            ShowInTaskbar = false;
+            SizeToContent = SizeToContent.WidthAndHeight;
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            Topmost = true;
+
+            var stack = new StackPanel
+            {
+                Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x20, 0x20, 0x20))
+            };
+            stack.Children.Add(_image);
+            stack.Children.Add(_textBlock);
+            Content = stack;
+        }
+
+        public string Text
+        {
+            get => _textBlock.Text;
+            set => _textBlock.Text = value;
+        }
+
+        public void SetImageFromBitmap(Bitmap bitmap)
+        {
+            if (bitmap == null)
+                return;
+
+            IntPtr hBitmap = IntPtr.Zero;
+            try
+            {
+                hBitmap = bitmap.GetHbitmap();
+                var source = Imaging.CreateBitmapSourceFromHBitmap(
+                    hBitmap, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+                source.Freeze();
+                _image.Source = source;
+            }
+            catch
+            {
+                // A failed splash image must not break startup.
+            }
+            finally
+            {
+                if (hBitmap != IntPtr.Zero)
+                    DeleteObject(hBitmap);
+            }
+        }
+
+        [System.Runtime.InteropServices.DllImport("gdi32.dll")]
+        private static extern bool DeleteObject(IntPtr hObject);
+    }
+}

@@ -1,4 +1,5 @@
 ﻿using CodectoryCore;
+using CodectoryCore.UI.Wpf;
 using System;
 using System.Collections.Generic;
 using System.Drawing;

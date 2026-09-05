@@ -28,12 +28,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="CodectoryCore">
-      <HintPath>..\Externals\CodectoryCore.dll</HintPath>
-    </Reference>
-    <Reference Include="CodectoryCore.UI.Wpf">
-      <HintPath>..\Externals\CodectoryCore.UI.Wpf.dll</HintPath>
-    </Reference>
     <!-- net35/net45 packages no longer restore on modern .NET; the DLLs are
          vendored (pure P/Invoke wrappers, load via the compat shim). -->
     <Reference Include="CCDWrapper">
@@ -46,12 +40,11 @@
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
-    
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AutoActions.Core\AutoActions.Core.csproj" />
     <ProjectReference Include="..\AutoActions.Threading\AutoActions.Threading.csproj" />
+    <ProjectReference Include="..\CodectoryCoreShim\CodectoryCoreShim.csproj" />
   </ItemGroup>
 
   <!-- Native HDR controller is platform-specific (Externals\x64, x86). -->

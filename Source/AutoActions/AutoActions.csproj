@@ -47,28 +47,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="CodectoryCore">
-      <HintPath>..\Externals\CodectoryCore.dll</HintPath>
-    </Reference>
-    <Reference Include="CodectoryCore.UI.Wpf">
-      <HintPath>..\Externals\CodectoryCore.UI.Wpf.dll</HintPath>
-    </Reference>
-    <Reference Include="CodectoryCore.Windows">
-      <HintPath>..\Externals\CodectoryCore.Windows.dll</HintPath>
-    </Reference>
-    <Reference Include="CodectoryCore.Windows.FileSystem">
-      <HintPath>..\Externals\CodectoryCore.Windows.FileSystem.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="ControlzEx" Version="5.0.1" />
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
-    
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.158" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <PackageReference Include="Octokit" Version="0.50.0" />
-    
     <PackageReference Include="System.Management" Version="10.0.11" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
     <PackageReference Include="WPF-UI.Abstractions" Version="4.3.0" />
@@ -76,11 +59,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AutoActions.Audio\AutoActions.Audio.csproj" />
-    <ProjectReference Include="..\AutoActions.Core\AutoActions.Core.csproj" />
     <ProjectReference Include="..\AutoActions.Displays\AutoActions.Displays.csproj" />
     <ProjectReference Include="..\AutoActions.ProjectResources\AutoActions.ProjectResources.csproj" />
     <ProjectReference Include="..\AutoActions.Threading\AutoActions.Threading.csproj" />
     <ProjectReference Include="..\AutoActions.Updater\AutoActions.Updater.csproj" />
+    <ProjectReference Include="..\CodectoryCoreShim\CodectoryCoreShim.csproj" />
   </ItemGroup>
 
   <ItemGroup>

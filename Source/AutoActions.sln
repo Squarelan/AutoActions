@@ -7,8 +7,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoActions", "AutoActions\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoActions.Displays", "AutoActions.Displays\AutoActions.Displays.csproj", "{8E43DD5E-0797-4A9D-ABDA-D2634B28FE4B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoActions.Core", "AutoActions.Core\AutoActions.Core.csproj", "{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoActions.ProjectResources", "AutoActions.ProjectResources\AutoActions.ProjectResources.csproj", "{BC368558-8B03-4310-B4D3-EFE3BA7BCCB6}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoActions.Threading", "AutoActions.Threading\AutoActions.Threading.csproj", "{C50A2DE1-D707-473E-9312-D2D3E5687EBE}"
@@ -16,6 +14,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoActions.Audio", "AutoActions.Audio\AutoActions.Audio.csproj", "{FC3B898C-2F23-43BE-A924-8A74D800E942}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoActions.Updater", "AutoActions.Updater\AutoActions.Updater.csproj", "{5DF058E2-C5AB-42DE-8EED-D22FF39960AD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodectoryCoreShim", "CodectoryCoreShim\CodectoryCoreShim.csproj", "{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -51,19 +51,7 @@ Global
 		{8E43DD5E-0797-4A9D-ABDA-D2634B28FE4B}.Test|x64.Build.0 = Release|x64
 		{8E43DD5E-0797-4A9D-ABDA-D2634B28FE4B}.Test|x86.ActiveCfg = Release|x86
 		{8E43DD5E-0797-4A9D-ABDA-D2634B28FE4B}.Test|x86.Build.0 = Release|x86
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Debug|x64.ActiveCfg = Debug|x64
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Debug|x64.Build.0 = Debug|x64
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Debug|x86.ActiveCfg = Debug|x86
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Debug|x86.Build.0 = Debug|x86
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Release|x64.ActiveCfg = Release|x64
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Release|x64.Build.0 = Release|x64
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Release|x86.ActiveCfg = Release|x86
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Release|x86.Build.0 = Release|x86
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Test|x64.ActiveCfg = Release|x64
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Test|x64.Build.0 = Release|x64
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Test|x86.ActiveCfg = Release|x86
-		{5B5FED18-5725-4DAF-B5AA-B0FE328C0F16}.Test|x86.Build.0 = Release|x86
-		{BC368558-8B03-4310-B4D3-EFE3BA7BCCB6}.Debug|x64.ActiveCfg = Debug|x64
+																										{BC368558-8B03-4310-B4D3-EFE3BA7BCCB6}.Debug|x64.ActiveCfg = Debug|x64
 		{BC368558-8B03-4310-B4D3-EFE3BA7BCCB6}.Debug|x64.Build.0 = Debug|x64
 		{BC368558-8B03-4310-B4D3-EFE3BA7BCCB6}.Debug|x86.ActiveCfg = Debug|x86
 		{BC368558-8B03-4310-B4D3-EFE3BA7BCCB6}.Debug|x86.Build.0 = Debug|x86
@@ -111,6 +99,18 @@ Global
 		{5DF058E2-C5AB-42DE-8EED-D22FF39960AD}.Test|x64.Build.0 = Release|x64
 		{5DF058E2-C5AB-42DE-8EED-D22FF39960AD}.Test|x86.ActiveCfg = Release|x86
 		{5DF058E2-C5AB-42DE-8EED-D22FF39960AD}.Test|x86.Build.0 = Release|x86
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Debug|x64.ActiveCfg = Debug|x64
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Debug|x64.Build.0 = Debug|x64
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Debug|x86.ActiveCfg = Debug|x86
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Debug|x86.Build.0 = Debug|x86
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Release|x64.ActiveCfg = Release|x64
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Release|x64.Build.0 = Release|x64
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Release|x86.ActiveCfg = Release|x86
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Release|x86.Build.0 = Release|x86
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Test|x64.ActiveCfg = Release|x64
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Test|x64.Build.0 = Release|x64
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Test|x86.ActiveCfg = Release|x64
+		{7A1F2C33-9B4D-4E0A-B2F8-5C6D7E8F9A01}.Test|x86.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

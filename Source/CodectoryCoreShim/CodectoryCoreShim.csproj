@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Vendored replacement for the closed-source CodectoryCore assemblies.
+       The assembly name intentionally matches the original UI assembly so that
+       every existing XAML xmlns (clr-namespace:CodectoryCore.UI.Wpf;assembly=CodectoryCore.UI.Wpf)
+       keeps resolving without touching the views. -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <UseWPF>true</UseWPF>
+    <Platforms>x64;x86</Platforms>
+    <PlatformTarget>$(Platform)</PlatformTarget>
+    <AssemblyName>CodectoryCore.UI.Wpf</AssemblyName>
+    <RootNamespace>CodectoryCore.UI.Wpf</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+</Project>

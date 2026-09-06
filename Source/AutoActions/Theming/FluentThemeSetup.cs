@@ -42,9 +42,10 @@ namespace AutoActions.Theming
                     : ApplicationTheme.Light;
 
                 // Explicitly apply the detected theme (do NOT rely on WPF UI's own system
-                // detection, which did not match). No window backdrop (Mica) - the app's
-                // window derives from a closed base class that does not cooperate with a
-                // transparent/Mica window, so we keep a solid themed background instead.
+                // detection, which did not match). WPF UI's own backdrop application stays
+                // OFF (WindowBackdropType.None): the Mica backdrop is applied directly via
+                // DWM in CodectoryCoreShim's MicaBackdropHelper, which also handles the
+                // transparent render target and falls back cleanly on old systems.
                 ApplicationThemeManager.Apply(applicationTheme, WindowBackdropType.None, false);
                 ApplicationAccentColorManager.Apply(AccentRed, applicationTheme, false);
             }

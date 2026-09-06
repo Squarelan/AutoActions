@@ -48,12 +48,21 @@ namespace CodectoryCore.UI.Wpf
             // Dialog view-models may expose a Title; bind silently (no-op when the
             // property does not exist on the view-model).
             window.SetBinding(Window.TitleProperty, new System.Windows.Data.Binding("Title"));
+
+            window.SourceInitialized += (s, e) => MicaBackdropHelper.TryApply(window);
             window.ShowDialog();
         }
     }
 
     public class MainWindowBase : Window
     {
+        public MainWindowBase()
+        {
+            // Windows 11: Mica backdrop (falls back to the solid themed
+            // background on older systems).
+            SourceInitialized += (s, e) => MicaBackdropHelper.TryApply(this);
+        }
+
         public static readonly DependencyProperty DialogServiceProperty =
             DependencyProperty.Register(nameof(DialogService), typeof(DialogService), typeof(MainWindowBase),
                 new PropertyMetadata(null, OnDialogServiceChanged));

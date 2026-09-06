@@ -40,24 +40,50 @@ namespace CodectoryCore.UI.Wpf
     public class MainWindowBase : Window
     {
         public static readonly DependencyProperty DialogServiceProperty =
-            DependencyProperty.Register(nameof(DialogService), typeof(DialogService), typeof(MainWindowBase));
+            DependencyProperty.Register(nameof(DialogService), typeof(DialogService), typeof(MainWindowBase),
+                new PropertyMetadata(null, OnDialogServiceChanged));
 
         public DialogService DialogService
         {
             get => (DialogService)GetValue(DialogServiceProperty);
             set => SetValue(DialogServiceProperty, value);
         }
+
+        private static void OnDialogServiceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is MainWindowBase window && e.NewValue is DialogService service)
+                PushToDataContext(window, service);
+        }
+
+        private static void PushToDataContext(MainWindowBase window, DialogService service)
+        {
+            if ((window.DataContext as BaseViewModel) is BaseViewModel vm)
+                vm.DialogService = service;
+        }
     }
 
     public class UserControlBase : UserControl
     {
         public static readonly DependencyProperty DialogServiceProperty =
-            DependencyProperty.Register(nameof(DialogService), typeof(DialogService), typeof(UserControlBase));
+            DependencyProperty.Register(nameof(DialogService), typeof(DialogService), typeof(UserControlBase),
+                new PropertyMetadata(null, OnDialogServiceChanged));
 
         public DialogService DialogService
         {
             get => (DialogService)GetValue(DialogServiceProperty);
             set => SetValue(DialogServiceProperty, value);
+        }
+
+        private static void OnDialogServiceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is UserControlBase control && e.NewValue is DialogService service)
+                PushToDataContext(control, service);
+        }
+
+        private static void PushToDataContext(UserControlBase control, DialogService service)
+        {
+            if ((control.DataContext as BaseViewModel) is BaseViewModel vm)
+                vm.DialogService = service;
         }
     }
 }

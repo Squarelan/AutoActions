@@ -17,7 +17,9 @@ namespace CodectoryCore.UI.Wpf
         private readonly TextBlock _textBlock = new TextBlock
         {
             HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(8),
+            Visibility = Visibility.Collapsed, // startup splash has no text - no band below the logo
+            Foreground = System.Windows.Media.Brushes.White,
+            Margin = new Thickness(0, 6, 0, 10),
             FontSize = 14
         };
 
@@ -29,11 +31,12 @@ namespace CodectoryCore.UI.Wpf
             SizeToContent = SizeToContent.WidthAndHeight;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Topmost = true;
+            // Follow the image's alpha so no dark band shows around/under the logo.
+            WindowStyle = WindowStyle.None;
+            Background = System.Windows.Media.Brushes.Transparent;
+            AllowsTransparency = true;
 
-            var stack = new StackPanel
-            {
-                Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x20, 0x20, 0x20))
-            };
+            var stack = new StackPanel();
             // The source SplashScreen.png is much larger than what the original
             // splash window showed; cap the display size so the window stays
             // compact regardless of the image's native resolution.
@@ -48,7 +51,11 @@ namespace CodectoryCore.UI.Wpf
         public string Text
         {
             get => _textBlock.Text;
-            set => _textBlock.Text = value;
+            set
+            {
+                _textBlock.Text = value;
+                _textBlock.Visibility = string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible;
+            }
         }
 
         public void SetImageFromBitmap(Bitmap bitmap)

@@ -8,12 +8,19 @@ namespace CodectoryCore.UI.Wpf
 {
     public class BaseViewModel : INotifyPropertyChanged
     {
+        private DialogService _dialogService;
+
         /// <summary>
-        /// Dialog service injected into view-models / views (plain property on
-        /// view-models; the window/user-control bases expose it as a DP so XAML
-        /// property-element bindings work).
+        /// Dialog service used to open modal dialogs. Lazily creates a default
+        /// instance when nothing was injected: several view-models (Profile,
+        /// ProfileActionShortcut, dialogs nested in items) are never assigned one
+        /// explicitly, and their "add" commands must keep working.
         /// </summary>
-        public DialogService DialogService { get; set; }
+        public DialogService DialogService
+        {
+            get => _dialogService ??= new DialogService();
+            set => _dialogService = value;
+        }
 
         public event PropertyChangedEventHandler PropertyChanged;
 

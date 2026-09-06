@@ -34,6 +34,12 @@ namespace CodectoryCore.UI.Wpf
             {
                 Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x20, 0x20, 0x20))
             };
+            // The source SplashScreen.png is much larger than what the original
+            // splash window showed; cap the display size so the window stays
+            // compact regardless of the image's native resolution.
+            _image.MaxWidth = 320;
+            _image.MaxHeight = 320;
+            _image.Stretch = Stretch.Uniform;
             stack.Children.Add(_image);
             stack.Children.Add(_textBlock);
             Content = stack;

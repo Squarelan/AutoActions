@@ -16,6 +16,7 @@
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
     <!-- App.xaml must stay a Page: the app ships a hand-written [STAThread] Main()
          (single-instance mutex + language setup) in App.xaml.cs instead of a

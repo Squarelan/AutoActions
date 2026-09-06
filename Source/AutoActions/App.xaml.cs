@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using AutoActions.ProjectResources;
 using AutoActions.Theming;
+using Microsoft.Win32;
 
 namespace AutoActions
 {
@@ -53,6 +54,8 @@ namespace AutoActions
                 // Apply the saved UI language before any window is created.
                 // Empty setting = follow the Windows system locale (automatic detection).
                 LanguageOption.ApplyLanguage(Globals.Instance.Settings.Language);
+                // Live light/dark switching: re-theme when Windows changes its app theme.
+                SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
                 application.Run();
             }
             else
@@ -81,25 +84,13 @@ namespace AutoActions
         /// baked-in default (Controls/AppResources.xaml); when Windows is in dark mode
         /// the dark palette (Theming/DarkColors.xaml) is merged on top so that every
         /// DynamicResource brush reference resolves to its dark value. Must run before
-        /// any window is created. The chosen theme is fixed for the session - changing
-        /// the Windows theme takes effect after the app is restarted.
+        /// any window is created.
         /// </summary>
         private static void ApplyWindowsTheme(App application)
         {
             try
             {
-                Theme = AutoActions.Windows.UI.GetWindowsTheme() == AutoActions.Windows.WindowsTheme.Dark
-                    ? Theme.Dark
-                    : Theme.Light;
-
-                if (Theme == Theme.Dark)
-                {
-                    var darkColors = new ResourceDictionary
-                    {
-                        Source = new Uri("pack://application:,,,/Theming/DarkColors.xaml", UriKind.Absolute)
-                    };
-                    application.Resources.MergedDictionaries.Add(darkColors);
-                }
+                ApplyTheme(GetDetectedWindowsTheme());
             }
             catch
             {
@@ -109,25 +100,90 @@ namespace AutoActions
             }
         }
 
+        private static Theme GetDetectedWindowsTheme()
+        {
+            return AutoActions.Windows.UI.GetWindowsTheme() == AutoActions.Windows.WindowsTheme.Dark
+                ? Theme.Dark
+                : Theme.Light;
+        }
+
+        private static ResourceDictionary _darkColorsDictionary;
+
+        /// <summary>
+        /// Re-themes the whole app to the given theme: merges/removes the dark color
+        /// dictionary, re-applies the WPF UI Fluent theme and repaints every open
+        /// window's title bar. Called at startup and on live Windows theme changes.
+        /// </summary>
+        private static void ApplyTheme(Theme theme)
+        {
+            var application = Application.Current;
+            if (application == null)
+                return;
+
+            Theme = theme;
+            bool dark = theme == Theme.Dark;
+
+            if (dark && _darkColorsDictionary == null)
+            {
+                _darkColorsDictionary = new ResourceDictionary
+                {
+                    Source = new Uri("pack://application:,,,/Theming/DarkColors.xaml", UriKind.Absolute)
+                };
+                application.Resources.MergedDictionaries.Add(_darkColorsDictionary);
+            }
+            else if (!dark && _darkColorsDictionary != null)
+            {
+                application.Resources.MergedDictionaries.Remove(_darkColorsDictionary);
+                _darkColorsDictionary = null;
+            }
+
+            FluentThemeSetup.Apply(theme);
+
+            foreach (Window window in application.Windows)
+            {
+                try
+                {
+                    IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+                    if (hwnd != IntPtr.Zero)
+                        WinAPIFunctions.UseImmersiveDarkMode(hwnd, dark);
+                }
+                catch { }
+            }
+        }
+
+        private static void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+        {
+            if (e.Category != UserPreferenceCategory.General)
+                return;
+            // SystemEvents raises on a system thread - theme changes must run on the UI thread.
+            Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    Theme newTheme = GetDetectedWindowsTheme();
+                    if (newTheme != Theme)
+                        ApplyTheme(newTheme);
+                }
+                catch { }
+            }));
+        }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            // Apply the dark title bar to EVERY window (main window + all DialogService
-            // dialogs), not just the main one. A class-level Loaded handler runs for each
-            // Window once its HWND exists. Only needed in dark mode (light keeps the default
-            // light caption bar). The theme is fixed for the session (set at startup).
-            if (Theme == Theme.Dark)
-            {
-                EventManager.RegisterClassHandler(typeof(System.Windows.Window),
-                    System.Windows.Window.LoadedEvent,
-                    new RoutedEventHandler(OnAnyWindowLoaded));
-            }
+            // Apply the matching title bar to EVERY window (main window + all DialogService
+            // dialogs) as its HWND is created, reading the theme live so windows opened
+            // after a runtime theme switch also get the correct caption. The class handler
+            // is registered unconditionally for that reason.
+            EventManager.RegisterClassHandler(typeof(System.Windows.Window),
+                System.Windows.Window.LoadedEvent,
+                new RoutedEventHandler(OnAnyWindowLoaded));
             Views.AutoActionsMainView mainView = new Views.AutoActionsMainView();
             if (!Globals.Instance.Settings.StartMinimizedToTray)
                 mainView.Show();
         }
 
-        // Sets the immersive dark title bar on any window as it loads (dark theme only).
+        // Sets the immersive dark/light title bar on any window as it loads.
         private static void OnAnyWindowLoaded(object sender, RoutedEventArgs e)
         {
             try
@@ -135,7 +191,7 @@ namespace AutoActions
                 if (sender is System.Windows.Window window)
                 {
                     IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
-                    WinAPIFunctions.UseImmersiveDarkMode(hwnd, true);
+                    WinAPIFunctions.UseImmersiveDarkMode(hwnd, Theme == Theme.Dark);
                 }
             }
             catch { }

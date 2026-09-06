@@ -30,6 +30,21 @@ namespace CodectoryCore.UI.Wpf
                 MinHeight = 100
             };
 
+            // Match the main window's themed look: same background brush (follows
+            // the light/dark theme), same font, app icon, and centered over the
+            // main window instead of the screen.
+            window.SetResourceReference(Window.BackgroundProperty, "WindowBackgroundBrush");
+            window.FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI");
+
+            var owner = Application.Current?.MainWindow;
+            if (owner != null && owner != window)
+            {
+                window.Owner = owner;
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                if (owner.Icon != null)
+                    window.Icon = owner.Icon;
+            }
+
             // Dialog view-models may expose a Title; bind silently (no-op when the
             // property does not exist on the view-model).
             window.SetBinding(Window.TitleProperty, new System.Windows.Data.Binding("Title"));

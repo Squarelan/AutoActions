@@ -21,7 +21,23 @@ namespace AutoActions.Theming
         {
             try
             {
-                ApplicationTheme theme = AutoActions.App.Theme == Theme.Dark
+                Apply(AutoActions.App.Theme);
+            }
+            catch
+            {
+                // Non-fatal: fall back to WPF UI defaults.
+            }
+        }
+
+        /// <summary>
+        /// (Re-)applies the given theme to all WPF UI controls. Safe to call again
+        /// at runtime when the Windows theme changes (live light/dark switching).
+        /// </summary>
+        public static void Apply(Theme theme)
+        {
+            try
+            {
+                ApplicationTheme applicationTheme = theme == Theme.Dark
                     ? ApplicationTheme.Dark
                     : ApplicationTheme.Light;
 
@@ -29,8 +45,8 @@ namespace AutoActions.Theming
                 // detection, which did not match). No window backdrop (Mica) - the app's
                 // window derives from a closed base class that does not cooperate with a
                 // transparent/Mica window, so we keep a solid themed background instead.
-                ApplicationThemeManager.Apply(theme, WindowBackdropType.None, false);
-                ApplicationAccentColorManager.Apply(AccentRed, theme, false);
+                ApplicationThemeManager.Apply(applicationTheme, WindowBackdropType.None, false);
+                ApplicationAccentColorManager.Apply(AccentRed, applicationTheme, false);
             }
             catch
             {

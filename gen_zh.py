@@ -120,6 +120,9 @@ T = {
  "VolumeSyncDevices":"音量同步设备",
  "WaitForProgramEnd":"等待程序退出",
  "Yes":"是",
+ "Language":"语言",
+ "LanguageAuto":"自动(跟随系统)",
+ "RestartRequired":"请重启 AutoActions 以应用新语言。",
 }
 print("dict total loaded:", len(T))
 

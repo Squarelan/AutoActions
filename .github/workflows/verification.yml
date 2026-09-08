@@ -1,0 +1,31 @@
+name: Verification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: x64 isolated regression tests
+        shell: pwsh
+        run: ./scripts/run_verification.ps1 -Platforms x64
+      - name: x86 compilation
+        shell: pwsh
+        run: ./scripts/run_verification.ps1 -Platforms x86 -BuildOnly
+  localization:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+      - name: Isolated localization generators
+        shell: pwsh
+        run: ./scripts/test_localization.ps1

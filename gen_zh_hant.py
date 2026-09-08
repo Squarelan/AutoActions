@@ -120,6 +120,9 @@ T = {
  "VolumeSyncDevices":"音量同步裝置",
  "WaitForProgramEnd":"等待程式結束",
  "Yes":"是",
+ "Language":"語言",
+ "LanguageAuto":"自動(跟隨系統)",
+ "RestartRequired":"請重新啟動 AutoActions 以套用新語言。",
 }
 print("total:", len(T))
 

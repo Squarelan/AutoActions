@@ -21,20 +21,24 @@ namespace CodectoryCore.UI.Wpf
             var window = new Window
             {
                 Content = contentViewModel,
+                DataContext = contentViewModel,
                 Width = size.Width,
                 Height = size.Height,
                 SizeToContent = SizeToContent.Manual,
                 WindowStartupLocation = WindowStartupLocation.CenterScreen,
                 ShowInTaskbar = false,
-                MinWidth = 200,
-                MinHeight = 100
+                MinWidth = Math.Min(size.Width, 500),
+                MinHeight = Math.Min(size.Height, 400)
             };
 
             // Match the main window's themed look: same background brush (follows
             // the light/dark theme), same font, app icon, and centered over the
             // main window instead of the screen.
+            if (Application.Current?.TryFindResource("FluentWindowStyle") is Style windowStyle)
+                window.Style = windowStyle;
             window.SetResourceReference(Window.BackgroundProperty, "WindowBackgroundBrush");
-            window.FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI");
+            window.SetResourceReference(Window.ForegroundProperty, "ForegroundBrush");
+            window.SetResourceReference(Window.FontFamilyProperty, "WinUIFontFamily");
 
             var owner = Application.Current?.MainWindow;
             if (owner != null && owner != window)

@@ -74,21 +74,19 @@
   </ItemGroup>
 
   <!-- Merges the numbered Controls\*.xaml dictionaries into AppResources.xaml
-       (same tool + arguments the old PreBuildEvent used). -->
-  <Target Name="MergeXamlDictionaries" BeforeTargets="BeforeBuild">
-    <Exec Command="&quot;$(MSBuildThisFileDirectory)..\BuildTools\XamlDictionaryMergeTool\XamlDictionaryMergeTool.exe&quot; &quot;$(MSBuildThisFileDirectory)Controls&quot; &quot;$(MSBuildThisFileDirectory)Controls\AppResources.xaml&quot;" />
+       (isolated numbered input excludes the previously generated output). -->
+  <Target Name="MergeXamlDictionaries" BeforeTargets="BeforeBuild" Condition="'$(SkipLegacyBuildSteps)' != 'true'">
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\..\scripts\merge_xaml_resources.ps1&quot;" />
   </Target>
 
-  <!-- Preserves the old Release semantics: wipe the shared output dir before
-       the build so no stale files survive into the packaged zip. -->
-  <Target Name="PrepareOutputDirectory" AfterTargets="MergeXamlDictionaries">
-    <Exec Condition="'$(Configuration)' == 'Release'" Command="if exist &quot;$(MSBuildProjectDirectory)\$(OutputPath)&quot; rd &quot;$(MSBuildProjectDirectory)\$(OutputPath)&quot; /s /q" />
-    <!-- Native HDR controller is platform-specific (Externals\x64, x86). -->
-    <Exec Command="if not exist &quot;$(MSBuildProjectDirectory)\$(OutputPath)&quot; mkdir &quot;$(MSBuildProjectDirectory)\$(OutputPath)&quot; &amp; copy /Y &quot;$(MSBuildThisFileDirectory)..\Externals\$(Platform)\HDRController.dll&quot; &quot;$(MSBuildProjectDirectory)\$(OutputPath)HDRController.dll&quot;" />
+  <!-- Release packaging owns staging cleanup; normal builds never delete shared outputs. -->
+  <Target Name="PrepareOutputDirectory" AfterTargets="MergeXamlDictionaries" Condition="'$(SkipLegacyBuildSteps)' != 'true'">
+    <MakeDir Directories="$(OutputPath)" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\Externals\$(Platform)\HDRController.dll" DestinationFolder="$(OutputPath)" />
   </Target>
 
-  <Target Name="DeleteReleaseConfig" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
-    <Exec Command="if exist &quot;$(TargetDir)$(TargetName).exe.config&quot; del &quot;$(TargetDir)$(TargetName).exe.config&quot;" />
+  <Target Name="DeleteReleaseConfig" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(SkipLegacyBuildSteps)' != 'true'">
+    <Delete Files="$(TargetDir)$(TargetName).exe.config" />
   </Target>
 
 </Project>

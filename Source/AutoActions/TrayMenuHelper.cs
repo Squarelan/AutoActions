@@ -1,4 +1,4 @@
-﻿using Hardcodet.Wpf.TaskbarNotification;
+using Hardcodet.Wpf.TaskbarNotification;
 using Hardcodet.Wpf.TaskbarNotification.Interop;
 using AutoActions.ProjectResources;
 using Microsoft.Win32;
@@ -60,7 +60,7 @@ namespace AutoActions
                 // reflects the current applications and action shortcuts.
                 // TrayRightMouseUp fires before the library opens the menu,
                 // so the rebuilt items are shown.
-                _trayMenu.TrayRightMouseUp += (s, e) => RebuildMenuItems();
+                _trayMenu.TrayRightMouseUp += (s, e) => RebuildMenuItems(menu);
 
                 ApplyNativeTrayToolTip();
                 CallNewLog("Tray menu initialized");
@@ -77,18 +77,9 @@ namespace AutoActions
             OpenViewRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        // --- Fluent-styled WPF context menu ---------------------------------
-        // The tray context menu is a WPF ContextMenu with a custom template
-        // (Controls/4_TrayMenuStyles.xaml): rounded corners, system font,
-        // semi-transparent surface, WinUI-style hover highlight, proper
-        // submenu arrow. Items are rebuilt on every right click (TrayRightMouseUp)
-        // so the menu always reflects the current applications and action
-        // shortcuts. Colors are DynamicResource, so the menu follows the
-        // light/dark palette merged at startup automatically.
-
-        private void RebuildMenuItems()
+        // WPF-UI owns the menu templates; rebuild live entries before the tray opens it.
+        internal void RebuildMenuItems(ContextMenu menu)
         {
-            var menu = _trayMenu.ContextMenu;
             if (menu == null)
                 return;
 
@@ -103,12 +94,12 @@ namespace AutoActions
             var actions = Globals.Instance.Settings.ActionShortcuts.ToList();
 
             // Open
-            var openItem = new MenuItem { Header = ProjectLocales.Open, Tag = "Open", Style = menuItemStyle };
+            var openItem = new MenuItem { Header = ProjectLocales.Open, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Home24, FontSize = 16 }, Tag = "Open", Style = menuItemStyle };
             openItem.Click += MenuItem_Click;
             menu.Items.Add(openItem);
 
             // Applications submenu (with icons)
-            var appsMenu = new MenuItem { Header = ProjectLocales.Applications, Style = menuItemStyle };
+            var appsMenu = new MenuItem { Header = ProjectLocales.Applications, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Apps24, FontSize = 16 }, Style = menuItemStyle };
             for (int i = 0; i < applications.Count; i++)
             {
                 var app = applications[i];
@@ -129,7 +120,7 @@ namespace AutoActions
             menu.Items.Add(appsMenu);
 
             // Actions submenu
-            var actionsMenu = new MenuItem { Header = ProjectLocales.Actions, Style = menuItemStyle };
+            var actionsMenu = new MenuItem { Header = ProjectLocales.Actions, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Flash24, FontSize = 16 }, Style = menuItemStyle };
             for (int i = 0; i < actions.Count; i++)
             {
                 var item = new MenuItem
@@ -147,7 +138,7 @@ namespace AutoActions
 
             // Separator + Shutdown
             menu.Items.Add(new Separator());
-            var shutdownItem = new MenuItem { Header = ProjectLocales.Shutdown, Tag = "Shutdown", Style = menuItemStyle };
+            var shutdownItem = new MenuItem { Header = ProjectLocales.Shutdown, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Power24, FontSize = 16 }, Tag = "Shutdown", Style = menuItemStyle };
             shutdownItem.Click += MenuItem_Click;
             menu.Items.Add(shutdownItem);
         }

@@ -1,36 +1,36 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib">
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
   <!--This is an auto-generated file. Do not change by yourself since it's overridden with each build-->
   <!---->
   <!---->
+  <!--Merged from file 0_FluentMenus.xaml-->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="pack://application:,,,/Wpf.Ui;component/Controls/Menu/MenuItem.xaml" />
+    <ResourceDictionary Source="pack://application:,,,/Wpf.Ui;component/Controls/ContextMenu/ContextMenu.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <!---->
   <!--Merged from file 1_Colors.xaml-->
-  <!-- ============================================================= -->
-  <!--  LIGHT THEME PALETTE (default, baked into AppResources.xaml)   -->
-  <!--  Red accent identity preserved; neutrals modernized (Fluent).  -->
-  <!--  The matching dark overrides live in Theming/DarkColors.xaml   -->
-  <!--  and are merged on top at startup when Windows is in dark mode.-->
-  <!-- ============================================================= -->
-  <!-- Accent / status family (kept identical in light & dark) -->
+  <!-- Fluent light palette. DarkColors.xaml supplies the matching overrides. -->
   <Color x:Key="ActiveColor">#21C67D</Color>
-  <Color x:Key="AccentColor">#FF6666</Color>
-  <Color x:Key="ControlMouseOverColor">#FF8585</Color>
-  <Color x:Key="ControlPressedColor">#E85B5B</Color>
-  <Color x:Key="SelectedBackgroundColor">#FF7A7A</Color>
+  <Color x:Key="AccentColor">#C42B39</Color>
+  <Color x:Key="ControlMouseOverColor">#B82734</Color>
+  <Color x:Key="ControlPressedColor">#AA2130</Color>
+  <Color x:Key="SelectedBackgroundColor">#C42B39</Color>
   <!-- Neutral surfaces (overridden in dark) -->
-  <Color x:Key="WindowColor">#FBFBFB</Color>
+  <Color x:Key="WindowColor">#F3F3F3</Color>
   <Color x:Key="ControlLightColor">#FFFFFF</Color>
-  <Color x:Key="ControlMediumColor">#E2E2E2</Color>
+  <Color x:Key="ControlMediumColor">#D8D8D8</Color>
   <Color x:Key="IconBackgroundColor">#ECECEC</Color>
   <Color x:Key="SelectedUnfocusedColor">#E6E6E6</Color>
   <!-- Text / glyph (overridden in dark) -->
   <Color x:Key="ForegroundColor">#1F1F1F</Color>
-  <Color x:Key="SubtleForegroundColor">#6B6B6B</Color>
+  <Color x:Key="SubtleForegroundColor">#616161</Color>
   <Color x:Key="GlyphColor">#5A5A5A</Color>
-  <!-- Text drawn on top of the red accent - stays light in both themes -->
+  <!-- Text drawn on top of the primary red accent -->
   <Color x:Key="ButtonForegroundColor">#FFFFFF</Color>
   <!-- Disabled states (overridden in dark) -->
-  <Color x:Key="DisabledForegroundColor">#B4B4B4</Color>
-  <Color x:Key="DisabledControlDarkColor">#9A9A9A</Color>
-  <Color x:Key="DisabledBorderColor">#D4D4D4</Color>
+  <Color x:Key="DisabledForegroundColor">#8A8A8A</Color>
+  <Color x:Key="DisabledControlDarkColor">#F5F5F5</Color>
+  <Color x:Key="DisabledBorderColor">#E5E5E5</Color>
   <!-- ===================== Brushes ===================== -->
   <!-- Neutral brushes (kept in sync with the dark overrides) -->
   <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource WindowColor}" />
@@ -40,7 +40,7 @@
   <SolidColorBrush x:Key="GlyphBrush" Color="{StaticResource GlyphColor}" />
   <SolidColorBrush x:Key="ForegroundBrush" Color="{StaticResource ForegroundColor}" />
   <SolidColorBrush x:Key="SubtleForegroundBrush" Color="{StaticResource SubtleForegroundColor}" />
-  <!-- Accent / status brushes (identical in dark) -->
+  <!-- Accent / status brushes -->
   <SolidColorBrush x:Key="ButtonForegroundBrush" Color="{StaticResource ButtonForegroundColor}" />
   <SolidColorBrush x:Key="ActiveBrush" Color="{StaticResource ActiveColor}" />
   <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
@@ -50,7 +50,7 @@
   <SolidColorBrush x:Key="HighlightedInactiveAccentBrush" Color="#95BFDB" />
   <!-- WinUI-style navigation selection (subtle neutral fill; overridden in dark) -->
   <SolidColorBrush x:Key="NavItemHoverBrush" Color="#0A000000" />
-  <SolidColorBrush x:Key="NavItemSelectedBrush" Color="#14000000" />
+  <SolidColorBrush x:Key="NavItemSelectedBrush" Color="#10000000" />
   <!-- Disabled brush (overridden in dark) -->
   <SolidColorBrush x:Key="DisabledAccentBrush" Color="{StaticResource DisabledControlDarkColor}" />
   <!-- Scrollbar brushes (overridden in dark) -->
@@ -58,11 +58,43 @@
   <SolidColorBrush x:Key="MouseOverScrollBrush">#ABABAB</SolidColorBrush>
   <SolidColorBrush x:Key="DragScrollBrush">#8A8A8A</SolidColorBrush>
   <StaticResource x:Key="ButtonBackgroundBrush" ResourceKey="AccentBrush" />
+  <SolidColorBrush x:Key="FluentContentBrush" Color="#FAFAFA" />
+  <SolidColorBrush x:Key="FluentCardBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="FluentCardBorderBrush" Color="#E5E5E5" />
+  <SolidColorBrush x:Key="FluentButtonHoverBrush" Color="#F3F3F3" />
+  <SolidColorBrush x:Key="FluentButtonPressedBrush" Color="#EAEAEA" />
+  <SolidColorBrush x:Key="FluentDisabledForegroundBrush" Color="#8A8A8A" />
+  <SolidColorBrush x:Key="FluentErrorBrush" Color="#B42318" />
+  <SolidColorBrush x:Key="FluentErrorBackgroundBrush" Color="#FFF1F0" />
+  <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="{StaticResource AccentColor}" />
+  <SolidColorBrush x:Key="PressedBrush" Color="{StaticResource ControlPressedColor}" />
   <!---->
   <!--Merged from file 2_DefaultControls.xaml-->
+  <FontFamily x:Key="WinUIFontFamily">Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI</FontFamily>
+  <FontFamily x:Key="WinUIDisplayFontFamily">Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI</FontFamily>
+  <FontFamily x:Key="WinUISmallFontFamily">Segoe UI Variable Small, Segoe UI, Microsoft YaHei UI</FontFamily>
+  <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI</FontFamily>
   <system:Double x:Key="DefaultFontSize">14</system:Double>
   <system:Double x:Key="DefaultRadius">7.5</system:Double>
-  <CornerRadius x:Key="DefaultCornerRadius">6</CornerRadius>
+  <CornerRadius x:Key="DefaultCornerRadius">4</CornerRadius>
+  <system:Double x:Key="FluentControlHeight">32</system:Double>
+  <Thickness x:Key="FluentPagePadding">24</Thickness>
+  <Thickness x:Key="FluentCardPadding">16</Thickness>
+  <Thickness x:Key="FluentDialogPadding">24,20</Thickness>
+  <Thickness x:Key="FluentSectionSpacing">0,0,0,16</Thickness>
+  <Thickness x:Key="FluentFieldSpacing">0,0,0,12</Thickness>
+  <Thickness x:Key="FluentIconSpacing">0,0,12,0</Thickness>
+  <CornerRadius x:Key="FluentCardCornerRadius">8</CornerRadius>
+  <CornerRadius x:Key="FluentControlCornerRadius">4</CornerRadius>
+  <Style x:Key="FluentFocusVisual" TargetType="Control">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="4" Margin="-3" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style x:Key="DefaultBorder" TargetType="Border">
     <Setter Property="CornerRadius" Value="{StaticResource DefaultCornerRadius}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
@@ -102,17 +134,20 @@
     </Setter>
   </Style>
   <Style x:Key="DefaultTextBlock" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
     <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}" />
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
     <Setter Property="Margin" Value="5" />
   </Style>
   <Style x:Key="TitleTextBlock" TargetType="TextBlock" BasedOn="{StaticResource DefaultTextBlock}">
-    <Setter Property="FontSize" Value="25" />
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIDisplayFontFamily}" />
+    <Setter Property="FontSize" Value="28" />
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style x:Key="SubTitleTextBlock" TargetType="TextBlock" BasedOn="{StaticResource DefaultTextBlock}">
-    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIDisplayFontFamily}" />
+    <Setter Property="FontSize" Value="20" />
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
     <Setter Property="FontWeight" Value="DemiBold" />
   </Style>
@@ -140,80 +175,142 @@
     </Style.Triggers>
   </Style>
   <Style x:Key="DefaultUserControl" TargetType="UserControl">
-    <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
+    <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
   </Style>
   <Style TargetType="UserControl" BasedOn="{StaticResource DefaultUserControl}" />
   <Style x:Key="DefaultTextBox" TargetType="TextBox">
-    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
     <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}" />
     <Setter Property="FontWeight" Value="Normal" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="TextBoxBase">
-          <Grid>
-            <Border Style="{StaticResource DefaultBorder}" Background="{TemplateBinding Background}"></Border>
-            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
-          </Grid>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-    <Setter Property="Padding" Value="5,5" />
-    <Style.Triggers>
-      <Trigger Property="IsEnabled" Value="false">
-        <Setter Property="Background" Value="{DynamicResource DisabledAccentBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource ButtonForegroundBrush}" />
-      </Trigger>
-      <Trigger Property="IsMouseOver" Value="true">
-        <Trigger.EnterActions>
-          <BeginStoryboard>
-            <Storyboard>
-              <ColorAnimation To="{StaticResource ControlMouseOverColor}" Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)" FillBehavior="HoldEnd" Duration="0:0:0.10" AutoReverse="False" RepeatBehavior="1x" />
-            </Storyboard>
-          </BeginStoryboard>
-        </Trigger.EnterActions>
-        <Trigger.ExitActions>
-          <BeginStoryboard>
-            <Storyboard>
-              <ColorAnimation Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)" FillBehavior="HoldEnd" Duration="0:0:0.10" AutoReverse="False" RepeatBehavior="1x" />
-            </Storyboard>
-          </BeginStoryboard>
-        </Trigger.ExitActions>
-      </Trigger>
-    </Style.Triggers>
-  </Style>
-  <Style TargetType="TextBox" BasedOn="{StaticResource DefaultTextBox}" />
-  <Style x:Key="DefaultButton" TargetType="Button">
+    <Setter Property="MinHeight" Value="{StaticResource FluentControlHeight}" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Background" Value="{DynamicResource ControlLightBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
-    <Setter Property="Height" Value="Auto" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="SelectionOpacity" Value="0.25" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
     <Setter Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="Button">
-          <Border x:Name="Bd" Height="Auto" Width="Auto" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" BorderThickness="1" CornerRadius="4">
-            <TextBlock Style="{StaticResource DefaultTextBlock}" FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}" Background="Transparent" Margin="8,5" Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Content}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-          </Border>
+        <ControlTemplate TargetType="TextBox">
+          <Grid>
+            <Border x:Name="FieldBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FluentControlCornerRadius}" />
+            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />
+            <Border x:Name="FocusLine" Height="2" VerticalAlignment="Bottom" Margin="2,0" Background="{DynamicResource AccentBrush}" Visibility="Collapsed" />
+          </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="true">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource IconBackgroundBrush}" />
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+              <Setter TargetName="FocusLine" Property="Visibility" Value="Visible" />
             </Trigger>
-            <Trigger Property="IsPressed" Value="true">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlLightBrush}" />
-              <Setter Property="Foreground" Value="{DynamicResource SubtleForegroundBrush}" />
-            </Trigger>
-            <Trigger Property="IsEnabled" Value="false">
-              <Setter TargetName="Bd" Property="Opacity" Value="0.5" />
+            <Trigger Property="Validation.HasError" Value="True">
+              <Setter TargetName="FieldBorder" Property="BorderBrush" Value="{DynamicResource FluentErrorBrush}" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
-    <Setter Property="Padding" Value="5,5" />
-    <!-- hover / pressed / disabled are handled by the template triggers above (WinUI neutral) -->
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="BorderBrush" Value="{DynamicResource SubtleForegroundBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource DisabledAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentDisabledForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FluentCardBorderBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="TextBox" BasedOn="{StaticResource DefaultTextBox}" />
+  <Style x:Key="DefaultButton" TargetType="Button">
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
+    <Setter Property="Background" Value="{DynamicResource ControlLightBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="MinHeight" Value="{StaticResource FluentControlHeight}" />
+    <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FluentFocusVisual}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource FluentControlCornerRadius}">
+            <ContentPresenter ContentSource="Content" RecognizesAccessKey="True" Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{DynamicResource FluentButtonHoverBrush}" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter Property="Background" Value="{DynamicResource FluentButtonPressedBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource DisabledAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentDisabledForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FluentCardBorderBrush}" />
+      </Trigger>
+    </Style.Triggers>
   </Style>
   <Style TargetType="Button" BasedOn="{StaticResource DefaultButton}" />
+  <Style x:Key="FluentSecondaryButton" TargetType="Button" BasedOn="{StaticResource DefaultButton}" />
+  <Style x:Key="FluentPrimaryButton" TargetType="Button" BasedOn="{StaticResource DefaultButton}">
+    <Setter Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ButtonForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{DynamicResource MouseOverBrush}" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter Property="Background" Value="{DynamicResource PressedBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource DisabledAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentDisabledForegroundBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="FluentQuietButton" TargetType="Button" BasedOn="{StaticResource DefaultButton}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource SubtleForegroundBrush}" />
+  </Style>
+  <Style x:Key="FluentCardStyle" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource FluentCardBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FluentCardBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource FluentCardCornerRadius}" />
+    <Setter Property="Padding" Value="{StaticResource FluentCardPadding}" />
+  </Style>
+  <Style x:Key="FluentBodyText" TargetType="TextBlock" BasedOn="{StaticResource DefaultTextBlock}">
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style x:Key="FluentCaptionText" TargetType="TextBlock" BasedOn="{StaticResource FluentBodyText}">
+    <Setter Property="FontFamily" Value="{DynamicResource WinUISmallFontFamily}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource SubtleForegroundBrush}" />
+  </Style>
+  <Style x:Key="FluentSectionText" TargetType="TextBlock" BasedOn="{StaticResource FluentBodyText}">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="FluentTitleText" TargetType="TextBlock" BasedOn="{StaticResource FluentSectionText}">
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIDisplayFontFamily}" />
+    <Setter Property="FontSize" Value="28" />
+  </Style>
+  <Style x:Key="FluentDialogTitleText" TargetType="TextBlock" BasedOn="{StaticResource FluentSectionText}">
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIDisplayFontFamily}" />
+    <Setter Property="FontSize" Value="20" />
+  </Style>
   <Style x:Key="DefaultCheckBox" TargetType="{x:Type CheckBox}">
     <Style.Triggers>
       <Trigger Property="IsEnabled" Value="False">
@@ -282,6 +379,51 @@
     </Setter>
   </Style>
   <Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBox}" />
+  <Style x:Key="FluentWindowStyle" TargetType="Window">
+    <Setter Property="WindowStyle" Value="None" />
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
+    <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+    <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="shell:WindowChrome.WindowChrome">
+      <Setter.Value>
+        <shell:WindowChrome CaptionHeight="48" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Window">
+          <Border Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="48" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <ui:TitleBar x:Name="FluentTitleBar" FontFamily="{DynamicResource WinUISmallFontFamily}" Height="48" Title="{TemplateBinding Title}" Foreground="{DynamicResource ForegroundBrush}" ButtonsForeground="{DynamicResource ForegroundBrush}" ButtonsBackground="Transparent" Background="Transparent" ForceShutdown="False" CloseWindowByDoubleClickOnIcon="True" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <ui:TitleBar.Icon>
+                  <ui:ImageIcon Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}" />
+                </ui:TitleBar.Icon>
+              </ui:TitleBar>
+              <AdornerDecorator Grid.Row="1">
+                <ContentPresenter ContentSource="Content" />
+              </AdornerDecorator>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ResizeMode" Value="NoResize">
+              <Setter TargetName="FluentTitleBar" Property="ShowMaximize" Value="False" />
+              <Setter TargetName="FluentTitleBar" Property="ShowMinimize" Value="False" />
+            </Trigger>
+            <Trigger Property="ResizeMode" Value="CanMinimize">
+              <Setter TargetName="FluentTitleBar" Property="ShowMaximize" Value="False" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <!---->
   <!--Merged from file 3_CustomComboBox.xaml-->
   <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="{x:Type ToggleButton}">
@@ -303,34 +445,37 @@
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">
         <Setter TargetName="Border" Property="Background" Value="{DynamicResource DisabledAccentBrush}" />
-        <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource DisabledAccentBrush}" />
+        <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource FluentCardBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-        <Setter TargetName="Arrow" Property="Fill" Value="{DynamicResource GlyphBrush}" />
+        <Setter TargetName="Arrow" Property="Fill" Value="{DynamicResource FluentDisabledForegroundBrush}" />
       </Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
   <ControlTemplate x:Key="ComboBoxTextBox" TargetType="{x:Type TextBox}">
-    <Border x:Name="PART_ContentHost" Focusable="False" Background="{TemplateBinding Background}" />
+    <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Background="Transparent" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
   </ControlTemplate>
   <Style x:Key="StyledComboBox" TargetType="{x:Type ComboBox}">
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
     <Setter Property="SnapsToDevicePixels" Value="true" />
     <Setter Property="OverridesDefaultStyle" Value="true" />
     <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
     <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
     <Setter Property="ScrollViewer.CanContentScroll" Value="true" />
     <Setter Property="MinWidth" Value="120" />
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{StaticResource FluentControlHeight}" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-    <Setter Property="FontWeight" Value="DemiBold" />
+    <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ComboBox}">
           <Grid>
-            <ToggleButton Name="ToggleButton" Template="{StaticResource ComboBoxToggleButton}" Grid.Column="2" Focusable="false" IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press"></ToggleButton>
-            <ContentPresenter Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" Margin="10,0,26,0" VerticalAlignment="Center" HorizontalAlignment="Left" />
-            <TextBox x:Name="PART_EditableTextBox" Style="{StaticResource DefaultTextBox}" Template="{StaticResource ComboBoxTextBox}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="5,5,23,3" Focusable="True" Background="{DynamicResource ControlLightBrush}" Visibility="Hidden" IsReadOnly="{TemplateBinding IsReadOnly}" />
-            <Popup Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+            <ToggleButton Name="ToggleButton" Style="{x:Null}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Template="{StaticResource ComboBoxToggleButton}" Grid.Column="2" Focusable="false" IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press"></ToggleButton>
+            <ContentPresenter Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" Margin="12,0,32,0" VerticalAlignment="Center" HorizontalAlignment="Stretch" />
+            <TextBox x:Name="PART_EditableTextBox" Style="{StaticResource DefaultTextBox}" Template="{StaticResource ComboBoxTextBox}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" VerticalContentAlignment="Center" MinHeight="0" Padding="0" Margin="12,1,32,1" Focusable="True" Background="Transparent" Visibility="Hidden" IsReadOnly="{TemplateBinding IsReadOnly}" />
+            <Border x:Name="FocusRing" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="{StaticResource FluentControlCornerRadius}" IsHitTestVisible="False" Visibility="Collapsed" />
+            <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
               <Grid Name="DropDown" SnapsToDevicePixels="True" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
                 <Border x:Name="DropDownBorder" Style="{StaticResource DefaultBorder}" Background="{DynamicResource ControlLightBrush}" />
                 <ScrollViewer Margin="4,6,4,6" SnapsToDevicePixels="True">
@@ -340,16 +485,19 @@
             </Popup>
           </Grid>
           <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+              <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+            </Trigger>
             <Trigger Property="HasItems" Value="false">
               <Setter TargetName="DropDownBorder" Property="MinHeight" Value="95" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="false">
-              <Setter Property="Foreground" Value="{DynamicResource DisabledAccentBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource FluentDisabledForegroundBrush}" />
             </Trigger>
             <Trigger Property="IsGrouping" Value="true">
               <Setter Property="ScrollViewer.CanContentScroll" Value="false" />
             </Trigger>
-            <Trigger SourceName="Popup" Property="Popup.AllowsTransparency" Value="true">
+            <Trigger SourceName="PART_Popup" Property="Popup.AllowsTransparency" Value="true">
               <Setter TargetName="DropDownBorder" Property="Margin" Value="0,2,0,0" />
             </Trigger>
             <Trigger Property="IsEditable" Value="true">
@@ -363,125 +511,19 @@
     </Setter>
     <Style.Triggers></Style.Triggers>
   </Style>
+  <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource StyledComboBox}" />
   <!---->
   <!--Merged from file 4_TrayMenuStyles.xaml-->
-  <!-- ============================================================= -->
-  <!--  TRAY CONTEXT MENU — FLUENT STYLE                             -->
-  <!--  A self-contained WPF ContextMenu template: rounded corners,  -->
-  <!--  system font, semi-transparent surface, WinUI-style hover,    -->
-  <!--  and proper submenu arrow. Used by TrayMenuHelper for the      -->
-  <!--  tray right-click menu.                                        -->
-  <!--                                                                -->
-  <!--  Colors are DynamicResource so they follow the light/dark     -->
-  <!--  palette merged at startup (AppResources + DarkColors).       -->
-  <!--  The surface uses a semi-opaque brush that mimics the Fluent   -->
-  <!--  Acrylic/Mica look without requiring DWM backdrop (which is   -->
-  <!--  incompatible with WPF AllowsTransparency popups on .NET FW). -->
-  <!-- ============================================================= -->
-  <!-- Tray menu surface brush: ~92% opaque neutral. Resolves per-theme. -->
-  <SolidColorBrush x:Key="TrayMenuSurfaceBrush" Color="{DynamicResource WindowColor}" Opacity="0.92" />
-  <SolidColorBrush x:Key="TrayMenuBorderBrush" Color="{DynamicResource ControlMediumColor}" Opacity="0.6" />
-  <SolidColorBrush x:Key="TrayMenuHoverBrush" Color="{DynamicResource AccentColor}" Opacity="0.12" />
-  <SolidColorBrush x:Key="TrayMenuSeparatorBrush" Color="{DynamicResource GlyphColor}" Opacity="0.25" />
-  <!-- Top-level ContextMenu template. -->
-  <ControlTemplate x:Key="TrayContextMenuTemplate" TargetType="{x:Type ContextMenu}">
-    <Border Background="{StaticResource TrayMenuSurfaceBrush}" BorderBrush="{StaticResource TrayMenuBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="2" SnapsToDevicePixels="True">
-      <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" Margin="0" />
-    </Border>
-  </ControlTemplate>
-  <!-- MenuItem template — supports: header item, normal item, separator, submenu. -->
-  <Style x:Key="TrayMenuItemStyle" TargetType="{x:Type MenuItem}">
-    <Setter Property="OverridesDefaultStyle" Value="True" />
-    <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="Padding" Value="10,8" />
-    <Setter Property="MinHeight" Value="36" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="{x:Type MenuItem}">
-          <Grid Background="Transparent">
-            <!-- Rounded hover/selection highlight -->
-            <Border x:Name="PART_Hover" Background="Transparent" CornerRadius="4" Margin="2,1" />
-            <Grid Margin="0,0,0,0">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <!-- icon -->
-                <ColumnDefinition Width="*" />
-                <!-- header -->
-                <ColumnDefinition Width="Auto" />
-                <!-- submenu arrow -->
-              </Grid.ColumnDefinitions>
-              <!-- Icon: when no icon is set the ContentPresenter
-                                 is empty so the column auto-sizes to 0 and the
-                                 text sits flush-left (aligned with no-icon items
-                                 like Shutdown). When an icon exists it gets a
-                                 12px left margin + 8px right gap. -->
-              <ContentPresenter x:Name="Icon" Grid.Column="0" Content="{TemplateBinding Icon}" ContentSource="Icon" Margin="12,0,8,0" VerticalAlignment="Center" Width="16" Height="16" />
-              <ContentPresenter Grid.Column="1" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" ContentStringFormat="{TemplateBinding HeaderStringFormat}" VerticalAlignment="Center" RecognizesAccessKey="True" Margin="{TemplateBinding Padding}" />
-              <!-- Submenu arrow: shown only when this item hosts a submenu -->
-              <Path x:Name="PART_SubmenuArrow" Grid.Column="2" Visibility="Collapsed" Fill="{DynamicResource GlyphBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" Data="M0,0 L6,5 L0,10 Z" />
-              <!-- Popup for submenu -->
-              <Popup x:Name="PART_Popup" Placement="Right" AllowsTransparency="True" IsOpen="{TemplateBinding IsSubmenuOpen}" Focusable="False" PopupAnimation="Fade">
-                <Border Background="{StaticResource TrayMenuSurfaceBrush}" BorderBrush="{StaticResource TrayMenuBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="6" SnapsToDevicePixels="True">
-                  <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
-                </Border>
-              </Popup>
-            </Grid>
-          </Grid>
-          <ControlTemplate.Triggers>
-            <!-- No icon set: collapse the icon column entirely so
-                             text is not pushed right by an empty 16px placeholder. -->
-            <Trigger Property="Icon" Value="{x:Null}">
-              <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
-            </Trigger>
-            <!-- Show arrow + don't toggle popup for items that have a submenu -->
-            <Trigger Property="HasItems" Value="True">
-              <Setter TargetName="PART_SubmenuArrow" Property="Visibility" Value="Visible" />
-            </Trigger>
-            <!-- Hover -->
-            <Trigger Property="IsHighlighted" Value="True">
-              <Setter TargetName="PART_Hover" Property="Background" Value="{StaticResource TrayMenuHoverBrush}" />
-            </Trigger>
-            <!-- Disabled -->
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.4" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
+  <Style x:Key="TrayContextMenuStyle" TargetType="ContextMenu" BasedOn="{StaticResource UiContextMenu}">
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
+    <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}" />
+    <Setter Property="MinWidth" Value="220" />
   </Style>
-  <!-- Default ContextMenu style that applies the template above. -->
-  <!-- NOTE: ItemContainerStyle is NOT set here, because it would also be
-         applied to Separator items (which are not MenuItem), causing a
-         "Style for MenuItem cannot be applied to type Separator" crash.
-         Instead, the MenuItem style is applied per-item in code
-         (TrayMenuHelper.RebuildMenuItems sets each MenuItem.Style). -->
-  <Style x:Key="TrayContextMenuStyle" TargetType="{x:Type ContextMenu}">
-    <Setter Property="OverridesDefaultStyle" Value="True" />
-    <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="HasDropShadow" Value="False" />
-    <Setter Property="Padding" Value="0" />
-    <Setter Property="Template" Value="{StaticResource TrayContextMenuTemplate}" />
-    <!-- Separator style scoped to this ContextMenu only. -->
-    <Style.Resources>
-      <Style TargetType="{x:Type Separator}">
-        <Setter Property="OverridesDefaultStyle" Value="True" />
-        <Setter Property="Height" Value="1" />
-        <Setter Property="Margin" Value="10,4" />
-        <Setter Property="Background" Value="{StaticResource TrayMenuSeparatorBrush}" />
-        <Setter Property="Template">
-          <Setter.Value>
-            <ControlTemplate TargetType="{x:Type Separator}">
-              <Border Height="1" Margin="{TemplateBinding Margin}" Background="{TemplateBinding Background}" />
-            </ControlTemplate>
-          </Setter.Value>
-        </Setter>
-      </Style>
-    </Style.Resources>
+  <Style x:Key="TrayMenuItemStyle" TargetType="MenuItem" BasedOn="{StaticResource UiMenuItem}">
+    <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
+    <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="MinHeight" Value="32" />
   </Style>
   <!--This XAML merge infrastructure was provided by http://michaelscodingspot.com/-->
 </ResourceDictionary>

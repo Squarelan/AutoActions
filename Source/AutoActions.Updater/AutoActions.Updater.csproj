@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <StartupObject>AutoActions.Updater.UpdaterApplication</StartupObject>
+    <ApplicationIcon>../AutoActions/Logo.ico</ApplicationIcon>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Platforms>x64;x86</Platforms>
@@ -30,6 +33,14 @@
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../CodectoryCoreShim/CodectoryCoreShim.csproj" />
+    <Page Include="../AutoActions/Controls/AppResources.xaml" Link="Controls/AppResources.xaml" />
+    <Page Include="../AutoActions/Theming/DarkColors.xaml" Link="Theming/DarkColors.xaml" />
+    <Resource Include="../AutoActions/Logo.ico" Link="Logo.ico" />
+    <Compile Include="../AutoActions/Properties/RegressionVisibility.cs" Link="Properties/RegressionVisibility.cs" />
+  </ItemGroup>
 </Project>

@@ -1,140 +1,226 @@
-﻿using System;
-using System.Collections.Generic;
+#nullable enable
+using System;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
-using System.Linq;
-using System.Net;
 using System.Net.Http;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace AutoActions.Updater
+namespace AutoActions.Updater;
+
+internal static class Program
 {
-    class Program
+    private static string temporaryFolder = string.Empty;
+
+    private static int Main(string[] args) => Run(args).ExitCode;
+
+    internal static UpdateResult Run(string[] args, IProgress<UpdateProgress>? progress = null)
     {
-        static string temporaryFolder;
-
-        static void Main(string[] args)
+        string? ownedWorkspace = null;
+        string? workspaceRoot = null;
+        bool preserveWorkspace = false, filesInstalled = false, applicationStarted = false;
+        Exception? error = null;
+        UpdateStage stage = UpdateStage.Preparing, failedStage = UpdateStage.Preparing;
+        void Report(UpdateProgress update)
         {
-            temporaryFolder = GetTemporaryDirectory();
-            Console.WriteLine("AutoActions Updater");
-            Console.WriteLine("");
-            Console.WriteLine("");
+            stage = update.Stage;
+            progress?.Report(update);
+        }
+        try
+        {
+            if (args.Length is not (4 or 5) || !bool.TryParse(args[0], out bool download))
+                throw new ArgumentException("Usage: AutoActions.Updater [--headless] <download> <zip-or-url> <installation> <process-name> [pid]");
+            if (string.IsNullOrWhiteSpace(args[1])) throw new ArgumentException("An update source is required.");
+            int? processId = null;
+            if (args.Length == 5)
+            {
+                if (!int.TryParse(args[4], NumberStyles.None, CultureInfo.InvariantCulture, out int pid) || pid <= 0 || pid == Environment.ProcessId)
+                    throw new ArgumentException("The optional PID must identify a different, positive process ID.");
+                processId = pid;
+            }
+            string installation = UpdatePaths.Root(args[2]);
+            if (!Directory.Exists(installation)) throw new DirectoryNotFoundException(installation);
+            string executable = UpdatePaths.RestartExecutable(installation, args[3]);
+            Report(new(UpdateStage.Preparing, installation));
+            workspaceRoot = TemporaryRoot();
+            ownedWorkspace = GetTemporaryDirectory();
+            temporaryFolder = ownedWorkspace;
             Console.WriteLine("Updating AutoActions...");
-            try
+            string zip = GetZip(download, args[1], Report);
+            Update(zip, installation, args[3], processId, Report);
+            filesInstalled = true;
+            Report(new(UpdateStage.Restarting, executable));
+            executable = UpdatePaths.RestartExecutable(installation, args[3]);
+            if (!File.Exists(executable)) throw new FileNotFoundException("The updated executable is missing.", executable);
+            using Process restarted = Process.Start(new ProcessStartInfo(executable)
             {
-                bool download = bool.Parse(args[0]);
-                string zip = GetZip(download, args[1]);
-                string targetFolder = args[2];
-                string callingProcess = args[3];
-                Update(zip, targetFolder, callingProcess);
-                Console.WriteLine($"Starting {callingProcess}...");
-                System.Threading.Thread.Sleep(2000);
-                Process.Start(Path.Combine(targetFolder, $"{callingProcess}.exe"));
-
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.ToString());
-                Console.WriteLine("Press any key to close this window.");
-                Console.ReadKey();
-            }
-
-            finally
-            {
-                Directory.Delete(temporaryFolder, true);
-            }
+                UseShellExecute = false,
+                WorkingDirectory = installation
+            }) ?? throw new InvalidOperationException("Could not restart the updated application.");
+            applicationStarted = true;
         }
-
-
-        private static string GetZip(bool download, string path)
+        catch (Exception exception)
         {
-            string updateZip = Path.Combine(temporaryFolder, "Update.zip");
-            if (download)
+            failedStage = stage;
+            error = exception;
+            preserveWorkspace = exception is UpdateRollbackException;
+            Console.Error.WriteLine(exception);
+        }
+        finally
+        {
+            if (ownedWorkspace is not null && workspaceRoot is not null && !preserveWorkspace)
             {
-                Console.WriteLine($"Downloading from {path}...");
-                // WebClient is obsolete on modern .NET; HttpClient with TLS 1.2+
-                // defaults replaces it (sync-over-async is fine for this console tool).
-                using (var httpClient = new HttpClient())
-                using (var response = httpClient.GetAsync(path).GetAwaiter().GetResult())
+                try
                 {
-                    response.EnsureSuccessStatusCode();
-                    using (var stream = response.Content.ReadAsStreamAsync().GetAwaiter().GetResult())
-                    using (var file = File.Create(updateZip))
-                        stream.CopyTo(file);
+                    Report(new(UpdateStage.CleaningTemporary));
+                    UpdatePaths.DeleteOwnedWorkspace(workspaceRoot, ownedWorkspace);
                 }
-                Console.WriteLine($"Finished download.");
-
+                catch (Exception cleanupFailure)
+                {
+                    if (error is null) { failedStage = UpdateStage.CleaningTemporary; error = cleanupFailure; }
+                    else error = new AggregateException(error, cleanupFailure);
+                    Console.Error.WriteLine($"Could not clean updater workspace {ownedWorkspace}: {cleanupFailure}");
+                }
             }
-            else
-                File.Copy(path, updateZip, true);
-            return updateZip;
+            temporaryFolder = string.Empty;
         }
-
-        private static void Update(string zip, string targetFolder, string callingProcess)
+        Report(new(error is null ? UpdateStage.Completed : UpdateStage.Failed));
+        return new(error is null ? 0 : 1, error, error is null ? UpdateStage.Completed : failedStage, filesInstalled, applicationStarted);
+    }
+    private static string GetZip(bool download, string source, Action<UpdateProgress>? progress)
+    {
+        progress?.Invoke(new(UpdateStage.Downloading));
+        string zip = UpdatePaths.Resolve(temporaryFolder, "Update.zip");
+        if (!download)
         {
-            System.Threading.Thread.Sleep(1000);
-            ZipFile.ExtractToDirectory(zip, temporaryFolder);
-            Console.WriteLine($"Extrating zip to {temporaryFolder}...");
-            File.Delete(zip);
-            UpdateData updateData = UpdateData.LoadFromFile(Path.Combine(temporaryFolder, "UpdateData.json"));
-            Process[] processes  = Process.GetProcessesByName(callingProcess);
-            foreach (var process in processes)
-                if (process.StartInfo.WorkingDirectory.ToUpperInvariant().Equals(targetFolder.ToUpperInvariant()))
-                    process.Kill();
-            List<string> filesToCopy = GetAllFiles(temporaryFolder);
-            // Only the update manifest is skipped. The updater's own exe/pdb ARE copied now,
-            // so a fixed updater replaces the old one on the next update. This is safe because
-            // the running updater is the copy in the "Update" folder, not the one in
-            // targetFolder that we overwrite here.
-            filesToCopy.Remove(Path.Combine(temporaryFolder, "UpdateData.json"));
-            Console.WriteLine($"Updating files...");
-
-            foreach (string file in filesToCopy)
+            File.Copy(source, zip);
+            long length = new FileInfo(zip).Length;
+            progress?.Invoke(new(UpdateStage.Downloading, Completed: length, Total: length));
+            return zip;
+        }
+        using var client = new HttpClient();
+        using var response = client.GetAsync(source, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
+        response.EnsureSuccessStatusCode();
+        using var input = response.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
+        using var output = File.Create(zip);
+        byte[] buffer = new byte[81920];
+        long received = 0;
+        long? total = response.Content.Headers.ContentLength;
+        var interval = Stopwatch.StartNew();
+        int count;
+        while ((count = input.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            output.Write(buffer, 0, count);
+            received += count;
+            if (interval.ElapsedMilliseconds >= 100)
             {
-                // Preserve the sub-directory layout (e.g. zh-Hans\, zh-Hant\, de\ satellite
-                // assemblies). The old code used only Path.GetFileName(), which flattened every
-                // file into the root; localized resource DLLs share the same name across cultures,
-                // so they collided and .NET could no longer locate them -> translations silently
-                // reverted to English after every auto-update.
-                string relativePath = file.Substring(temporaryFolder.Length)
-                    .TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-                string targetFileName = Path.Combine(targetFolder, relativePath);
-                Console.WriteLine($"Updating {targetFileName}");
-                string targetSubFolder = Path.GetDirectoryName(targetFileName);
-                if (!Directory.Exists(targetSubFolder))
-                    Directory.CreateDirectory(targetSubFolder);
-                if (File.Exists(targetFileName))
-                    File.Delete(targetFileName);
-                File.Move(file, targetFileName);
+                progress?.Invoke(new(UpdateStage.Downloading, Completed: received, Total: total));
+                interval.Restart();
             }
-            if (updateData.FilesToDelete.Count > 0)
-            Console.WriteLine($"Removing files files...");
+        }
+        progress?.Invoke(new(UpdateStage.Downloading, Completed: received, Total: total));
+        return zip;
+    }
 
-            foreach (string file in updateData.FilesToDelete)
+    private static void Update(string zip, string targetFolder, string callingProcess) => Update(zip, targetFolder, callingProcess, null);
+
+    private static void Update(string zip, string targetFolder, string callingProcess, int? callingProcessId)
+        => Update(zip, targetFolder, callingProcess, callingProcessId, null);
+
+    private static void Update(string zip, string targetFolder, string callingProcess, int? callingProcessId, Action<UpdateProgress>? progress)
+    {
+        string installation = UpdatePaths.Root(targetFolder);
+        string workspace = UpdatePaths.Root(temporaryFolder);
+        string executable = UpdatePaths.RestartExecutable(installation, callingProcess);
+        if (!Directory.Exists(installation) || !Directory.Exists(workspace)) throw new DirectoryNotFoundException("Update directories must exist.");
+        if (string.Equals(installation, workspace, StringComparison.OrdinalIgnoreCase) ||
+            UpdatePaths.IsWithin(installation, workspace) || UpdatePaths.IsWithin(workspace, installation))
+            throw new InvalidDataException("The updater workspace must be separate from the installation.");
+        if (callingProcessId is <= 0 || callingProcessId == Environment.ProcessId)
+            throw new InvalidDataException("Invalid target PID.");
+        progress?.Invoke(new(UpdateStage.Extracting));
+        string payload = UpdatePaths.Resolve(workspace, "payload");
+        using (ZipArchive archive = ZipFile.OpenRead(zip))
+        {
+            foreach (ZipArchiveEntry entry in archive.Entries)
             {
-                string targetFileName = Path.Combine(targetFolder, Path.GetFileName(file));
-                Console.WriteLine($"Removing {targetFileName}");
-                if (File.Exists(targetFileName))
-                    File.Delete(targetFileName);
+                try { UpdatePaths.Resolve(payload, entry.FullName.TrimEnd('/', '\\')); }
+                catch (InvalidDataException exception) { throw new IOException("Unsafe path in the update archive.", exception); }
             }
         }
+        ZipFile.ExtractToDirectory(zip, payload);
+        UpdateData manifest = UpdateData.LoadFromFile(UpdatePaths.Resolve(payload, "UpdateData.json"));
+        foreach (string deletion in manifest.FilesToDelete)
+            if (string.Equals(UpdatePaths.Resolve(installation, deletion), executable, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("The update manifest cannot delete the restart executable.");
+        var transaction = new UpdateTransaction(installation, payload, workspace, manifest);
+        progress?.Invoke(new(UpdateStage.WaitingForExit, installation));
+        WaitForTarget(installation, callingProcess, callingProcessId);
+        transaction.Apply(progress);
+    }
 
-        public static string GetTemporaryDirectory()
+    private static void WaitForTarget(string installation, string name, int? processId)
+    {
+        string executable = UpdatePaths.RestartExecutable(installation, name);
+        if (processId.HasValue)
         {
-            string tempDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-            Directory.CreateDirectory(tempDirectory);
-            return tempDirectory;
+            Process target;
+            try { target = Process.GetProcessById(processId.Value); }
+            catch (ArgumentException) { return; }
+            using (target)
+            {
+                if (target.HasExited) return;
+                if (!MatchesExecutable(target, executable))
+                {
+                    if (target.HasExited) return;
+                    throw new InvalidOperationException("The specified PID does not belong to the target installation.");
+                }
+                WaitForExit(target);
+            }
+            return;
         }
+        Process[] candidates = Process.GetProcessesByName(name);
+        try
+        {
+            foreach (Process candidate in candidates)
+                if (MatchesExecutable(candidate, executable)) WaitForExit(candidate);
+        }
+        finally { foreach (Process candidate in candidates) candidate.Dispose(); }
+    }
 
-        private static List<string> GetAllFiles(string directory)
+    private static bool MatchesExecutable(Process process, string expected)
+    {
+        try
         {
-            List<string> files = new List<string>();
-            files.AddRange(Directory.GetFiles(directory));
-            foreach (var subDirectory in Directory.GetDirectories(directory))
-                files.AddRange(GetAllFiles(subDirectory));
-            return files;
+            if (process.HasExited) return false;
+            string? file = process.MainModule?.FileName;
+            return file is not null && string.Equals(Path.GetFullPath(file), expected, StringComparison.OrdinalIgnoreCase);
         }
+        catch (InvalidOperationException) { return false; }
+        catch (Win32Exception exception)
+        {
+            Console.Error.WriteLine($"Cannot verify process {process.Id}; leaving it untouched: {exception.Message}");
+            return false;
+        }
+    }
+
+    private static void WaitForExit(Process process)
+    {
+        if (process.Id == Environment.ProcessId) throw new InvalidOperationException("The updater cannot wait for itself.");
+        if (!process.WaitForExit(10000))
+            throw new TimeoutException($"Process {process.Id} did not exit within 10 seconds; no update files were installed.");
+    }
+
+    private static string TemporaryRoot() => UpdatePaths.Root(Path.Combine(Path.GetTempPath(), "AutoActions.Updater"));
+
+    public static string GetTemporaryDirectory()
+    {
+        string root = TemporaryRoot();
+        Directory.CreateDirectory(root);
+        string directory = UpdatePaths.Resolve(root, Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        UpdatePaths.NoReparsePoints(directory);
+        return directory;
     }
 }

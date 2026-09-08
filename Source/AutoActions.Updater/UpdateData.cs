@@ -1,77 +1,61 @@
-﻿using Newtonsoft.Json;
+#nullable enable
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace AutoActions.Updater
+namespace AutoActions.Updater;
+
+[JsonObject(MemberSerialization.OptIn)]
+public class UpdateData
 {
-    [JsonObject(MemberSerialization.OptIn)]
-    public class UpdateData
+    [JsonProperty]
+    public List<string> FilesToDelete { get; set; } = new();
+
+    private static readonly object FileLock = new();
+
+    public static UpdateData LoadFromFile(string path)
     {
-
-        [JsonProperty]
-        public List<string> FilesToDelete { get; set; } = new List<string>();
-
-        [JsonProperty]
-        readonly static object _fileLock = new object();
-
-        public static UpdateData LoadFromFile(string path)
+        lock (FileLock)
         {
-            UpdateData updateData = null;
-
-            lock (_fileLock)
+            try
             {
-
-                try
-                {
-                    string serializedJson = File.ReadAllText(path);
-                    updateData = (UpdateData)JsonConvert.DeserializeObject<UpdateData>(serializedJson, new JsonSerializerSettings
-                    {
-                        TypeNameHandling = TypeNameHandling.Objects,
-                        TypeNameAssemblyFormatHandling = TypeNameAssemblyFormatHandling.Simple
-                    });
-                }
-                catch (Exception ex)
-                {
-                    throw ex;
-                }
+                string json = File.ReadAllText(path);
+                return Validate(JsonConvert.DeserializeObject<UpdateData>(json, SafeSettings()));
             }
-            return updateData;
-        }
-
-        public static void SaveUpdateData(UpdateData updateData, string path)
-        {
-
-            lock (_fileLock)
+            catch (JsonException exception)
             {
-                try
-                {
-                    string serializedJson = JsonConvert.SerializeObject(updateData, Newtonsoft.Json.Formatting.Indented, new JsonSerializerSettings
-                    {
-                        TypeNameHandling = TypeNameHandling.Objects,
-                        TypeNameAssemblyFormatHandling = TypeNameAssemblyFormatHandling.Simple
-                    });
-                    File.WriteAllText(path, serializedJson);
-                }
-                catch (Exception ex)
-                {
-                    throw ex;
-                }
+                throw new InvalidDataException("The update manifest is invalid.", exception);
             }
         }
     }
 
-    public static class UpdateDataExtension
+    public static void SaveUpdateData(UpdateData updateData, string path)
     {
-
-        public static void SaveUpdateData(this UpdateData updateData, string path)
+        ArgumentNullException.ThrowIfNull(updateData);
+        lock (FileLock)
         {
-
-            UpdateData.SaveUpdateData(updateData, path);
+            string json = JsonConvert.SerializeObject(Validate(updateData), Formatting.Indented, SafeSettings());
+            File.WriteAllText(path, json);
         }
-
     }
+
+    private static UpdateData Validate(UpdateData? data)
+    {
+        if (data is null || data.FilesToDelete is null || data.FilesToDelete.Any(file => file is null))
+            throw new InvalidDataException("The update manifest must contain a non-null deletion list.");
+        return data;
+    }
+
+    private static JsonSerializerSettings SafeSettings() => new()
+    {
+        TypeNameHandling = TypeNameHandling.None,
+        MetadataPropertyHandling = MetadataPropertyHandling.Ignore
+    };
+}
+
+public static class UpdateDataExtension
+{
+    public static void SaveUpdateData(this UpdateData updateData, string path) => UpdateData.SaveUpdateData(updateData, path);
 }

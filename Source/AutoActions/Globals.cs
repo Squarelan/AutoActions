@@ -168,17 +168,47 @@ namespace AutoActions
         {
             Globals.Logs.Add($"Updating AutoActions to {data.CurrentVersion}...", false);
 
-            DirectoryInfo applicationPath = new DirectoryInfo(System.AppDomain.CurrentDomain.BaseDirectory);
-            string updatePath = $"{applicationPath.FullName}\\Update";
+            string applicationPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory));
+            string updatePath = Path.GetFullPath(Path.Combine(applicationPath, "Update"));
+            string rootPrefix = applicationPath.EndsWith(Path.DirectorySeparatorChar)
+                ? applicationPath : applicationPath + Path.DirectorySeparatorChar;
+            if (!updatePath.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
+                throw new IOException("The updater directory escaped the application directory.");
+            var startInfo = CreateUpdaterStartInfo(data, updatePath, applicationPath);
             if (Directory.Exists(updatePath))
+            {
+                if ((File.GetAttributes(updatePath) & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("The updater directory must not be a symbolic link.");
                 Directory.Delete(updatePath, true);
-            DirectoryCopy(applicationPath.FullName, updatePath, true);
-            Process process = new Process();
-            process.StartInfo = new ProcessStartInfo(Path.Combine(updatePath, "AutoActions.Updater.exe"));
-            process.StartInfo.Arguments = $"true \"{ (Environment.Is64BitOperatingSystem ? data.DirectDownload64 : data.DirectDownload86)}\" \"{applicationPath.FullName.Substring(0, applicationPath.FullName.Length-1)}\" \"{Process.GetCurrentProcess().ProcessName}\"";
-            process.Start();
+            }
+            DirectoryCopy(applicationPath, updatePath, true);
+            using (Process process = Process.Start(startInfo))
+            {
+                if (process == null) throw new IOException("Could not start the updater.");
+            }
 
             App.Current.Dispatcher.BeginInvoke(new Action(() => Application.Current.Shutdown()));
+        }
+
+        internal static ProcessStartInfo CreateUpdaterStartInfo(GitHubData data, string updatePath, string applicationPath)
+        {
+            if (data == null) throw new ArgumentNullException(nameof(data));
+            string download = Environment.Is64BitOperatingSystem ? data.DirectDownload64 : data.DirectDownload86;
+            if (string.IsNullOrWhiteSpace(download)) throw new ArgumentException("The update has no download URL.", nameof(data));
+            using (var current = Process.GetCurrentProcess())
+            {
+                var info = new ProcessStartInfo(Path.Combine(updatePath, "AutoActions.Updater.exe"))
+                {
+                    UseShellExecute = false,
+                    WorkingDirectory = updatePath
+                };
+                info.ArgumentList.Add("true");
+                info.ArgumentList.Add(download);
+                info.ArgumentList.Add(Path.TrimEndingDirectorySeparator(applicationPath));
+                info.ArgumentList.Add(current.ProcessName);
+                info.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                return info;
+            }
         }
 
         private static void DirectoryCopy(string sourceDirName, string destDirName, bool copySubDirs)

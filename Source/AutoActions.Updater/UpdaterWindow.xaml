@@ -1,0 +1,73 @@
+<core:MainWindowBase x:Class="AutoActions.Updater.UpdaterWindow"
+    x:ClassModifier="internal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="clr-namespace:CodectoryCore.UI.Wpf;assembly=CodectoryCore.UI.Wpf"
+    Title="AutoActions 更新" Icon="/AutoActions.Updater;component/Logo.ico"
+    Style="{StaticResource FluentWindowStyle}"
+    Width="620" Height="460" MinWidth="520" MinHeight="360"
+    WindowStartupLocation="CenterScreen" ShowActivated="False">
+    <Border Background="{DynamicResource FluentContentBrush}" Padding="{StaticResource FluentDialogPadding}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ScrollViewer x:Name="BodyScrollViewer" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+                <StackPanel>
+                    <TextBlock x:Name="HeadingText" Style="{StaticResource FluentDialogTitleText}"
+                               Text="正在更新 AutoActions" Margin="0,0,0,8" />
+                    <TextBlock x:Name="SummaryText" Style="{StaticResource FluentBodyText}"
+                               Text="更新完成后将自动重新打开 AutoActions。" Margin="{StaticResource FluentSectionSpacing}"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <StackPanel x:Name="InstallationPanel" Margin="{StaticResource FluentSectionSpacing}">
+                        <TextBlock Style="{StaticResource FluentCaptionText}" Text="安装位置" />
+                        <TextBlock x:Name="InstallationText" Style="{StaticResource FluentBodyText}" Margin="0,4,0,0"
+                                   AutomationProperties.Name="安装位置" />
+                    </StackPanel>
+                    <Border x:Name="ProgressPanel" Style="{StaticResource FluentCardStyle}">
+                        <StackPanel>
+                            <TextBlock x:Name="StageText" Style="{StaticResource FluentSectionText}"
+                                       Text="准备更新" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="ItemText" Style="{StaticResource FluentCaptionText}" Margin="0,4,0,0"
+                                       Visibility="Collapsed" />
+                            <ProgressBar x:Name="StageProgress" Minimum="0" Maximum="100" Height="4"
+                                         IsIndeterminate="True" Margin="0,12,0,8"
+                                         Foreground="{DynamicResource AccentBrush}"
+                                         AutomationProperties.Name="当前阶段进度" />
+                            <TextBlock x:Name="ProgressText" Style="{StaticResource FluentCaptionText}" Text="正在处理，请稍候…" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="ErrorPanel" Style="{StaticResource FluentCardStyle}" Visibility="Collapsed"
+                            Background="{DynamicResource FluentErrorBackgroundBrush}" BorderBrush="{DynamicResource FluentErrorBrush}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource FluentSectionText}" Text="错误详情"
+                                       Foreground="{DynamicResource FluentErrorBrush}" />
+                            <TextBox x:Name="ErrorDetails" Style="{StaticResource DefaultTextBox}"
+                                     IsReadOnly="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Height="112" Margin="0,8,0,0"
+                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                     AutomationProperties.Name="可复制的技术错误详情"
+                                     AutomationProperties.HelpText="可选择文本并按 Ctrl+C 复制" />
+                            <TextBlock x:Name="CopyStatusText" Style="{StaticResource FluentCaptionText}"
+                                       Visibility="Collapsed" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+            <Grid Grid.Row="1" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="FooterText" Style="{StaticResource FluentCaptionText}" VerticalAlignment="Center"
+                           Margin="0,0,12,0" Text="更新期间请勿关闭电脑。" />
+                <Button x:Name="CopyErrorButton" Grid.Column="1" Style="{StaticResource FluentSecondaryButton}"
+                        Content="复制详情" MinWidth="88" Margin="0,0,8,0" Visibility="Collapsed" Click="CopyError" />
+                <Button x:Name="CloseButton" Grid.Column="2" Style="{StaticResource FluentSecondaryButton}"
+                        Content="关闭" MinWidth="88" IsEnabled="False" Click="CloseWindow" />
+            </Grid>
+        </Grid>
+    </Border>
+</core:MainWindowBase>

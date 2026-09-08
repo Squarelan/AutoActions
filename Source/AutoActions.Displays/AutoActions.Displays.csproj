@@ -49,8 +49,9 @@
   </ItemGroup>
 
   <!-- Native HDR controller is platform-specific (Externals\x64, x86). -->
-  <Target Name="CopyHDRController" BeforeTargets="BeforeBuild">
-    <Exec Command="if not exist &quot;$(MSBuildProjectDirectory)\$(OutputPath)&quot; mkdir &quot;$(MSBuildProjectDirectory)\$(OutputPath)&quot; &amp; copy /Y &quot;$(MSBuildThisFileDirectory)..\Externals\$(Platform)\HDRController.dll&quot; &quot;$(MSBuildProjectDirectory)\$(OutputPath)HDRController.dll&quot;" />
+  <Target Name="CopyHDRController" BeforeTargets="BeforeBuild" Condition="'$(SkipLegacyBuildSteps)' != 'true'">
+    <MakeDir Directories="$(OutputPath)" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\Externals\$(Platform)\HDRController.dll" DestinationFolder="$(OutputPath)" />
   </Target>
 
 </Project>

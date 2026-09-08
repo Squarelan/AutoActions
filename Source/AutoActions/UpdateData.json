@@ -1,4 +1,18 @@
 {
-  "$type": "AutoActions.Updater.UpdateData, AutoActions.Updater",
-  "FilesToDelete": []
+  "FilesToDelete": [
+    "AutoActions.Core.dll",
+    "AutoActions.Updater.exe.config",
+    "CodectoryCore.dll",
+    "CodectoryCore.Logging.dll",
+    "CodectoryCore.Windows.dll",
+    "CodectoryCore.Windows.FileSystem.dll",
+    "GithubSharp.Core.dll",
+    "GithubSharp.Plugins.CacheProviders.ApplicationCacher.dll",
+    "GithubSharp.Plugins.CacheProviders.WebCache.dll",
+    "GithubSharp.Plugins.LogProviders.SimpleLogProvider.dll",
+    "Microsoft.Management.Infrastructure.dll",
+    "System.Management.Automation.dll",
+    "System.Windows.Interactivity.dll",
+    "UpdateData.json"
+  ]
 }

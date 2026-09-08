@@ -17,6 +17,9 @@ namespace AutoActions.Profiles.Actions
     {
 
 
+        private readonly Profile _owner;
+        private readonly ProfileActionListType _ownerList;
+
         private bool _editMode = false;
         private bool _canCreate = false;
 
@@ -33,9 +36,7 @@ namespace AutoActions.Profiles.Actions
             set 
             {
                 _actionType = value;
-                UpdateCanCreate();
-                ContentControlViewModel = (BaseViewModel)Activator.CreateInstance(_actionType.ActionType);
-                ContentControlViewModel.PropertyChanged += ContentControlViewModel_PropertyChanged;
+                ContentControlViewModel = _actionType == null ? null : (BaseViewModel)Activator.CreateInstance(_actionType.ActionType);
                 OnPropertyChanged(); 
             }
         }
@@ -51,10 +52,13 @@ namespace AutoActions.Profiles.Actions
             get { return _contentControlViewModel; }
             set
             {
+                if (_contentControlViewModel != null)
+                    _contentControlViewModel.PropertyChanged -= ContentControlViewModel_PropertyChanged;
                 _contentControlViewModel = value;
-                OnPropertyChanged();
+                if (_contentControlViewModel != null)
+                    _contentControlViewModel.PropertyChanged += ContentControlViewModel_PropertyChanged;
                 ProfileAction = (IProfileAction)ContentControlViewModel;
-                UpdateCanCreate();
+                OnPropertyChanged();
 
             }
         }
@@ -62,7 +66,7 @@ namespace AutoActions.Profiles.Actions
 
         private IProfileAction _profileAction = null;
 
-        public IProfileAction ProfileAction { get => _profileAction; set { _profileAction = value; OnPropertyChanged(); } }
+        public IProfileAction ProfileAction { get => _profileAction; set { _profileAction = value; OnPropertyChanged(); UpdateCanCreate(); } }
 
         public List<ActionTypeDescription> ProfileActions
         {
@@ -82,22 +86,25 @@ namespace AutoActions.Profiles.Actions
 
         public event EventHandler OKClicked;
 
-        public ProfileActionAdder()
+        public ProfileActionAdder() : this(null, ProfileActionListType.None) { }
+
+        public ProfileActionAdder(Profile owner, ProfileActionListType listType)
         {
+            _owner = owner;
+            _ownerList = listType;
             EditMode = false;
             Title = ProjectLocales.Add;
             CreateRelayCommands();
         }
 
-        public ProfileActionAdder(IProfileAction action)
+        public ProfileActionAdder(IProfileAction action) : this(null, ProfileActionListType.None, action) { }
+
+        public ProfileActionAdder(Profile owner, ProfileActionListType listType, IProfileAction action) : this(owner, listType)
         {
             EditMode = true;
             ActionType = ProfileActions.First(d => d.ActionType.Equals(action.GetType()));
             ContentControlViewModel = (BaseViewModel)action;
-
             Title = ProjectLocales.Edit;
-
-            CreateRelayCommands();
         }
 
         private void CreateRelayCommands()
@@ -109,7 +116,10 @@ namespace AutoActions.Profiles.Actions
 
         private void UpdateCanCreate()
         {
-            CanCreate = ActionType != null && ProfileAction!= null && ProfileAction.CanSave;
+            CanCreate = ActionType != null && ProfileAction != null
+                && (ProfileAction is ReferenceProfileAction reference
+                    ? reference.IsLoopFree(_owner, _ownerList)
+                    : ProfileAction.CanSave);
         }
 
 
@@ -117,6 +127,9 @@ namespace AutoActions.Profiles.Actions
 
         public void CreateBaseProfileAction(object parameter)
         {
+            UpdateCanCreate();
+            if (!CanCreate)
+                return;
             OKClicked?.Invoke(this, EventArgs.Empty);
             CloseDialog(parameter as Window);
         }

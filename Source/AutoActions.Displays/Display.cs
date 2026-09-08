@@ -120,23 +120,18 @@ namespace AutoActions.Displays
 
         public override bool Equals(object obj)
         {
-            if (obj.GetType().Equals(typeof(Display)))
-            {
-                Display display = (Display)obj;
-                return
-                   Managed == display.Managed &&
-                   UID == display.UID &&
-                   ID == display.ID &&
-                   _hdrState == display._hdrState &&
-                   HDRState == display.HDRState &&
-                   EqualityComparer<Size>.Default.Equals(_resolution, display._resolution) &&
-                   EqualityComparer<Size>.Default.Equals(Resolution, display.Resolution) &&
-                   _refreshRate == display._refreshRate &&
-                   RefreshRate == display.RefreshRate;
-            }
-            else 
-                return false;
-          
+            return obj is Display display &&
+                Managed == display.Managed &&
+                UID == display.UID &&
+                ID == display.ID &&
+                HDRState == display.HDRState &&
+                Resolution.Equals(display.Resolution) &&
+                RefreshRate == display.RefreshRate;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Managed, UID, ID, HDRState, Resolution, RefreshRate);
         }
     }
 }

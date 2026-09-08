@@ -1,132 +1,174 @@
 ﻿using AutoActions.ProjectResources;
-using CodectoryCore;
 using CodectoryCore.UI.Wpf;
-using Microsoft.Win32;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Drawing;
-using System.IO;
 using System.Linq;
-using System.Runtime.Serialization;
-using System.Text;
-using System.Threading.Tasks;
+using System.Threading;
 
 namespace AutoActions.Profiles.Actions
 {
     [JsonObject(MemberSerialization.OptIn)]
     public class ReferenceProfileAction : ProfileActionBase
     {
+        private static readonly ProfileActionListType[] EventLists =
+        {
+            ProfileActionListType.Started, ProfileActionListType.Closed,
+            ProfileActionListType.GotFocus, ProfileActionListType.LostFocus
+        };
 
-        public override bool CanSave => ReferenceProfile != null && IsLoopFree();
+        [ThreadStatic]
+        private static HashSet<(Guid Profile, ApplicationChangedType Event)> _runningProfiles;
 
+        public override bool CanSave => IsLoopFree();
         public override string CannotSaveMessage => CanSave ? string.Empty : ProjectLocales.MessageReferenceLoop;
-        public DispatchingObservableCollection<Profile> AllProfiles => Globals.Instance.Settings.ApplicationProfiles;
-        public override string ActionTypeName => ProjectResources.ProjectLocales.ReferenceProfileAction;
-
+        public DispatchingObservableCollection<Profile> AllProfiles => Globals.Instance?.Settings?.ApplicationProfiles;
+        public override string ActionTypeName => ProjectLocales.ReferenceProfileAction;
 
         private Guid _referenceGuid = Guid.Empty;
 
         [JsonProperty]
         public Guid ReferenceGuid { get => _referenceGuid; set { _referenceGuid = value; OnPropertyChanged(); OnPropertyChanged(nameof(ReferenceProfile)); OnPropertyChanged(nameof(CanSave)); } }
 
-
-        public Profile ReferenceProfile { get => AllProfiles.FirstOrDefault(p => p.GUID.Equals(ReferenceGuid)); set { ReferenceGuid = value.GUID;  } }
-
-
-        public override string ActionDescription => $"{ReferenceProfile.Name}";
-
-
-
-        public ReferenceProfileAction() : base()
+        public Profile ReferenceProfile
         {
-
+            get => ReferenceGuid == Guid.Empty ? null : AllProfiles?.FirstOrDefault(p => p != null && p.GUID == ReferenceGuid);
+            set => ReferenceGuid = value?.GUID ?? Guid.Empty;
         }
 
+        public override string ActionDescription => ReferenceProfile?.Name
+            ?? string.Format(ProjectLocales.MessageReferenceProfileNotFound, ReferenceGuid);
+
+        public ReferenceProfileAction() : base() { }
+
         public override ActionEndResult RunAction(ApplicationChangedType changedType)
+            => RunAction(changedType, CancellationToken.None);
+
+        public override ActionEndResult RunAction(ApplicationChangedType changedType, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            var profile = ReferenceProfile;
+            if (profile == null)
+                return Failure(string.Format(ProjectLocales.MessageReferenceProfileNotFound, ReferenceGuid));
+
+            var path = _runningProfiles ??= new HashSet<(Guid, ApplicationChangedType)>();
+            var key = (profile.GUID, changedType);
+            if (!path.Add(key))
+                return Failure(ProjectLocales.MessageReferenceLoop);
+
             try
             {
-               if (ReferenceProfile == null)
+                var listType = changedType switch
                 {
-                    CallNewLog(new CodectoryCore.Logging.LogEntry(string.Format(ProjectLocales.MessageReferenceProfileNotFound, ReferenceGuid), CodectoryCore.Logging.LogEntryType.Error));
-                    return new ActionEndResult(false);
-                }
-               switch (changedType)
+                    ApplicationChangedType.Started => ProfileActionListType.Started,
+                    ApplicationChangedType.Closed => ProfileActionListType.Closed,
+                    ApplicationChangedType.GotFocus => ProfileActionListType.GotFocus,
+                    ApplicationChangedType.LostFocus => ProfileActionListType.LostFocus,
+                    _ => ProfileActionListType.None
+                };
+                foreach (var action in profile.GetProfileActions(listType).ToArray())
                 {
-                    case ApplicationChangedType.Started:
-                        ReferenceProfile.GetProfileActions(ProfileActionListType.Started).ToList().ForEach(a => a.RunAction(changedType));
-                        break;
-                    case ApplicationChangedType.Closed:
-                        ReferenceProfile.GetProfileActions(ProfileActionListType.Closed).ToList().ForEach(a => a.RunAction(changedType));
-                        break;
-
-                    case ApplicationChangedType.GotFocus:
-                        ReferenceProfile.GetProfileActions(ProfileActionListType.GotFocus).ToList().ForEach(a => a.RunAction(changedType));
-                        break;
-
-                    case ApplicationChangedType.LostFocus:
-                        ReferenceProfile.GetProfileActions(ProfileActionListType.LostFocus).ToList().ForEach(a => a.RunAction(changedType));
-                        break;
-
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var result = action is ProfileActionBase cancellable
+                        ? cancellable.RunAction(changedType, cancellationToken)
+                        : action.RunAction(changedType);
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (!result.Success)
+                        return result;
                 }
                 return new ActionEndResult(true);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
-                CallNewLog(new CodectoryCore.Logging.LogEntry($"{ ex.Message }\r\n{ ex.StackTrace}", CodectoryCore.Logging.LogEntryType.Error));
-                return new ActionEndResult(false, ex.Message, ex);
+                return Failure(ex.Message, ex);
+            }
+            finally
+            {
+                path.Remove(key);
+                if (path.Count == 0)
+                    _runningProfiles = null;
             }
         }
 
-        public bool IsLoopFree()
+        private ActionEndResult Failure(string message, Exception exception = null)
         {
-            List<ProfileChainInfo> profileChains = new List<ProfileChainInfo>();
-            foreach (Profile profile in AllProfiles)
-            {
-                ProfileChainInfo chainInfo = new ProfileChainInfo(profile);
-                ListOfProfileActions allActions = new ListOfProfileActions();
-                foreach (var a in profile.ApplicationStarted.Where(a => a.GetType().Equals(typeof(ReferenceProfileAction))))
-                    chainInfo.ApplicationStartedChilds.AddRange(GetChildActions((ReferenceProfileAction)a, ProfileActionListType.Started));
-                foreach (var a in profile.ApplicationClosed.Where(a => a.GetType().Equals(typeof(ReferenceProfileAction))))
-                    chainInfo.ApplicationClosedChilds.AddRange(GetChildActions((ReferenceProfileAction)a, ProfileActionListType.Closed));
-                foreach (var a in profile.ApplicationGotFocus.Where(a => a.GetType().Equals(typeof(ReferenceProfileAction))))
-                    chainInfo.ApplicationGotFocusChilds.AddRange(GetChildActions((ReferenceProfileAction)a, ProfileActionListType.GotFocus));
-                foreach (var a in profile.ApplicationLostFocus.Where(a => a.GetType().Equals(typeof(ReferenceProfileAction))))
-                    chainInfo.ApplicationLostFocusChilds.AddRange(GetChildActions((ReferenceProfileAction)a, ProfileActionListType.LostFocus));
-                profileChains.Add(chainInfo);
-            }
-            foreach (ProfileChainInfo chainInfo in profileChains)
-            {
-                bool hasParent = false;
-                foreach (ProfileChainInfo otherChainInfo in profileChains)
-                {
-                    if (otherChainInfo.AllActions.Any(a => a.ReferenceProfile.GUID.Equals(chainInfo.Profile.GUID)))
-                    {
-                        hasParent = true;
-                        break;
-                    }    
-                }
-                chainInfo.HasParent = hasParent;
-            }
+            CallNewLog(new CodectoryCore.Logging.LogEntry(
+                exception == null ? message : $"{message}\r\n{exception.StackTrace}", CodectoryCore.Logging.LogEntryType.Error));
+            return new ActionEndResult(false, message, exception);
+        }
 
-            foreach (ProfileChainInfo chainInfo in profileChains.Where(c => c.HasParent == false))
+        public bool IsLoopFree() => IsLoopFree(null, ProfileActionListType.None);
+
+        internal bool IsLoopFree(Profile owner, ProfileActionListType ownerList)
+        {
+            var profiles = AllProfiles?.ToList();
+            if (profiles == null || ReferenceProfile == null)
+                return false;
+            if (owner != null && !profiles.Any(profile => profile != null && profile.GUID == owner.GUID))
+                profiles.Add(owner);
+
+            foreach (var listType in EventLists)
             {
-                if (chainInfo.HasLoop)
+                var path = new HashSet<Guid>();
+                var completed = new HashSet<Guid>();
+                foreach (var profile in profiles)
+                    if (!Visit(profile, listType, path, completed, listType == ownerList ? owner : null, this))
+                        return false;
+            }
+            return true;
+        }
+
+        internal static bool IsEventLoopFree(Profile profile, ProfileActionListType listType)
+            => Visit(profile, listType, new HashSet<Guid>(), new HashSet<Guid>());
+
+        private static bool Visit(Profile profile, ProfileActionListType listType,
+            HashSet<Guid> path, HashSet<Guid> completed, Profile owner = null, ReferenceProfileAction candidate = null)
+        {
+            if (profile == null)
+                return false;
+            if (completed.Contains(profile.GUID))
+                return true;
+            if (!path.Add(profile.GUID))
+                return false;
+            var actions = profile.GetProfileActions(listType);
+            if (actions == null)
+                return false;
+            foreach (var action in actions)
+            {
+                if (action == null)
                     return false;
-
+                if (action is ReferenceProfileAction reference && !Visit(reference.ReferenceProfile, listType, path, completed, owner, candidate))
+                    return false;
             }
+            if (owner != null && profile.GUID == owner.GUID && candidate != null && !actions.Contains(candidate)
+                && !Visit(candidate.ReferenceProfile, listType, path, completed, owner, candidate))
+                return false;
+            path.Remove(profile.GUID);
+            completed.Add(profile.GUID);
             return true;
         }
 
         public List<ReferenceProfileAction> GetChildActions(ReferenceProfileAction action, ProfileActionListType listType)
         {
-            List<ReferenceProfileAction> actions = new List<ReferenceProfileAction>();
-
-            foreach (var a in action.ReferenceProfile.GetProfileActions(listType).Where(a => a.GetType().Equals(typeof(ReferenceProfileAction))))
+            var actions = new List<ReferenceProfileAction>();
+            if (action == null)
+                return actions;
+            var visited = new HashSet<ReferenceProfileAction>();
+            var pending = new Stack<ReferenceProfileAction>();
+            pending.Push(action);
+            while (pending.TryPop(out var current))
             {
-                actions.AddRange(GetChildActions((ReferenceProfileAction)a, listType));
+                if (!visited.Add(current))
+                    continue;
+                actions.Add(current);
+                var children = current.ReferenceProfile?.GetProfileActions(listType);
+                if (children != null)
+                    foreach (var child in children.OfType<ReferenceProfileAction>().Reverse())
+                        pending.Push(child);
             }
             return actions;
         }
@@ -134,90 +176,22 @@ namespace AutoActions.Profiles.Actions
 
     public class ProfileChainInfo
     {
-
-
-
-        public Profile Profile { get;  }
+        public Profile Profile { get; }
         public bool HasParent { get; set; }
         public List<ReferenceProfileAction> ApplicationStartedChilds = new List<ReferenceProfileAction>();
         public List<ReferenceProfileAction> ApplicationClosedChilds = new List<ReferenceProfileAction>();
         public List<ReferenceProfileAction> ApplicationGotFocusChilds = new List<ReferenceProfileAction>();
         public List<ReferenceProfileAction> ApplicationLostFocusChilds = new List<ReferenceProfileAction>();
 
-        public List<ReferenceProfileAction> AllActions
-        {
-            get
-            {
-                List<ReferenceProfileAction> allActions = new List<ReferenceProfileAction>();
-                allActions.AddRange(ApplicationStartedChilds);
-                allActions.AddRange(ApplicationClosedChilds);
-                allActions.AddRange(ApplicationGotFocusChilds);
-                allActions.AddRange(ApplicationLostFocusChilds);
-                return allActions;
-            }
-        }
-        public bool ApplicationStartedChildsHaveLoop
-        {
-            get
-            {
-                int count;
-                count = ApplicationStartedChilds.GroupBy(x => x.ReferenceGuid)
-                                        .Where(g => g.Count() > 1)
-                                        .Count();
-                if (count > 1)
-                    return true;
-                else
-                    return false;
-            }
-        }
+        public List<ReferenceProfileAction> AllActions => ApplicationStartedChilds.Concat(ApplicationClosedChilds)
+            .Concat(ApplicationGotFocusChilds).Concat(ApplicationLostFocusChilds).ToList();
 
-        public bool ApplicationClosedChildsHaveLoop
-        {
-            get
-            {
-                int count;
-                count = ApplicationClosedChilds.GroupBy(x => x.ReferenceGuid)
-                                        .Where(g => g.Count() > 1)
-                                        .Count();
-                if (count > 1)
-                    return true;
-                else
-                    return false;
-            }
-        }
-        public bool ApplicationGotFocusChildsHaveLoop
-        {
-            get
-            {
-                int count;
-                count = ApplicationGotFocusChilds.GroupBy(x => x.ReferenceGuid)
-                                        .Where(g => g.Count() > 1)
-                                        .Count();
-                if (count > 1)
-                    return true;
-                else
-                    return false;
-            }
-        }
-
-        public bool ApplicationLostFocusChildsHaveLoop
-        {
-            get
-            {
-                int count;
-                count = ApplicationLostFocusChilds.GroupBy(x => x.ReferenceGuid)
-                                        .Where(g => g.Count() > 1)
-                                        .Count();
-                if (count > 1)
-                    return true;
-                else
-                    return false;
-            }
-        }
-
-
-
-        public bool HasLoop => ApplicationStartedChildsHaveLoop && ApplicationClosedChildsHaveLoop && ApplicationGotFocusChildsHaveLoop && ApplicationLostFocusChildsHaveLoop;
+        public bool ApplicationStartedChildsHaveLoop => !ReferenceProfileAction.IsEventLoopFree(Profile, ProfileActionListType.Started);
+        public bool ApplicationClosedChildsHaveLoop => !ReferenceProfileAction.IsEventLoopFree(Profile, ProfileActionListType.Closed);
+        public bool ApplicationGotFocusChildsHaveLoop => !ReferenceProfileAction.IsEventLoopFree(Profile, ProfileActionListType.GotFocus);
+        public bool ApplicationLostFocusChildsHaveLoop => !ReferenceProfileAction.IsEventLoopFree(Profile, ProfileActionListType.LostFocus);
+        public bool HasLoop => ApplicationStartedChildsHaveLoop || ApplicationClosedChildsHaveLoop
+            || ApplicationGotFocusChildsHaveLoop || ApplicationLostFocusChildsHaveLoop;
 
         public ProfileChainInfo(Profile profile)
         {

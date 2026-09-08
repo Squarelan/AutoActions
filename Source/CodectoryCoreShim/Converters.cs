@@ -126,17 +126,21 @@ namespace CodectoryCore.UI.Wpf
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is string text && TryParse(text, out var size) ? size : new System.Drawing.Size();
+
+        public static bool TryParse(string text, out System.Drawing.Size size)
         {
-            if (value is string text)
-            {
-                string[] parts = text.Split('x', 'X', '*');
-                if (parts.Length == 2
-                    && int.TryParse(parts[0].Trim(), out int width)
-                    && int.TryParse(parts[1].Trim(), out int height))
-                    return new System.Drawing.Size(width, height);
-            }
-            return new System.Drawing.Size();
+            size = default;
+            if (text == null) return false;
+            string[] parts = text.Split('x', 'X', '*', '×');
+            if (parts.Length != 2
+                || !int.TryParse(parts[0].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int width)
+                || !int.TryParse(parts[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int height))
+                return false;
+            size = new System.Drawing.Size(width, height);
+            return true;
         }
+
     }
 
     public class StringFormatConcatenator : IMultiValueConverter, IValueConverter

@@ -11,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.Serialization;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace AutoActions.Profiles.Actions
@@ -44,26 +45,40 @@ namespace AutoActions.Profiles.Actions
         }
 
         public override ActionEndResult RunAction(ApplicationChangedType applicationChangedType)
+            => RunAction(applicationChangedType, CancellationToken.None);
+
+        public override ActionEndResult RunAction(ApplicationChangedType applicationChangedType, CancellationToken cancellationToken)
         {
+            Process[] runningProcesses = Array.Empty<Process>();
             try
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 bool result = false;
-                Process[] runningProcesses = Process.GetProcesses();
+                runningProcesses = Process.GetProcesses();
                 bool processFound = false;
                 CallNewLog(new LogEntry($"Searching for{ProcessName}..."));
                 string searchName = ProcessName;
-                if (searchName.ToUpperInvariant().EndsWith(".EXE"))
+                if (searchName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
                     searchName = searchName.Substring(0, searchName.Length - 4);
                 foreach (Process process in runningProcesses)
                 {
-                    if (process.ProcessName == searchName)
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (string.Equals(process.ProcessName, searchName, StringComparison.OrdinalIgnoreCase))
                     {
+                        processFound = true;
                         try
                         {
                             CallNewLog(new LogEntry($"Closing {ProcessName}..."));
 
                             result = process.CloseMainWindow();
-                            process.WaitForExit(3000);
+                            var wait = Stopwatch.StartNew();
+                            while (!process.WaitForExit(100) && wait.ElapsedMilliseconds < 3000)
+                                cancellationToken.ThrowIfCancellationRequested();
+                            cancellationToken.ThrowIfCancellationRequested();
+                        }
+                        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                        {
+                            throw;
                         }
                         catch (Exception ex)
                         {
@@ -74,6 +89,7 @@ namespace AutoActions.Profiles.Actions
                             if (Force)
                             {
                                 CallNewLog(new LogEntry($"Killing {ProcessName}..."));
+                                cancellationToken.ThrowIfCancellationRequested();
                                 try
                                 {
                                     process.Kill();
@@ -98,10 +114,19 @@ namespace AutoActions.Profiles.Actions
 
                 return new ActionEndResult(result);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 CallNewLog(new CodectoryCore.Logging.LogEntry($"{ ex.Message }\r\n{ ex.StackTrace}", CodectoryCore.Logging.LogEntryType.Error));
                 return new ActionEndResult(false, ex.Message, ex);
+            }
+            finally
+            {
+                foreach (Process process in runningProcesses)
+                    process.Dispose();
             }
         }
     }

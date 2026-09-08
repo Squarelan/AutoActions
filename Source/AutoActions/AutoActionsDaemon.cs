@@ -1,4 +1,4 @@
-﻿using AutoActions.Audio;
+using AutoActions.Audio;
 using AutoActions.Displays;
 using AutoActions.Info;
 using AutoActions.Info.Github;
@@ -29,6 +29,8 @@ namespace AutoActions
     {
 
         readonly object _accessLock = new object();
+        readonly object _lifecycleLock = new object();
+        private ProfileActionQueue _actionQueue;
         private bool _showView = false;
         private ApplicationItem _currentApplication = null;
         private Profile _currentProfile = null;
@@ -187,7 +189,7 @@ namespace AutoActions
                 catch (Exception ex)
                 {
                     Globals.Logs.AddException(ex);
-                    throw ex;
+                    throw;
                 }
     
             }
@@ -195,6 +197,8 @@ namespace AutoActions
 
         private void InitializeApplicationWatcher()
         {
+            _actionQueue = new ProfileActionQueue(exception => Globals.Logs.AddException(exception));
+            _threadManager.Add(_actionQueue);
             ApplicationWatcher = new ProcessWatcher();
             ApplicationWatcher.NewLog += ApplicationWatcher_NewLog;
             ApplicationWatcher.ApplicationChanged += ApplicationWatcher_ApplicationChanged;
@@ -203,18 +207,15 @@ namespace AutoActions
 
         private void ApplicationWatcher_ApplicationChanged(object sender, ApplicationChangedEventArgs e)
         {
-            try
+            _actionQueue.TryEnqueue(token =>
             {
+                token.ThrowIfCancellationRequested();
+                if (!ApplicationWatcher.MarkEventDispatched(e)) return;
                 Globals.Logs.Add($"Application {e.Application} changed: {e.ChangedType}", false);
                 CurrentApplication = e.Application;
-                UpdateCurrentProfile(e.Application, e.ChangedType);
-                if (e.ChangedType == ApplicationChangedType.Closed)
-                    CurrentApplication = null;
-            }
-            catch (Exception ex)
-            {
-                Globals.Logs.AddException(ex);
-            }
+                UpdateCurrentProfile(e.Application, e.ChangedType, token);
+                if (e.ChangedType == ApplicationChangedType.Closed) CurrentApplication = null;
+            });
         }
 
         private void ApplicationWatcher_NewLog(object sender, string e)
@@ -222,59 +223,41 @@ namespace AutoActions
             Globals.Logs.Add(e, false);
         }
 
-        private void UpdateCurrentProfile(ApplicationItem application, ApplicationChangedType changedType)
+        private void UpdateCurrentProfile(ApplicationItem application, ApplicationChangedType changedType, CancellationToken token)
         {
+            ApplicationProfileAssignment assignment;
+            Profile profile;
+            List<IProfileAction> actions;
             lock (_accessLock)
             {
-                ApplicationProfileAssignment assignment = Settings.ApplicationProfileAssignments.FirstOrDefault(a => a.Application.ApplicationFilePath.Equals(application.ApplicationFilePath));
-
-                if (assignment == null)
+                assignment = Settings.ApplicationProfileAssignments.FirstOrDefault(
+                    item => string.Equals(item.Application?.ApplicationFilePath, application.ApplicationFilePath, StringComparison.OrdinalIgnoreCase));
+                profile = assignment?.Profile;
+                if (profile == null)
                 {
-                    Globals.Logs.Add($"No assignmet for {application.ApplicationFilePath}.", false);
                     CurrentProfile = null;
                     return;
                 }
-                Profile profile = assignment.Profile;
-
-
-                if (profile == null)
-                    return;
-                bool profileChanged = Equals(profile, CurrentProfile);
-
+                bool profileChanged = !Equals(profile, CurrentProfile);
                 CurrentProfile = profile;
-                if (profileChanged)
-                    Globals.Logs.Add($"Profile changed to {profile.Name}", false);
-                List<IProfileAction> actions = new List<IProfileAction>();
+                if (profileChanged) Globals.Logs.Add($"Profile changed to {profile.Name}", false);
                 switch (changedType)
                 {
-                    case ApplicationChangedType.Started:
-                        actions = profile.ApplicationStarted.ToList();
-                        break;
-                    case ApplicationChangedType.Closed:
-                        actions = profile.ApplicationClosed.ToList();
-                        break;
-                    case ApplicationChangedType.GotFocus:
-                        actions = profile.ApplicationGotFocus.ToList();
-                        break;
-                    case ApplicationChangedType.LostFocus:
-                        actions = profile.ApplicationLostFocus.ToList();
-                        break;
+                    case ApplicationChangedType.Started: actions = profile.ApplicationStarted.ToList(); break;
+                    case ApplicationChangedType.Closed: actions = profile.ApplicationClosed.ToList(); break;
+                    case ApplicationChangedType.GotFocus: actions = profile.ApplicationGotFocus.ToList(); break;
+                    case ApplicationChangedType.LostFocus: actions = profile.ApplicationLostFocus.ToList(); break;
+                    default: return;
                 }
-                if (actions.Count > 0)
-                    App.Current.Dispatcher.BeginInvoke(new Action(() => LastActions.Clear()));
-                foreach (var action in actions)
-                {
-                    App.Current.Dispatcher.BeginInvoke(new Action(() => LastActions.Add(action)));
-                    action.NewLog += ActionLog;
-                    action.RunAction(changedType);
-                    action.NewLog -= ActionLog;
-                    System.Threading.Thread.Sleep(100);
-                }
-                if (profile.RestartApplication && changedType == ApplicationChangedType.Started)
-                    assignment.Application.Restart();
-                if (changedType == ApplicationChangedType.Closed)
-                    CurrentProfile = null;
             }
+            if (actions.Count > 0)
+                App.Current?.Dispatcher.BeginInvoke(new Action(() => LastActions.Clear()));
+            ActionEndResult result = ProfileActionExecutor.Run(actions, changedType, token, Globals.Logs.AppendLogEntry,
+                action => { App.Current?.Dispatcher.BeginInvoke(new Action(() => LastActions.Add(action))); });
+            token.ThrowIfCancellationRequested();
+            if (result.Success && profile.RestartApplication && changedType == ApplicationChangedType.Started)
+                ApplicationWatcher.RunWithObservationPaused(application, () => assignment.Application.Restart());
+            if (changedType == ApplicationChangedType.Closed) CurrentProfile = null;
         }
 
         private void ActionLog(object sender, LogEntry entry)
@@ -438,7 +421,7 @@ namespace AutoActions
  
         public void Start()
         {
-            lock (_accessLock)
+            lock (_lifecycleLock)
             {
                 if (Started)
                     return;
@@ -452,7 +435,7 @@ namespace AutoActions
 
         public void Stop()
         {
-            lock (_accessLock)
+            lock (_lifecycleLock)
             {
                 if (!Started)
                     return;
@@ -779,9 +762,18 @@ namespace AutoActions
 
 
 
+        internal static bool ShouldSaveSettingsChange(object sender, string propertyName)
+        {
+            if (sender is ProfileActionBase && (propertyName == nameof(IProfileAction.ActionDescription)
+                || propertyName == nameof(IProfileAction.CanSave) || propertyName == nameof(IProfileAction.CannotSaveMessage)))
+                return false;
+            return !(sender is DisplayAction && (propertyName == nameof(DisplayAction.ResolutionText)
+                || propertyName == nameof(DisplayAction.RefreshRateText)));
+        }
+
         private void SaveSettingsOnPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            Globals.Instance.SaveSettings();
+            if (ShouldSaveSettingsChange(sender, e.PropertyName)) Globals.Instance.SaveSettings();
         }
 
 

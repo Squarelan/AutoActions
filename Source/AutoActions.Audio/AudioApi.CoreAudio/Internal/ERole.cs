@@ -2,7 +2,6 @@
 
 namespace AudioSwitcher.AudioApi.CoreAudio
 {
-    [Flags]
     internal enum ERole : uint
     {
         Console = 0,

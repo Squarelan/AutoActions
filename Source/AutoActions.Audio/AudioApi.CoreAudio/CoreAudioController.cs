@@ -206,7 +206,8 @@ namespace AudioSwitcher.AudioApi.CoreAudio
 
             try
             {
-                PolicyConfig.SetDefaultEndpoint(dev.RealId, ERole.Console | ERole.Multimedia);
+                PolicyConfig.SetDefaultEndpoint(dev.RealId, ERole.Console);
+                PolicyConfig.SetDefaultEndpoint(dev.RealId, ERole.Multimedia);
                 return dev.IsDefaultDevice;
             }
             catch

@@ -22,6 +22,8 @@ namespace AutoActions
         readonly object _accessLock = new object();
 
         Dictionary<ApplicationItem, ApplicationState> _applications = new Dictionary<ApplicationItem, ApplicationState>();
+        private readonly Dictionary<ApplicationItem, ApplicationState> _dispatchedStates = new Dictionary<ApplicationItem, ApplicationState>();
+        private readonly Dictionary<ApplicationItem, int> _pausedObservations = new Dictionary<ApplicationItem, int>(ReferenceEqualityComparer.Instance);
         public IReadOnlyDictionary<ApplicationItem, ApplicationState> Applications
         {
             get
@@ -31,7 +33,10 @@ namespace AutoActions
             }
         }
 
-        bool _stopRequested = false;
+        private readonly Func<IReadOnlyList<(int Id, string Name)>> _readProcesses;
+        private readonly Func<int> _readForeground;
+
+        volatile bool _stopRequested = false;
         bool _isRunning = false;
         // Generation token: incremented on every start. The loop captures its own
         // generation, so an abandoned watcher (stop timed out while stuck inside a
@@ -49,10 +54,16 @@ namespace AutoActions
 
 
         public ProcessWatcher()
-
         {
+            _readProcesses = ReadProcesses;
+            _readForeground = GetForegroundProcessId;
         }
 
+        internal ProcessWatcher(Func<IReadOnlyList<(int Id, string Name)>> readProcesses, Func<int> readForeground)
+        {
+            _readProcesses = readProcesses ?? throw new ArgumentNullException(nameof(readProcesses));
+            _readForeground = readForeground ?? throw new ArgumentNullException(nameof(readForeground));
+        }
 
         private void CallNewLog(string logMessage)
         {
@@ -66,6 +77,7 @@ namespace AutoActions
                 if (!_applications.ContainsKey(application))
                 {
                     _applications.Add(application, ApplicationState.None);
+                    _dispatchedStates[application] = ApplicationState.None;
                     CallNewLog($"Application added to process watcher: {application}");
                 }
             }
@@ -78,6 +90,7 @@ namespace AutoActions
                 if (_applications.ContainsKey(application))
                 {
                     _applications.Remove(application);
+                    _dispatchedStates.Remove(application);
                     CallNewLog($"Application removed process watcher: {application}");
                 }
             }
@@ -92,6 +105,9 @@ namespace AutoActions
                     return;
                 CallNewLog($"Starting process watcher...");
                 _stopRequested = false;
+                lock (_applicationsLock)
+                    foreach (var application in _applications.Keys.ToList())
+                        _applications[application] = _dispatchedStates[application];
                 int generation = ++_generation;
                 _isRunning = true;
                 _watchProcessThread = new Thread(WatchProcessLoop);
@@ -122,27 +138,8 @@ namespace AutoActions
             int generation = (int)state;
             while (!_stopRequested && generation == _generation)
             {
-                List<Tuple<ApplicationItem, ApplicationChangedType>> pendingEvents = null;
-                // A transient failure (e.g. a process exiting mid-enumeration, or the
-                // foreground window disappearing behind the secure desktop) must never
-                // escape this loop — an unhandled exception on a background thread
-                // silently terminates the entire process.
-                try
-                {
-                    lock (_applicationsLock)
-                        pendingEvents = UpdateApplications();
-                }
-                catch (Exception ex)
-                {
-                    CallNewLog($"Process watcher iteration failed: {ex.Message}");
-                }
-                // Fire events OUTSIDE the lock: handlers run profile actions
-                // synchronously (waiting for program exit, restarting apps). Holding
-                // _applicationsLock during that froze AddProcess/RemoveProcess callers
-                // and deadlocked with synchronous Dispatcher.Invoke on the UI thread.
-                if (pendingEvents != null)
-                    foreach (var pending in pendingEvents)
-                        CallApplicationChanged(pending.Item1, pending.Item2);
+                try { PollOnce(); }
+                catch (Exception exception) { CallNewLog($"Process watcher iteration failed: {exception.Message}"); }
                 Thread.Sleep(Globals.GlobalRefreshInterval);
             }
         }
@@ -152,78 +149,86 @@ namespace AutoActions
             ApplicationChanged?.Invoke(this, new ApplicationChangedEventArgs(application,changedType));
 
         }
+        internal bool MarkEventDispatched(ApplicationChangedEventArgs change)
+        {
+            lock (_applicationsLock)
+            {
+                if (!_applications.ContainsKey(change.Application)) return false;
+                switch (change.ChangedType)
+                {
+                    case ApplicationChangedType.Started:
+                    case ApplicationChangedType.LostFocus:
+                        _dispatchedStates[change.Application] = ApplicationState.Running;
+                        break;
+                    case ApplicationChangedType.GotFocus:
+                        _dispatchedStates[change.Application] = ApplicationState.Focused;
+                        break;
+                    case ApplicationChangedType.Closed:
+                        _dispatchedStates[change.Application] = ApplicationState.None;
+                        break;
+                    default: return false;
+                }
+                return true;
+            }
+        }
+
+        internal bool RunWithObservationPaused(ApplicationItem application, Action action)
+        {
+            lock (_applicationsLock)
+            {
+                if (!_applications.TryGetValue(application, out var state) || state == ApplicationState.None) return false;
+                _pausedObservations.TryGetValue(application, out int count);
+                _pausedObservations[application] = count + 1;
+            }
+            try { action(); return true; }
+            finally
+            {
+                lock (_applicationsLock)
+                {
+                    int count = _pausedObservations[application];
+                    if (count == 1) _pausedObservations.Remove(application);
+                    else _pausedObservations[application] = count - 1;
+                }
+            }
+        }
+
+        internal void PollOnce()
+        {
+            List<Tuple<ApplicationItem, ApplicationChangedType>> pendingEvents;
+            lock (_applicationsLock) pendingEvents = UpdateApplications();
+            foreach (var pending in pendingEvents) CallApplicationChanged(pending.Item1, pending.Item2);
+        }
+
         private List<Tuple<ApplicationItem, ApplicationChangedType>> UpdateApplications()
         {
-            // Caller holds _applicationsLock. Event handlers must NOT run under this
-            // lock — changes are collected here and fired by the loop after release.
-            List<Tuple<ApplicationItem, ApplicationChangedType>> pendingEvents = new List<Tuple<ApplicationItem, ApplicationChangedType>>();
-
-                List<ApplicationItem> applications = _applications.Select(a => a.Key).ToList();
-
-                Process[] processes = Process.GetProcesses();
-                // Resolve the foreground process once per round and compare PIDs —
-                // this avoids re-creating Process objects for every watched entry.
-                int foregroundProcessId = GetForegroundProcessId();
-
-                foreach (ApplicationItem application in applications)
-                {
-                    bool callNewRunning = false;
-                    bool callGotFocus = false;
-                    bool callLostFocus = false;
-                    bool callClosed = false;
-                    ApplicationState state = ApplicationState.None;
-                    ApplicationState oldState = _applications[application];
-                    foreach (var process in processes)
-                    {
-                        string processName;
-                        if (process.ProcessName == "WWAHost")
-                        {
-                            processName = UWP.WWAHostHandler.GetProcessName(process.Id);
-                        }
-                        else
-                            processName = process.ProcessName;
-                        if (application.ApplicationName.ToUpperInvariant().Equals(processName.ToUpperInvariant())
-                            || (application.IsUWP && !string.IsNullOrEmpty(application.UWPIdentity) && processName.Contains(application.UWPIdentity)))
-                        {
-
-                            state = ApplicationState.Running;
-
-                            if (oldState == ApplicationState.None)
-                                callNewRunning = true;
-                            if (process.Id == foregroundProcessId)
-                            {
-                                state = ApplicationState.Focused;
-                                if (oldState != ApplicationState.Focused)
-                                    callGotFocus = true;
-                            }
-                            else
-                            {
-                                if (oldState == ApplicationState.Focused)
-                                    callLostFocus = true;
-
-                            }
-                        }
-                    }
-                    if (state == ApplicationState.None && oldState != ApplicationState.None)
-                        callClosed = true;
-
-                    _applications[application] = state;
-                    if (callNewRunning)
-                        pendingEvents.Add(Tuple.Create(application, ApplicationChangedType.Started));
-                    if (callGotFocus)
-                        pendingEvents.Add(Tuple.Create(application, ApplicationChangedType.GotFocus));
-                    if (callLostFocus)
-                        pendingEvents.Add(Tuple.Create(application, ApplicationChangedType.LostFocus));
-                    if (callClosed)
-                        pendingEvents.Add(Tuple.Create(application, ApplicationChangedType.Closed));
-                }
-
-                // GetProcesses() hands out disposable objects; without this the
-                // watcher leaked a few hundred handles per round until the GC ran.
-                foreach (var process in processes)
-                    process.Dispose();
-
+            var pendingEvents = new List<Tuple<ApplicationItem, ApplicationChangedType>>();
+            var snapshot = _readProcesses();
+            int foreground = _readForeground();
+            foreach (var application in _applications.Keys.ToList())
+            {
+                if (_pausedObservations.ContainsKey(application)) continue;
+                var result = ApplicationStateTracker.Evaluate(application, _applications[application], snapshot, foreground);
+                _applications[application] = result.State;
+                foreach (var changed in result.Events) pendingEvents.Add(Tuple.Create(application, changed));
+            }
             return pendingEvents;
+        }
+
+        private static IReadOnlyList<(int Id, string Name)> ReadProcesses()
+        {
+            var snapshot = new List<(int Id, string Name)>();
+            Process[] processes = Process.GetProcesses();
+            try
+            {
+                foreach (var process in processes)
+                {
+                    string name = process.ProcessName;
+                    if (name == "WWAHost") name = WWAHostHandler.GetProcessName(process.Id);
+                    snapshot.Add((process.Id, name));
+                }
+                return snapshot;
+            }
+            finally { foreach (var process in processes) process.Dispose(); }
         }
 
         /// <summary>

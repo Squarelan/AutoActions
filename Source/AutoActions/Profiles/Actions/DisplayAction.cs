@@ -15,9 +15,14 @@ using System.Xml.Serialization;
 namespace AutoActions.Profiles.Actions
 {
     [JsonObject(MemberSerialization.OptIn)]
-    public class DisplayAction : ProfileActionBase
+    public partial class DisplayAction : ProfileActionBase
     {
-        public override bool CanSave => (!ChangeResolution || Resolution != default) && (!ChangeRefreshRate || RefreshRate != 0) && (!ChangeColorDepth || ColorDepth !=  ColorDepth.BPCUnkown);
+        public override bool CanSave => IsValidSelection(Display);
+
+        private bool IsValidSelection(Display display) => display != null &&
+            (!ChangeResolution || (_resolutionInputValid && Resolution.Width > 0 && Resolution.Height > 0)) &&
+            (!ChangeRefreshRate || (_refreshRateInputValid && RefreshRate > 0)) &&
+            (!ChangeColorDepth || ColorDepth != ColorDepth.BPCUnkown);
         public override string CannotSaveMessage => ProjectLocales.MessageInvalidSettings;
         public List<Display> AllDisplays
         {
@@ -100,7 +105,14 @@ namespace AutoActions.Profiles.Actions
             {
                return _resolution;
             }
-            set { _resolution = value; OnPropertyChanged(); } 
+            set
+            {
+                _resolution = value;
+                _resolutionText = null;
+                _resolutionInputValid = true;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ResolutionText));
+            }
         }
 
         private int _refreshRate;
@@ -112,7 +124,14 @@ namespace AutoActions.Profiles.Actions
             {
                 return _refreshRate;
             }
-            set { _refreshRate = value; OnPropertyChanged(); } }
+            set
+            {
+                _refreshRate = value;
+                _refreshRateText = null;
+                _refreshRateInputValid = true;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(RefreshRateText));
+            } }
 
         ColorDepth _colorDepth;
 
@@ -156,8 +175,12 @@ namespace AutoActions.Profiles.Actions
         {
             try
             {
+                Display selectedDisplay = Display;
+                if (!IsValidSelection(selectedDisplay))
+                    return new ActionEndResult(false, CannotSaveMessage, null);
+
                 if (ChangeHDR)
-                    if (Display.IsAllDisplay())
+                    if (selectedDisplay.IsAllDisplay())
                     {
                         CallNewLog(new CodectoryCore.Logging.LogEntry($"{(EnableHDR ? "Activating" : "Deactivating")} HDR for all displays."));
                         if (EnableHDR)
@@ -167,12 +190,12 @@ namespace AutoActions.Profiles.Actions
                     }
                     else
                     {
-                        CallNewLog(new CodectoryCore.Logging.LogEntry($"{(EnableHDR ? "Activating" : "Deactivating")} HDR for display {Display.Name}"));
-                        HDRController.SetHDRState(Display.UID, EnableHDR);
+                        CallNewLog(new CodectoryCore.Logging.LogEntry($"{(EnableHDR ? "Activating" : "Deactivating")} HDR for display {selectedDisplay.Name}"));
+                        HDRController.SetHDRState(selectedDisplay.UID, EnableHDR);
                     }
                 System.Threading.Thread.Sleep(100);
                 if (ChangeResolution)
-                    if (Display.IsAllDisplay())
+                    if (selectedDisplay.IsAllDisplay())
                     {
                         CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting resolution {Resolution} for all displays."));
                         foreach (Display display in DisplayManagerHandler.Instance.GetActiveMonitors())
@@ -180,12 +203,12 @@ namespace AutoActions.Profiles.Actions
                     }
                     else
                     {
-                        CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting resolution {Resolution} for display {Display.Name}"));
-                        Display.SetResolution(Resolution);
+                        CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting resolution {Resolution} for display {selectedDisplay.Name}"));
+                        selectedDisplay.SetResolution(Resolution);
                     }
                 System.Threading.Thread.Sleep(100);
                 if (ChangeRefreshRate)
-                    if (Display.IsAllDisplay())
+                    if (selectedDisplay.IsAllDisplay())
                     {
                         CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting refresh rate {RefreshRate} for all displays."));
 
@@ -194,12 +217,12 @@ namespace AutoActions.Profiles.Actions
                     }
                     else
                     {
-                        CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting refresh rate {RefreshRate} for display {Display.Name}"));
-                        Display.SetRefreshRate(RefreshRate);
+                        CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting refresh rate {RefreshRate} for display {selectedDisplay.Name}"));
+                        selectedDisplay.SetRefreshRate(RefreshRate);
                     }
                 System.Threading.Thread.Sleep(100);
                 if (ChangeColorDepth)
-                    if (Display.IsAllDisplay())
+                    if (selectedDisplay.IsAllDisplay())
                     {
                         CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting color depth {ColorDepth} for all displays."));
 
@@ -208,8 +231,8 @@ namespace AutoActions.Profiles.Actions
                     }
                     else
                     {
-                        CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting color depth {ColorDepth} for display {Display.Name}"));
-                        Display.SetColorDepth(ColorDepth);
+                        CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting color depth {ColorDepth} for display {selectedDisplay.Name}"));
+                        selectedDisplay.SetColorDepth(ColorDepth);
                     }
                 System.Threading.Thread.Sleep(100);
                 return new ActionEndResult(true);

@@ -125,11 +125,11 @@ namespace AutoActions
             {
                     string serializedJson = File.ReadAllText(path);
                     serializedJson = UpgradeJson(serializedJson);
-                    settings = (UserAppSettings)JsonConvert.DeserializeObject<UserAppSettings>(serializedJson, new JsonSerializerSettings
-                    {
-                        TypeNameHandling = TypeNameHandling.Objects,
-                        TypeNameAssemblyFormatHandling = TypeNameAssemblyFormatHandling.Simple
-                    });
+                    settings = JsonConvert.DeserializeObject<UserAppSettings>(serializedJson, SettingsSerialization.Options);
+                    if (settings == null || settings.ApplicationProfiles == null
+                        || settings.ApplicationProfileAssignments == null || settings.Displays == null
+                        || settings.ActionShortcuts == null)
+                        throw new JsonSerializationException("Settings collections cannot be null.");
                 }
                 catch (Exception ex)
                 {
@@ -151,19 +151,7 @@ namespace AutoActions
 
         private static string UpgradeJson(string serializedJson)
         {
-            serializedJson = serializedJson.Replace("AutoHDR", "AutoActions");
-            serializedJson = serializedJson.Replace("\"$type\": \"AutoActions.Displays.Display, AutoActions\"", "\"$type\": \"AutoActions.Displays.Display, AutoActions.Displays\"");
-            serializedJson = serializedJson.Replace("\"Monitors\": [", "\"Displays\": [");
-            serializedJson = serializedJson.Replace("\"SetHDR\":", "\"ChangeHDR\":");
-            serializedJson = serializedJson.Replace("\"SetResolution\":", "\"ChangeResolution\":");
-            serializedJson = serializedJson.Replace("\"SetRefreshRate\":", "\"ChangeRefreshRate\":");
-            serializedJson = serializedJson.Replace("\"SetColorDepth\":", "\"ChangeColorDepth\":");
-            serializedJson = serializedJson.Replace("\"SetOutput\":", "\"ChangePlaybackDevice\":");
-            serializedJson = serializedJson.Replace("\"SetInput\":", "\"ChangeRecordDevice\":");
-            serializedJson = serializedJson.Replace("\"OutputDeviceID\":", "\"PlaybackDeviceID\":");
-            serializedJson = serializedJson.Replace("\"InputDeviceID\":", "\"RecordDeviceID\":");
-
-            return serializedJson;
+            return SettingsSerialization.Upgrade(serializedJson);
         }
 
         private static UserAppSettings TryReadXML(string path)
@@ -181,22 +169,34 @@ namespace AutoActions
         {
             lock (_settingsLock)
             {
+                string temporaryPath = Path.GetFullPath(path) + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
-                    string serializedJson = JsonConvert.SerializeObject(settings, Newtonsoft.Json.Formatting.Indented, new JsonSerializerSettings
+                    string serializedJson = JsonConvert.SerializeObject(settings, Newtonsoft.Json.Formatting.Indented,
+                        SettingsSerialization.Options);
+                    using (var stream = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                     {
-                        TypeNameHandling = TypeNameHandling.Objects,
-                        TypeNameAssemblyFormatHandling = TypeNameAssemblyFormatHandling.Simple
-                    });
-                    File.WriteAllText(path, serializedJson);
+                        using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false), 1024, true))
+                            writer.Write(serializedJson);
+                        stream.Flush(true);
+                    }
+                    if (File.Exists(path))
+                        File.Replace(temporaryPath, path, null);
+                    else
+                        File.Move(temporaryPath, path);
                 }
                 catch (Exception ex)
                 {
                     Globals.Logs.AddException(ex);
                     throw;
                 }
+                finally
+                {
+                    if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
+                }
             }
         }
+
     }
 
     public static class UserAppSettingsExtension

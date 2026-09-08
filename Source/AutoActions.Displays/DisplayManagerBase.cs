@@ -260,7 +260,31 @@ namespace AutoActions.Displays
             }
             catch (Exception ex)
             {
-                _exceptionThrown?.BeginInvoke(this, ex, null, null);
+                var handlers = _exceptionThrown?.GetInvocationList();
+                if (handlers == null)
+                    return;
+
+                foreach (EventHandler<Exception> handler in handlers)
+                {
+                    try
+                    {
+                        ThreadPool.QueueUserWorkItem(_ =>
+                        {
+                            try
+                            {
+                                handler(this, ex);
+                            }
+                            catch
+                            {
+                                // Error reporting must not bring down display refresh.
+                            }
+                        });
+                    }
+                    catch
+                    {
+                        // Ignore thread-pool shutdown/saturation during teardown.
+                    }
+                }
             }
         }
 
@@ -294,20 +318,20 @@ namespace AutoActions.Displays
             DISPLAY_DEVICE d = new DISPLAY_DEVICE();
             DEVMODE dm = new DEVMODE();
             d.cb = Marshal.SizeOf(d);
+            dm.dmSize = checked((short)Marshal.SizeOf(dm));
 
+            if (!NativeMethods.EnumDisplayDevices(null, deviceID, ref d, 0))
+                throw new InvalidOperationException($"EnumDisplayDevices failed for display {deviceID}.");
 
-            NativeMethods.EnumDisplayDevices(null, deviceID, ref d, 0);
+            if (NativeMethods.EnumDisplaySettings(d.DeviceName, NativeMethods.ENUM_CURRENT_SETTINGS, ref dm) == 0)
+                throw new InvalidOperationException($"EnumDisplaySettings failed for display {deviceID} ({d.DeviceName}).");
 
-            if (0 != NativeMethods.EnumDisplaySettings(
-                d.DeviceName, NativeMethods.ENUM_CURRENT_SETTINGS, ref dm))
-            {
-
-                dm = func.Invoke(dm);
-
-                DISP_CHANGE iRet = NativeMethods.ChangeDisplaySettingsEx(
-                    d.DeviceName, ref dm, IntPtr.Zero,
-                    DisplaySettingsFlags.CDS_UPDATEREGISTRY, IntPtr.Zero);
-            }
+            dm = func.Invoke(dm);
+            DISP_CHANGE result = NativeMethods.ChangeDisplaySettingsEx(
+                d.DeviceName, ref dm, IntPtr.Zero,
+                DisplaySettingsFlags.CDS_UPDATEREGISTRY, IntPtr.Zero);
+            if (result != DISP_CHANGE.Successful)
+                throw new InvalidOperationException($"ChangeDisplaySettingsEx failed for display {deviceID} ({d.DeviceName}): {result} ({(int)result}).");
         }
 
     }

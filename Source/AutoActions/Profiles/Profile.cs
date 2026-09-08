@@ -131,7 +131,7 @@ namespace AutoActions.Profiles
 
         public void AddProfileAction(ProfileActionListType listType)
         {
-            ProfileActionAdder adder = new ProfileActionAdder();
+            ProfileActionAdder adder = new ProfileActionAdder(this, listType);
             adder.DialogService = DialogService;
             adder.OKClicked += (o, e) =>
             {
@@ -159,7 +159,7 @@ namespace AutoActions.Profiles
         public void EditProfileAction(ProfileActionBase profileAction)
         {
             ProfileActionListType listType = GetProfileActionListType(profileAction);
-            ProfileActionAdder adder = new ProfileActionAdder(profileAction);
+            ProfileActionAdder adder = new ProfileActionAdder(this, listType, profileAction);
 
             adder.DialogService = DialogService;
             if (DialogService != null)

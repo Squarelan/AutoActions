@@ -10,7 +10,15 @@ namespace AutoActions.Profiles.Actions
     public class AudioDeviceAction : ProfileActionBase
     {
 
-        public override bool CanSave => (ChangePlaybackDevice && PlaybackDevice!=null) || (ChangeRecordDevice && RecordDevice != null);
+        public override bool CanSave => HasRequiredDevices(
+            ChangePlaybackDevice, ChangePlaybackDevice ? PlaybackDevice : null,
+            ChangeRecordDevice, ChangeRecordDevice ? RecordDevice : null);
+
+        private static bool HasRequiredDevices(bool changePlayback, AudioDevice playbackDevice,
+            bool changeRecord, AudioDevice recordDevice) =>
+            (changePlayback || changeRecord) &&
+            (!changePlayback || playbackDevice != null) &&
+            (!changeRecord || recordDevice != null);
         public override string CannotSaveMessage => ProjectLocales.MessageMissingAudioDevice;
 
         public override string ActionTypeName => ProjectLocales.AudioAction;
@@ -57,15 +65,22 @@ namespace AutoActions.Profiles.Actions
         {
             try
             {
-                if (ChangePlaybackDevice)
+                bool changePlayback = ChangePlaybackDevice;
+                bool changeRecord = ChangeRecordDevice;
+                AudioDevice playbackDevice = changePlayback ? PlaybackDevice : null;
+                AudioDevice recordDevice = changeRecord ? RecordDevice : null;
+                if (!HasRequiredDevices(changePlayback, playbackDevice, changeRecord, recordDevice))
+                    return new ActionEndResult(false, CannotSaveMessage, null);
+
+                if (changePlayback)
                 {
-                    CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting playback device to {PlaybackDevice.Name}"));
-                    PlaybackDevice.SetAsDefault();
+                    CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting playback device to {playbackDevice.Name}"));
+                    playbackDevice.SetAsDefault();
                 }
-                if (ChangeRecordDevice)
+                if (changeRecord)
                 {
-                    CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting record audio device to {RecordDevice.Name}"));
-                    RecordDevice.SetAsDefault();
+                    CallNewLog(new CodectoryCore.Logging.LogEntry($"Setting record audio device to {recordDevice.Name}"));
+                    recordDevice.SetAsDefault();
                 }
                 return new ActionEndResult(true);
             }

@@ -1,4 +1,5 @@
-﻿using AutoActions.ProjectResources;
+using System.Threading;
+using AutoActions.ProjectResources;
 using CodectoryCore.UI.Wpf;
 using Microsoft.Win32;
 using Newtonsoft.Json;
@@ -52,38 +53,41 @@ namespace AutoActions.Profiles.Actions
         }
 
         public override ActionEndResult RunAction(ApplicationChangedType applicationChangedType)
+            => RunAction(applicationChangedType, CancellationToken.None);
+
+        public override ActionEndResult RunAction(ApplicationChangedType applicationChangedType, CancellationToken cancellationToken)
         {
             try
             {
-                if (File.Exists(FilePath))
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!File.Exists(FilePath))
+                    return new ActionEndResult(false, $"File {FilePath} does not exist.", null);
+                string fullPath = Path.GetFullPath(FilePath);
+                string extension = Path.GetExtension(fullPath);
+                using (var process = new Process())
                 {
-                    using (Process proc = new Process())
+                    process.StartInfo = new ProcessStartInfo(fullPath)
                     {
-                        proc.StartInfo = new ProcessStartInfo(FilePath);
-                        if (!string.IsNullOrEmpty(Arguments))
-                            proc.StartInfo.Arguments = Arguments;
-                        CallNewLog(new CodectoryCore.Logging.LogEntry($"Starting {FilePath}"));
-
-                        proc.Start();
-                        if (WaitForEnd)
-                        {
-                            CallNewLog(new CodectoryCore.Logging.LogEntry($"Wait for end of {FilePath}"));
-                            proc.WaitForExit();
-                            CallNewLog(new CodectoryCore.Logging.LogEntry($"Process {FilePath} ended."));
-                        }
+                        Arguments = Arguments ?? string.Empty,
+                        WorkingDirectory = Path.GetDirectoryName(fullPath),
+                        UseShellExecute = !extension.Equals(".exe", StringComparison.OrdinalIgnoreCase)
+                            && !extension.Equals(".com", StringComparison.OrdinalIgnoreCase)
+                    };
+                    CallNewLog(new CodectoryCore.Logging.LogEntry($"Starting {fullPath}"));
+                    if (!process.Start())
+                        return new ActionEndResult(false, $"Could not start {fullPath}.", null);
+                    if (WaitForEnd)
+                    {
+                        process.WaitForExitAsync(cancellationToken).GetAwaiter().GetResult();
+                        if (process.ExitCode != 0)
+                            return new ActionEndResult(false, $"{fullPath} exited with code {process.ExitCode}.", null);
                     }
-                }
-                else
-                {
-                    CallNewLog(new CodectoryCore.Logging.LogEntry($"File {FilePath} doesn't exist.", CodectoryCore.Logging.LogEntryType.Error));
-                    return new ActionEndResult(false);
                 }
                 return new ActionEndResult(true);
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                CallNewLog(new CodectoryCore.Logging.LogEntry($"{ ex.Message }\r\n{ ex.StackTrace}", CodectoryCore.Logging.LogEntryType.Error));
-                return new ActionEndResult(false, ex.Message, ex);
+                return new ActionEndResult(false, exception.Message, exception);
             }
         }
 

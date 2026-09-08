@@ -128,17 +128,22 @@ namespace AutoActions
 
         public void Restart()
         {
+            Process[] processes = Array.Empty<Process>();
             try
             {
                 Globals.Logs.Add($"Restarting application {ApplicationName}", false);
-                foreach (Process process in Process.GetProcessesByName(ApplicationName).ToList())
-                    if (process.StartTime < Process.GetCurrentProcess().StartTime)
+                DateTime currentStartTime;
+                using (Process currentProcess = Process.GetCurrentProcess())
+                    currentStartTime = currentProcess.StartTime;
+                processes = Process.GetProcessesByName(ApplicationName);
+                foreach (Process process in processes)
+                    if (process.StartTime < currentStartTime)
                     {
                         Globals.Logs.Add($"Won't restart application {ApplicationName} as it was running before { ProjectResources.ProjectLocales.AutoActions}.", false);
-
                         return;
                     }
-                Process.GetProcessesByName(ApplicationName).ToList().ForEach(p => p.Kill());
+                foreach (Process process in processes)
+                    process.Kill();
                 System.Threading.Thread.Sleep(1500);
                 StartApplication();
             }
@@ -147,11 +152,17 @@ namespace AutoActions
                 Globals.Logs.AddException($"Failed to restart process {DisplayName} ({ApplicationFilePath}).", ex);
                 throw;
             }
+            finally
+            {
+                foreach (Process process in processes)
+                    process.Dispose();
+            }
         }
 
         public void StartApplication()
         {
             Globals.Logs.Add($"Start application {ApplicationName}", false);
+            Process[] processes = Array.Empty<Process>();
             try
             {
                 if (IsUWP)
@@ -160,30 +171,34 @@ namespace AutoActions
                 }
                 else
                 {
-                    Process process = new Process();
-                    process.StartInfo = new ProcessStartInfo(ApplicationFilePath);
-                    process.Start();
+                    using (Process process = new Process())
+                    {
+                        process.StartInfo = new ProcessStartInfo(ApplicationFilePath) { UseShellExecute = true };
+                        process.Start();
+                    }
                 }
                 System.Threading.Thread.Sleep(2500);
-                var processes = Process.GetProcessesByName(ApplicationName).ToList();
-                if (processes.Count > 0)
+                processes = Process.GetProcessesByName(ApplicationName);
+                if (processes.Length > 0)
                 {
-                    Process foundProcess = new Process();
+                    Process foundProcess = processes[0];
                     Globals.Logs.Add($"Bring application to front: {ApplicationName}", false);
-                    foundProcess = processes[0];
                     if (!foundProcess.HasExited && foundProcess.Responding)
                         Window.BringMainWindowToFront(foundProcess.ProcessName);
                 }
                 else
                     Globals.Logs.Add($"No started application found: {ApplicationName}", false);
-
             }
             catch (Exception ex)
             {
                 Globals.Logs.AddException(ex);
             }
+            finally
+            {
+                foreach (Process process in processes)
+                    process.Dispose();
+            }
         }
-
 
 
         #region Overrides 

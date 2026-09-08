@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Serialization;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Schema;
@@ -23,6 +24,12 @@ namespace AutoActions.Profiles.Actions
         public abstract string CannotSaveMessage { get; }
         public abstract ActionEndResult RunAction(ApplicationChangedType applicationChangedType);
 
+        public virtual ActionEndResult RunAction(ApplicationChangedType applicationChangedType, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return RunAction(applicationChangedType);
+        }
+
         public ProfileActionBase()
         {
             PropertyChanged += ProfileActionBase_PropertyChanged;
@@ -30,16 +37,42 @@ namespace AutoActions.Profiles.Actions
 
         private void ProfileActionBase_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (e.PropertyName != nameof(ActionDescription))
-                OnPropertyChanged(nameof(ActionDescription));
+            if (e.PropertyName == nameof(ActionDescription) || e.PropertyName == nameof(CanSave)
+                || e.PropertyName == nameof(CannotSaveMessage)) return;
+            OnPropertyChanged(nameof(ActionDescription));
+            OnPropertyChanged(nameof(CanSave));
+            OnPropertyChanged(nameof(CannotSaveMessage));
         }
 
         protected void CallNewLog(LogEntry entry)
         {
-            if (NewLog != null)
+            var handlers = NewLog?.GetInvocationList();
+            if (handlers == null)
+                return;
+
+            foreach (EventHandler<LogEntry> handler in handlers)
             {
-                foreach (EventHandler<LogEntry> handler in NewLog.GetInvocationList())
-                    handler.BeginInvoke(this, entry, null, null);
+                try
+                {
+                    // Delegate.BeginInvoke was removed from modern .NET. Keep the
+                    // original fire-and-forget behavior without blocking actions.
+                    ThreadPool.QueueUserWorkItem(_ =>
+                    {
+                        try
+                        {
+                            handler(this, entry);
+                        }
+                        catch
+                        {
+                            // Logging subscribers are best-effort and must never
+                            // prevent the actual profile action from running.
+                        }
+                    });
+                }
+                catch
+                {
+                    // A saturated/closing thread pool must not fail an action.
+                }
             }
         }
 

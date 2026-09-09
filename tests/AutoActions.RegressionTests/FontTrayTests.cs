@@ -69,7 +69,7 @@ internal static class FontTrayTests
         {
             menu.IsOpen = true;
             Settle(surface);
-            Check.True(menu.IsOpen && menu.ActualWidth >= 220);
+            Check.True(menu.IsOpen && menu.ActualWidth >= 132 && menu.ActualWidth <= 134);
         Check.True(FluentTestSurface.Descendants<DependencyObject>(menu).Any(child => child.GetType().FullName == "Wpf.Ui.Controls.EffectThicknessDecorator"), "Render the real WPF-UI menu surface, not a replacement template.");
             surface.Capture(name + ".fonts");
             Capture(menu, name + ".menu", scale);

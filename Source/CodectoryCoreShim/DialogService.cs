@@ -54,6 +54,7 @@ namespace CodectoryCore.UI.Wpf
             window.SetBinding(Window.TitleProperty, new System.Windows.Data.Binding("Title"));
 
             window.SourceInitialized += (s, e) => MicaBackdropHelper.TryApply(window);
+            WindowMotion.Attach(window);
             window.ShowDialog();
         }
     }
@@ -65,6 +66,7 @@ namespace CodectoryCore.UI.Wpf
             // Windows 11: Mica backdrop (falls back to the solid themed
             // background on older systems).
             SourceInitialized += (s, e) => MicaBackdropHelper.TryApply(this);
+            WindowMotion.Attach(this);
         }
 
         public static readonly DependencyProperty DialogServiceProperty =

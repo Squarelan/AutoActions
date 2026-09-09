@@ -83,6 +83,7 @@ namespace AutoActions
             if (menu == null)
                 return;
 
+            TrayMenuLayout.Configure(menu);
             menu.Items.Clear();
 
             // The MenuItem style is applied per-item (not via
@@ -94,18 +95,19 @@ namespace AutoActions
             var actions = Globals.Instance.Settings.ActionShortcuts.ToList();
 
             // Open
-            var openItem = new MenuItem { Header = ProjectLocales.Open, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Home24, FontSize = 16 }, Tag = "Open", Style = menuItemStyle };
+            var openItem = new TrayMenuItem { Header = ProjectLocales.Open, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Home24, FontSize = 16 }, Tag = "Open", Style = menuItemStyle };
             openItem.Click += MenuItem_Click;
             menu.Items.Add(openItem);
 
             // Applications submenu (with icons)
-            var appsMenu = new MenuItem { Header = ProjectLocales.Applications, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Apps24, FontSize = 16 }, Style = menuItemStyle };
+            var appsMenu = new TrayMenuItem { Header = ProjectLocales.Applications, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Apps24, FontSize = 16 }, Style = menuItemStyle };
             for (int i = 0; i < applications.Count; i++)
             {
                 var app = applications[i];
-                var item = new MenuItem
+                var item = new TrayMenuItem
                 {
                     Header = app.Application.DisplayName,
+                    ToolTip = app.Application.DisplayName,
                     Tag = Tuple.Create("App", i),
                     Style = menuItemStyle
                 };
@@ -120,12 +122,13 @@ namespace AutoActions
             menu.Items.Add(appsMenu);
 
             // Actions submenu
-            var actionsMenu = new MenuItem { Header = ProjectLocales.Actions, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Flash24, FontSize = 16 }, Style = menuItemStyle };
+            var actionsMenu = new TrayMenuItem { Header = ProjectLocales.Actions, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Flash24, FontSize = 16 }, Style = menuItemStyle };
             for (int i = 0; i < actions.Count; i++)
             {
-                var item = new MenuItem
+                var item = new TrayMenuItem
                 {
                     Header = actions[i].ShortcutName,
+                    ToolTip = actions[i].ShortcutName,
                     Tag = Tuple.Create("Action", i),
                     Style = menuItemStyle
                 };
@@ -138,7 +141,7 @@ namespace AutoActions
 
             // Separator + Shutdown
             menu.Items.Add(new Separator());
-            var shutdownItem = new MenuItem { Header = ProjectLocales.Shutdown, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Power24, FontSize = 16 }, Tag = "Shutdown", Style = menuItemStyle };
+            var shutdownItem = new TrayMenuItem { Header = ProjectLocales.Shutdown, Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Power24, FontSize = 16 }, Tag = "Shutdown", Style = menuItemStyle };
             shutdownItem.Click += MenuItem_Click;
             menu.Items.Add(shutdownItem);
         }

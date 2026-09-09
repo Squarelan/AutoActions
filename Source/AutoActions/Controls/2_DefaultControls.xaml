@@ -10,6 +10,7 @@
     <system:Double x:Key="DefaultFontSize">14</system:Double>
     <system:Double x:Key="DefaultRadius">7.5</system:Double>
     <CornerRadius x:Key="DefaultCornerRadius">4</CornerRadius>
+    <Duration x:Key="FluentFeedbackDuration">0:0:0.120</Duration>
 
 
     <system:Double x:Key="FluentControlHeight">32</system:Double>
@@ -350,7 +351,8 @@
     </Style>
     <Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBox}"/>
     <Style x:Key="FluentWindowStyle" TargetType="Window">
-        <Setter Property="WindowStyle" Value="None"/>
+        <!-- WindowChrome removes the visible frame; retain WS_CAPTION for native DWM transitions. -->
+        <Setter Property="WindowStyle" Value="SingleBorderWindow"/>
         <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}"/>
         <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
@@ -368,7 +370,7 @@
                     <Border Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                            <ui:TitleBar x:Name="FluentTitleBar" FontFamily="{DynamicResource WinUISmallFontFamily}" Height="48" Title="{TemplateBinding Title}" Foreground="{DynamicResource ForegroundBrush}" ButtonsForeground="{DynamicResource ForegroundBrush}" ButtonsBackground="Transparent" Background="Transparent" ForceShutdown="False" CloseWindowByDoubleClickOnIcon="True" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                            <ui:TitleBar x:Name="FluentTitleBar" FontFamily="{DynamicResource WinUISmallFontFamily}" Height="48" Title="{TemplateBinding Title}" Foreground="{DynamicResource ForegroundBrush}" ButtonsForeground="{DynamicResource ForegroundBrush}" ButtonsBackground="{DynamicResource NavItemHoverBrush}" Background="Transparent" ForceShutdown="False" CloseWindowByDoubleClickOnIcon="True" shell:WindowChrome.IsHitTestVisibleInChrome="True">
                                 <ui:TitleBar.Icon><ui:ImageIcon Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}"/></ui:TitleBar.Icon>
                             </ui:TitleBar>
                             <AdornerDecorator Grid.Row="1"><ContentPresenter ContentSource="Content"/></AdornerDecorator>

@@ -77,6 +77,7 @@
   <system:Double x:Key="DefaultFontSize">14</system:Double>
   <system:Double x:Key="DefaultRadius">7.5</system:Double>
   <CornerRadius x:Key="DefaultCornerRadius">4</CornerRadius>
+  <Duration x:Key="FluentFeedbackDuration">0:0:0.120</Duration>
   <system:Double x:Key="FluentControlHeight">32</system:Double>
   <Thickness x:Key="FluentPagePadding">24</Thickness>
   <Thickness x:Key="FluentCardPadding">16</Thickness>
@@ -380,7 +381,8 @@
   </Style>
   <Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBox}" />
   <Style x:Key="FluentWindowStyle" TargetType="Window">
-    <Setter Property="WindowStyle" Value="None" />
+    <!-- WindowChrome removes the visible frame; retain WS_CAPTION for native DWM transitions. -->
+    <Setter Property="WindowStyle" Value="SingleBorderWindow" />
     <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
     <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}" />
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
@@ -401,7 +403,7 @@
                 <RowDefinition Height="48" />
                 <RowDefinition Height="*" />
               </Grid.RowDefinitions>
-              <ui:TitleBar x:Name="FluentTitleBar" FontFamily="{DynamicResource WinUISmallFontFamily}" Height="48" Title="{TemplateBinding Title}" Foreground="{DynamicResource ForegroundBrush}" ButtonsForeground="{DynamicResource ForegroundBrush}" ButtonsBackground="Transparent" Background="Transparent" ForceShutdown="False" CloseWindowByDoubleClickOnIcon="True" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+              <ui:TitleBar x:Name="FluentTitleBar" FontFamily="{DynamicResource WinUISmallFontFamily}" Height="48" Title="{TemplateBinding Title}" Foreground="{DynamicResource ForegroundBrush}" ButtonsForeground="{DynamicResource ForegroundBrush}" ButtonsBackground="{DynamicResource NavItemHoverBrush}" Background="Transparent" ForceShutdown="False" CloseWindowByDoubleClickOnIcon="True" shell:WindowChrome.IsHitTestVisibleInChrome="True">
                 <ui:TitleBar.Icon>
                   <ui:ImageIcon Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}" />
                 </ui:TitleBar.Icon>
@@ -514,16 +516,30 @@
   <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource StyledComboBox}" />
   <!---->
   <!--Merged from file 4_TrayMenuStyles.xaml-->
+  <system:Double x:Key="TrayMenuMinWidth">132</system:Double>
+  <system:Double x:Key="TrayMenuMaxWidth">210</system:Double>
+  <system:Double x:Key="TraySubmenuMinWidth">160</system:Double>
+  <system:Double x:Key="TraySubmenuMaxWidth">360</system:Double>
+  <system:Double x:Key="TraySubmenuGap">4</system:Double>
+  <Duration x:Key="TrayMenuFadeDuration">0:0:0.12</Duration>
   <Style x:Key="TrayContextMenuStyle" TargetType="ContextMenu" BasedOn="{StaticResource UiContextMenu}">
     <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
     <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}" />
-    <Setter Property="MinWidth" Value="220" />
+    <Setter Property="MinWidth" Value="{StaticResource TrayMenuMinWidth}" />
+    <Setter Property="MaxWidth" Value="{StaticResource TrayMenuMaxWidth}" />
   </Style>
   <Style x:Key="TrayMenuItemStyle" TargetType="MenuItem" BasedOn="{StaticResource UiMenuItem}">
     <Setter Property="FontFamily" Value="{DynamicResource WinUIFontFamily}" />
     <Setter Property="FontSize" Value="{StaticResource DefaultFontSize}" />
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="MinHeight" Value="32" />
+    <Setter Property="HeaderTemplate">
+      <Setter.Value>
+        <DataTemplate>
+          <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+        </DataTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
   <!--This XAML merge infrastructure was provided by http://michaelscodingspot.com/-->
 </ResourceDictionary>

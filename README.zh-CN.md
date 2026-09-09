@@ -2,134 +2,98 @@
 
 [English](README.md) | **简体中文** | [繁體中文](README.zh-TW.md)
 
-> **汉化版说明**
-> 本仓库是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的 fork,由 Squarelan 于 2026-07-21 添加简体中文(zh-Hans)与繁体中文(zh-Hant)界面翻译。原始版权归 Heiko Thome (Codectory) 所有,继续以 **GNU GPL v3** 授权。
+AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行显示器、音频设备及程序动作。
 
----
+> 本仓库是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的中文化分支，由 Squarelan 维护。2026-07-21 新增简体中文（zh-Hans）和繁体中文（zh-Hant）界面资源；2026-09-09 更新 Fluent 界面、窗口记忆、升级器和稳定性修复。原始版权 © Heiko Thome / Codectory，继续遵循 **GNU GPL v3**；许可证正文不翻译。
 
-## 简介
+## 下载与快速开始
 
-AutoActions 让你创建包含多个动作的**配置**。你可以更改显示器设置、设置默认音频设备,或启动任意脚本和程序。
+当前版本：**1.11.1**。
 
-为应用程序分配配置后,AutoActions 会监控该应用,并在对应事件触发时自动执行配置中的动作。
+| 系统 | 下载 |
+| --- | --- |
+| 64 位 Windows（推荐） | [Release_AutoActions_1.11.1_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x64.zip) |
+| 32 位 Windows | [Release_AutoActions_1.11.1_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x86.zip) |
 
-## 1.11.0 源码与升级说明
+- 面向 **Windows 10 / 11**；压缩包自带 **.NET 10 Windows Desktop Runtime**，无需额外安装 .NET。
+- 解压到有写入权限的目录，运行 `AutoActions.exe`，然后建立配置、添加应用并分配配置。
+- 程序配置保存在安装目录的 `UserSettings.json`。手动替换程序前先退出旧版本，并备份整个安装目录。
+- 发布页提供 `SHA256SUMS.txt`，可使用 `Get-FileHash <压缩包路径> -Algorithm SHA256` 核验下载文件。
 
-- 界面使用 **WPF + .NET 10 + WPF-UI 4.3.0**，采用 Fluent 风格、标准 Windows 字体层级和托盘菜单，**并非原生 WinUI 3**。新升级器提供图形进度、错误详情及显式 `--headless` 入口。
-- x64/x86 自包含发布包自带 .NET 10 运行时；源码构建与隔离测试的额外要求见下文。不要把 1.10.2 的 .NET Framework 4.8 要求套用于 1.11.0，也不能据此承诺兼容旧版支持的所有 Windows 版本。
-- 下载以本 fork 的 [Releases](https://github.com/Squarelan/AutoActions/releases) 实际资产为准；本文中的本地验证记录不表示 1.11.0 Release 已发布。
+### 从旧版本升级
 
-**从 1.10.2 首次升级前，先独立备份安装目录和用户配置。** 首次仍运行 1.10.2 自带的旧升级器，没有新升级器的事务回滚保障。新包根目录的 `UpdateData.json` 提供 **14 项精确根文件清理名单**（13 个旧依赖及旧控制清单），不是删空安装目录；用户配置、日志、备份和未知自定义文件应保留。
+1.11.0 可通过程序内检查更新获取本版。**从 1.10.2 首次升级请先完整备份**：第一次仍由旧版本自带的升级器执行，不会中途变成新版图形界面，也没有新版事务回滚保障。
 
-旧 1.10.2 升级器的完整下载、安装、重启端到端流程**尚未实跑**；新升级器的隔离图形入口已搭配无害程序实跑。已记录的 Release 回归为 **x64 183/183、x86 183/183**；首轮 x86 的 **3 项前台句柄不变断言失败**仍保留，未放宽断言，独立窗口 9/9 与完整复核 183/183 后通过。详见 [字体、托盘与清理兼容性](docs/verification/2026-09-08-font-tray-upgrade.md) 和 [新升级器验证及边界](docs/verification/2026-09-09-updater-ui.md)。本地验证产物不随源码发布，这些记录不能替代真实设备、用户网络或旧升级器端到端验收。
+新包中的 `UpdateData.json` 包含 14 项精确旧文件清理名单，不是按“新包中不存在”删除所有未知文件；配置、日志、备份与自定义文件保留。旧升级器完整端到端尚未实跑，不能保证所有机器和网络环境都无差异，详见[升级兼容性说明](docs/verification/2026-09-08-upgrade-compatibility.md)。
 
----
+## 1.11.1 的主要改进
+
+- **托盘菜单更紧凑**：一级菜单默认约 132 DIP；二级菜单稳定对齐，在屏幕边缘自动换向，长中文名称省略显示并提供完整提示。
+- **窗口大小和位置记忆**：保存正常窗口边界与最大化状态，显示器移除后恢复到可见区域；保存失败保留待保存状态，之后隐藏或关闭时重试。
+- **更自然的交互反馈**：保留原生窗口动画支持，标题栏按钮增加短暂悬停、按压及释放反馈，遵循系统动画设置。
+- **保持原有行为**：关闭到托盘、重新打开窗口、即时输入校验及图形升级器的忙碌关闭保护继续有效。
+
+界面基于 **WPF + WPF-UI 4.3.0**，采用 WinUI / Fluent 风格，并非原生 WinUI 3 迁移。使用 Segoe UI Variable 系列字体及系统中文字体回退，不额外打包微软字体。
 
 ## 功能
 
-### 开机自启
-AutoActions 会在当前用户登录后自动启动。
+### 配置与应用事件
 
-### 配置
-创建包含多个动作的配置,动作可在以下应用事件时触发:
-- **已启动** — 应用程序开始运行
-- **已关闭** — 应用程序退出
-- **获得焦点** — 应用程序成为前台窗口
-- **失去焦点** — 应用程序离开前台
+可把同一配置分配给多个应用；配置支持 **已启动、已关闭、获得焦点、失去焦点** 四类事件，并可创建状态页和托盘中的快捷动作。
 
-### 配置动作类型
+### 动作类型
 
-#### 显示器动作
-切换 HDR、更改分辨率、刷新率和色深。
+- **显示器**：切换 HDR、分辨率、刷新率和色深，并选择要管理的显示器。
+- **音频**：切换默认播放或录音设备。
+- **运行/关闭程序**：启动程序或脚本，等待退出，或关闭指定进程。
+- **引用配置**：复用已有配置的动作，检查循环引用。
 
-#### 音频动作
-更改默认播放或录音设备。
+### 其他能力
 
-#### 运行/关闭程序动作
-按需运行任意程序或脚本,或强制关闭正在运行的进程。
+支持当前用户登录后自启。部分游戏需要在启动前启用 HDR，可按需开启兼容性重启模式；该模式会关闭并重启对应程序，使用前请注意未保存的数据。
 
-#### 引用动作
-引用已有的配置,方便复用。
+## 最新界面截图
 
-### 应用程序分配
-可将同一个配置分配给多个不同的应用程序。
+以下为 **1.11.1 真实 WPF 界面的演示状态**，界面语言为简体中文，未使用私人配置。菜单图由两个真实弹出窗口按实际位置组合；图片展示布局与状态，不代表实际 DWM/Mica 动画轨迹。可在设置中切换界面语言。
 
-### 快捷动作
-创建动作快捷方式,可在状态视图或托盘菜单中快速访问。
+### 浅色主窗口
+![AutoActions 1.11.1 浅色主窗口](Screenshots/1.11.1/main-light.png)
 
-### 兼容性模式(重启)
-部分游戏(如《赛博朋克 2077》)要求 HDR 在游戏启动**前**就已在 Windows 中开启才能在游戏内显示 HDR 选项。开启兼容性模式后,AutoActions 会在首次检测到该应用时先关闭进程、启用 HDR,再重新启动它。
+### 深色主窗口
+![AutoActions 1.11.1 深色主窗口](Screenshots/1.11.1/main-dark.png)
 
-### 按显示器控制
-可选择哪些显示器由 AutoActions 控制。
+### 紧凑托盘与对齐的二级菜单
+![AutoActions 1.11.1 紧凑托盘菜单](Screenshots/1.11.1/tray-light.png)
 
----
+### 显示器动作编辑
+![AutoActions 1.11.1 显示器动作编辑](Screenshots/1.11.1/display-action.png)
 
-## 截图
-
-以下为上游 1.9.6 的历史截图，仅说明基本功能，不代表 1.11.0 的 Fluent 界面。
-
-![状态界面](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Status_1-9-6.png)
-
-![配置界面](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Profiles_1-9-6.png)
-
-![应用程序界面](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Applications_1-9-6.png)
-
-![显示器界面](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Monitors_1-9-6.png)
-
-![设置界面](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Settings_1-9-6.png)
-
----
+### 图形升级器入口
+![AutoActions 1.11.1 图形升级器](Screenshots/1.11.1/updater.png)
 
 ## 语言支持
 
-本 fork 在原版英文和德文基础上新增:
-- **简体中文(zh-Hans)** — 中国大陆，随系统区域自动加载
-- **繁体中文(zh-Hant)** — 台湾/香港，随系统区域自动加载
+支持自动跟随系统，以及手动选择 **English、Deutsch、简体中文、繁體中文**。在设置中修改语言后，重启程序生效。
 
-无需手动切换，Windows 系统语言为中文时自动生效。
+## 开发、验证与打包
 
----
+需要 **PowerShell 7、.NET 10 SDK**；生成原生 HDR 组件还需要 Visual Studio 的 Desktop development with C++ 工具链。构建脚本默认选择 `v143`，可通过 `-PlatformToolset` 指定本机已安装的其他版本，例如 `v145`。
+
+在仓库根目录的 PowerShell 中运行：
+
+```powershell
+# x64 隔离构建与回归测试
+.\scripts\run_verification.ps1 -Platforms x64 -Configurations Release
+
+# 只查看构建计划，不写入发布目录
+.\Build.ps1
+
+# 生成新的自包含 x64/x86 压缩包，不覆盖已有同名产物
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.1
+```
+
+执行 x86 回归需要 x86 .NET 10 Desktop Runtime；只检查编译可加 `-BuildOnly`。项目的窗口和输入测试依赖桌面环境，前台窗口断言的环境差异及本轮测试边界见[UI 修补验证记录](docs/verification/2026-09-09-ui-polish.md)。测试使用隔离窗口与替身设备，不应执行真实用户动作。
 
 ## 许可证
 
-本项目以 [GNU 通用公共许可证 v3.0](LICENSE) 授权。
-原始版权 © Heiko Thome / Codectory。
-
-
-## 开发与验证（.NET 10）
-
-当前源码目标为 `net10.0-windows10.0.19041.0`，需要 Windows、.NET 10 SDK 和 PowerShell 7。仓库的 `global.json` 允许使用已安装的 .NET 10 稳定功能版本。
-
-运行隔离回归测试：
-
-```powershell
-pwsh -NoProfile -File .\scripts\run_verification.ps1 -Platforms x64
-```
-
-在 PowerShell 中验证两个架构和配置：
-
-```powershell
-.\scripts\run_verification.ps1 -Platforms x64,x86 -Configurations Debug,Release
-```
-
-- 测试可以挂载自有 WPF 夹具窗口，但不启动真实 AutoActions.App、不切换真实 HDR/音频，也不结束用户的应用；进程相关测试只操作独立命名的测试夹具。
-- 测试会创建临时构建目录并输出 `verification.json` 和各配置的 `regression.log`；没有新增测试框架或 NuGet 依赖。
-- x86 测试运行需要 x86 .NET 10 Desktop Runtime；只有编译环境时可显式使用 `-BuildOnly`，不能将其视为测试通过。
-- `-Offline -PackageCache <本地NuGet缓存目录>` 可只读复用已经还原的依赖；`-OutputRoot <目录>` 可指定独立输出位置。
-- `SkipLegacyBuildSteps=true` 只用于无硬件测试构建，跳过旧 XAML 合并工具和原生 DLL 复制；完整发布仍须包含架构匹配的 HDRController。
-- CI 执行 x64 回归和 x86 编译。实际显示器、驱动、混合显卡及音频设备兼容性仍需实机验证。
-
-
-### 原生构建与发布
-
-`Build.ps1` 默认只显示计划，不覆盖既有发布包。实际操作需显式选择模式：
-
-```powershell
-.\Build.ps1 -NativeOnly -Platforms x64,x86 -PlatformToolset v145 -OutputRoot (Join-Path $env:TEMP 'AutoActions-native')
-.\Build.ps1 -Publish -Platforms x64,x86 -PlatformToolset v145 -OutputRoot (Join-Path $env:TEMP 'AutoActions-release')
-```
-
-默认工具集仍为 v143；只安装 Visual Studio 2026 时可显式选择 v145，不会自动安装或修改全局工具链。发布流程先编译并核对原生 DLL，再执行自包含发布，检查本地化目录及运行时布局，最后生成 ZIP。用户配置、恢复备份和日志不会进入发布包。既有同名 ZIP 不会被覆盖，请更换输出目录或版本号。
-
-验证翻译生成器可使用 `-CheckLocalization`（需要已有 Python 与 uv）；生成器及资源会复制到临时目录运行，不覆盖当前译文。CI 另有独立本地化检查任务。
+本项目采用 [GNU 通用公共许可证 v3.0](LICENSE)。保留上游版权与修改说明；依赖及引入组件遵循各自许可证。

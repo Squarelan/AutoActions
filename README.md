@@ -2,52 +2,121 @@
 
 **English** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
-> **Chinese Localization / 中文汉化版**
->
-> This repository is a fork of [Codectory/AutoActions](https://github.com/Codectory/AutoActions) with Simplified Chinese (zh-Hans) and Traditional Chinese (zh-Hant) UI translations added by Squarelan. The UI language follows the Windows system locale.
->
-> **Modification notice (GPL v3 §5a):** On 2026-07-21, added `ProjectLocales.zh-Hans.resx`, `ProjectLocales.zh-Hant.resx`, `Locale.zh-Hans.resx` and `Locale.zh-Hant.resx`, registered in the corresponding `.csproj` files. The GPL license full text (`LicenseContent`) is left untranslated and falls back to English. Original copyright © Heiko Thome (Codectory); this project remains licensed under **GNU GPL v3**.
->
-> ---
->
-> 本仓库是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的 fork,新增了简体中文(zh-Hans)与繁体中文(zh-Hant)界面翻译。界面语言跟随 Windows 系统区域设置,在中文系统上自动显示中文。原始版权归 Heiko Thome (Codectory) 所有,继续以 **GNU GPL v3** 授权。中文文档见上方链接。
+## Introduction
 
-With AutoActions, you can created profiles which included several actions. You can change display settings, set default audio devices or launch any other script or program.
-Once you have added an application and assigned a profile to it, AutoActions will monitor this application and will run the actions based on the assigned profile.
+AutoActions automates display, audio and program actions on **Windows 10/11**. Create a profile, assign it to applications, and run its actions when an application starts, closes, gains focus or loses focus.
 
+This is [Squarelan/AutoActions](https://github.com/Squarelan/AutoActions), a Chinese-localized fork of [Codectory/AutoActions](https://github.com/Codectory/AutoActions). The current desktop interface uses **WPF + .NET 10 + WPF-UI 4.3.0** with Fluent styling; it is not a native WinUI 3 application.
 
-##  Features
+## Download and use
 
-##### Auto-Start
-AutoActions will start, after the current user has logged on. 
-##### Profiles
-You can create profiles, which contain actions to be run on application events. The possible events are "Started", "Closed", "Got focus", "Lost focus".
-##### Profile actions
-###### Display action
-Toggle HDR,  change resolution, refresh rate and color depth
-###### Audio action
-Audio actions change default playback or record audio devices.
-###### Run or close program action
-Run any program or script as you want or kill running proccesses.
-###### Reference action
-Reference action are referencing to an existing profile.
-##### Application assignment
-You can assign one profile to different applications. 
-##### Action shortcuts
-Create action shortcuts and access them in the status view or from the tray menu.
-##### Compatibility mode (Restart)
-In some games, e.g. Cyberpunk 2077,  you don't see any HDR options in settings, when HDR was not enabled in Windows before the game was launched. Therefore, the application kills the process on the first occurence, activates hdr and restarts the process.  
-##### Display settings per monitor
-Select which monitors you want to control with AutoActions
+Get version **1.11.1** from the [release page](https://github.com/Squarelan/AutoActions/releases/tag/1.11.1):
 
-## Screenshots:
+| Architecture | Self-contained download |
+| --- | --- |
+| x64 | [Release_AutoActions_1.11.1_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x64.zip) |
+| x86 | [Release_AutoActions_1.11.1_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x86.zip) |
 
-![ScreenShot](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Status_1-9-6.png)
+Both ZIP packages include the required runtime: **you do not need to install .NET separately to run the release**.
 
-![ScreenShot](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Profiles_1-9-6.png)
+1. Download the package for your Windows architecture and extract the entire archive to a writable folder.
+2. Run `AutoActions.exe`, create a profile and assign applications to it. Choose the events and actions you need.
+3. Optionally enable startup at sign-in or create action shortcuts. With close-to-tray enabled, closing the main window keeps AutoActions running in the system tray; use the tray menu to exit completely.
 
-![ScreenShot](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Applications_1-9-6.png)
+### Upgrading safely
 
-![ScreenShot](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Monitors_1-9-6.png)
+Before upgrading, **fully exit the old version and back up the entire installation directory**, including `UserSettings.json`. Keep your settings, logs, backups and custom files. For a manual update, extract the new package into the installation directory only while AutoActions is stopped, preserving those user files.
 
-![ScreenShot](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Settings_1-9-6.png)
+- **From 1.11.0:** in-app updating through the graphical updater is supported. Reopen the old version after making your backup if you choose this route.
+- **From 1.10.2:** the first update still runs the installed legacy updater. It can read the new package's **14-entry exact-file cleanup allowlist**, but does **not** gain the newer updater's transactional rollback protection for that first update.
+- Cleanup targets known obsolete program files, not every file absent from the new package. Unknown configuration, log and custom files are not swept away.
+- The complete **1.10.2 end-to-end upgrade has not been run**. Compatibility checks are not a guarantee of loss-free upgrades on every machine; keep the full backup until you have checked the new installation.
+
+See the [historical upgrade compatibility analysis and its limits](docs/verification/2026-09-08-upgrade-compatibility.md) and the [exact-file cleanup follow-up](docs/verification/2026-09-08-font-tray-upgrade.md). The former includes a historical empty-allowlist snapshot, not the current package's cleanup policy.
+
+## Improvements in 1.11.1
+
+The **2026-09-09 UI and stability revision** includes:
+
+- **A more compact tray menu:** the primary menu starts at approximately **132 DIP**. Submenus stay aligned with their parent item and open on the opposite side near screen edges.
+- **Window state memory:** the main window remembers its size, position and maximized state. Failed saves remain pending for retry; moving or resizing the window no longer triggers display or audio settings updates.
+- **Native window transitions and caption feedback:** WPF window chrome retains native Windows support for minimize, maximize and restore transitions. Caption buttons provide **120 ms** state feedback; animations respect Windows system animation settings. This timing describes caption feedback, not a fixed duration for Windows window transitions.
+- **Existing workflows retained:** closing to the tray and the graphical updater remain available.
+
+See the [UI and stability verification notes](docs/verification/2026-09-09-ui-polish.md) for the checked behavior and known limits.
+
+## Features
+
+| Feature | What it does |
+| --- | --- |
+| Profiles and events | Group actions for application start, close, focus gained and focus lost events. |
+| Display actions | Toggle HDR; change resolution, refresh rate and color depth; select which monitors to control. |
+| Audio actions | Change the default playback or recording device. |
+| Program actions | Run programs or scripts, or terminate running processes. |
+| Reference actions | Reuse an existing profile's actions. |
+| Application assignment | Assign the same profile to multiple applications. |
+| Action shortcuts | Run actions from the status view or tray menu. |
+| Compatibility mode (restart) | For games that require HDR before launch, such as Cyberpunk 2077, stop the process on first detection, enable HDR and restart it. |
+| Startup and tray operation | Start at user sign-in and keep running when the main window closes to the tray. |
+| Graphical updater | Update through a graphical interface, subject to the upgrade precautions above. |
+
+## Screenshots
+
+These are the latest **1.11.1** screenshots of the **real WPF interface**, captured with a demonstration configuration. The on-screen UI is **Simplified Chinese**, and no private user configuration was used. These are not the historical upstream 1.9.6 images. The tray image combines the two real popup surfaces at their measured positions; static images do not certify DWM/Mica animation trajectories.
+
+![AutoActions 1.11.1 main window in the light theme with a Simplified Chinese demo configuration](Screenshots/1.11.1/main-light.png)
+
+*Main window — light theme.*
+
+![AutoActions 1.11.1 main window in the dark theme with a Simplified Chinese demo configuration](Screenshots/1.11.1/main-dark.png)
+
+*Main window — dark theme.*
+
+![AutoActions 1.11.1 light-theme tray menu using demonstration settings](Screenshots/1.11.1/tray-light.png)
+
+*Compact system tray menu — light theme.*
+
+![AutoActions 1.11.1 display action editor for a demonstration profile](Screenshots/1.11.1/display-action.png)
+
+*Display action editor.*
+
+![AutoActions 1.11.1 graphical updater with a Simplified Chinese interface](Screenshots/1.11.1/updater.png)
+
+*Graphical updater.*
+
+## Languages
+
+Choose the interface language **inside the application settings**:
+
+- **Automatic** — follow the Windows system locale.
+- **English**
+- **Deutsch**
+- **简体中文** (`zh-Hans`)
+- **繁體中文** (`zh-Hant`)
+
+**Restart AutoActions after changing the language.** You can select a language manually; the interface is not restricted to your Windows language.
+
+## Build and verify
+
+Prerequisites: **PowerShell 7**, the **.NET 10 SDK**, and the **Visual Studio Desktop C++ toolchain** on Windows. `Build.ps1` defaults to **v143**. Install the prerequisites yourself; the scripts do not automatically install missing SDKs, runtimes or C++ toolchains.
+
+Run these commands from the repository root in PowerShell 7:
+
+```powershell
+.\scripts\run_verification.ps1 -Platforms x64 -Configurations Release
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.1
+```
+
+- If you use a different **already installed** C++ toolchain, append `-PlatformToolset` to the `Build.ps1` command, for example `-PlatformToolset v145`.
+- Publishing **refuses to overwrite existing packages** in the output directory. Choose another output directory if the target packages already exist.
+- Running **x86 tests** requires the **x86 .NET 10 Desktop Runtime**. Without it, use `-BuildOnly` with `run_verification.ps1` to check compilation without running the regression tests. This developer requirement does not apply to running the self-contained release ZIPs.
+- Build success is not an unconditional all-tests-pass claim. Foreground-window/focus assertions have fluctuated in the verification environment; consult the [UI verification results and limitations](docs/verification/2026-09-09-ui-polish.md) and [upgrade compatibility evidence](docs/verification/2026-09-08-upgrade-compatibility.md) for the actual scope.
+
+## License and modification notices
+
+Licensed under the [GNU General Public License v3.0](LICENSE). Original copyright **© Heiko Thome (Codectory)**; Chinese localization by **Squarelan**. Upstream attribution and GPLv3 licensing are retained.
+
+**Modification notices (GPL v3 §5a):**
+
+- **2026-07-21:** Squarelan added Simplified Chinese (`zh-Hans`) and Traditional Chinese (`zh-Hant`) translations in `ProjectLocales.zh-Hans.resx`, `ProjectLocales.zh-Hant.resx`, `Locale.zh-Hans.resx` and `Locale.zh-Hant.resx`, registered in the corresponding `.csproj` files. The full GPL license text (`LicenseContent`) remains untranslated and falls back to English.
+- **2026-09-09:** this fork includes the current **1.11.1** WPF UI and stability revisions: compact and aligned tray menus, window state persistence with save retries, native window transition support, caption-button feedback, and updated documentation and screenshots. The application remains WPF + .NET 10 + WPF-UI 4.3.0.

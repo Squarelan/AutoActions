@@ -1,85 +1,122 @@
-# AutoActions — 繁體中文文件
+# AutoActions
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文**
 
-> **中文化版本說明**
-> 本儲存庫是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的 fork,由 Squarelan 於 2026-07-21 新增簡體中文(zh-Hans)與繁體中文(zh-Hant)介面翻譯。原始版權歸 Heiko Thome (Codectory) 所有,繼續以 **GNU GPL v3** 授權。
-
----
-
 ## 簡介
 
-AutoActions 讓你建立包含多個動作的**設定檔**。你可以變更顯示器設定、設定預設音訊裝置,或啟動任意指令碼與程式。
+AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式動作。建立設定檔並指派給應用程式後，即可在應用程式啟動、關閉、取得焦點或失去焦點時執行對應動作。
 
-為應用程式指派設定檔後,AutoActions 會監控該應用程式,並在對應事件觸發時自動執行設定檔中的動作。
+本儲存庫為 [Squarelan/AutoActions](https://github.com/Squarelan/AutoActions)，是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的中文化分支。目前桌面介面採用 **WPF + .NET 10 + WPF-UI 4.3.0** 與 Fluent 風格，並非原生 WinUI 3 應用程式。
 
----
+## 下載與使用
+
+從 [1.11.1 發行頁面](https://github.com/Squarelan/AutoActions/releases/tag/1.11.1)下載 **1.11.1**：
+
+| 架構 | 自含式下載套件 |
+| --- | --- |
+| x64 | [Release_AutoActions_1.11.1_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x64.zip) |
+| x86 | [Release_AutoActions_1.11.1_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x86.zip) |
+
+兩種 ZIP 套件皆已包含所需執行階段，**使用發行版不必另行安裝 .NET**。
+
+1. 依 Windows 架構下載套件，將整份壓縮檔解壓縮至可寫入的資料夾。
+2. 執行 `AutoActions.exe`，建立設定檔並指派應用程式，選擇需要的事件與動作。
+3. 可視需要啟用登入時自動啟動，或建立動作捷徑。啟用「關閉至系統匣」時，關閉主視窗後仍會繼續執行；請透過系統匣選單完全結束程式。
+
+### 安全升級
+
+升級前請**完全結束舊版，並備份整個安裝目錄**，包含 `UserSettings.json`。請保留設定、日誌、備份與自訂檔案。手動更新時，僅在 AutoActions 已停止執行的情況下，將新套件解壓縮至安裝目錄，並保留上述使用者檔案。
+
+- **從 1.11.0 升級：**支援透過圖形化更新程式進行程式內更新；若選擇此方式，請先完成備份，再重新開啟舊版啟動更新。
+- **從 1.10.2 升級：**首次更新仍由已安裝的舊版更新程式執行。它能讀取新套件的 **14 項精確檔名清理允許清單**，但此次更新**不具備**新版更新程式的交易式回復保護。
+- 清理僅針對已知的過時程式檔案，不會將所有未包含於新套件的檔案一律刪除；未知的設定、日誌與自訂檔案不會遭到全面掃除。
+- **尚未實際執行完整的 1.10.2 端對端升級流程。**相容性檢查並不代表能保證所有電腦皆可無損升級；確認新安裝正常前，請保留完整備份。
+
+詳見[歷史升級相容性分析及其限制](docs/verification/2026-09-08-upgrade-compatibility.md)與[精確檔名清理的後續記錄](docs/verification/2026-09-08-font-tray-upgrade.md)。前者包含清理清單為空時的歷史快照，並非目前套件的清理政策。
+
+## 1.11.1 改進
+
+**2026-09-09 的介面與穩定性修訂**包含：
+
+- **更精簡的系統匣選單：**一級選單寬度從約 **132 DIP** 起；二級選單穩定對齊父項目，接近螢幕邊緣時自動朝另一側展開。
+- **視窗狀態記憶：**主視窗記住尺寸、位置與最大化狀態。儲存失敗時保留待儲存狀態以供重試；移動或調整視窗大小不再觸發顯示器或音訊設定更新。
+- **原生視窗轉場與標題列回饋：**WPF 視窗框架保留 Windows 原生最小化、最大化及還原轉場支援；標題列按鈕提供 **120 毫秒**狀態回饋，並遵循 Windows 系統動畫設定。此時間指按鈕回饋，不代表 Windows 視窗轉場具有固定時長。
+- **保留既有操作方式：**關閉至系統匣及圖形化更新程式仍可使用。
+
+已檢查的行為與已知限制，請參閱[介面與穩定性驗證記錄](docs/verification/2026-09-09-ui-polish.md)。
 
 ## 功能
 
-### 開機自動啟動
-AutoActions 會在目前使用者登入後自動啟動。
-
-### 設定檔
-建立包含多個動作的設定檔,動作可在以下應用程式事件時觸發:
-- **已啟動** — 應用程式開始執行
-- **已關閉** — 應用程式結束
-- **取得焦點** — 應用程式成為前景視窗
-- **失去焦點** — 應用程式離開前景
-
-### 設定檔動作類型
-
-#### 顯示器動作
-切換 HDR、變更解析度、更新率與色彩深度。
-
-#### 音訊動作
-變更預設播放或錄音裝置。
-
-#### 執行/關閉程式動作
-依需求執行任意程式或指令碼,或強制關閉執行中的處理程序。
-
-#### 參照動作
-參照既有的設定檔,方便重複使用。
-
-### 應用程式指派
-可將同一個設定檔指派給多個不同的應用程式。
-
-### 快捷動作
-建立動作捷徑,可在狀態檢視或系統匣選單中快速存取。
-
-### 相容性模式(重新啟動)
-部分遊戲(如《電馭叛客 2077》)要求 HDR 在遊戲啟動**前**就已在 Windows 中開啟,才能在遊戲內顯示 HDR 選項。開啟相容性模式後,AutoActions 會在首次偵測到該應用程式時先關閉處理程序、啟用 HDR,再重新啟動它。
-
-### 依顯示器控制
-可選擇哪些顯示器由 AutoActions 控制。
-
----
+| 功能 | 說明 |
+| --- | --- |
+| 設定檔與事件 | 將動作組合為設定檔，在應用程式啟動、關閉、取得焦點或失去焦點時執行。 |
+| 顯示器動作 | 切換 HDR、變更解析度、更新率與色彩深度，並選擇要控制的顯示器。 |
+| 音訊動作 | 變更預設播放或錄音裝置。 |
+| 程式動作 | 執行程式或指令碼，或強制結束執行中的處理程序。 |
+| 參照動作 | 重複使用既有設定檔中的動作。 |
+| 應用程式指派 | 將同一個設定檔指派給多個應用程式。 |
+| 動作捷徑 | 從狀態檢視或系統匣選單執行動作。 |
+| 相容性模式（重新啟動） | 針對要求啟動前先開啟 HDR 的遊戲，例如《電馭叛客 2077》，在首次偵測時結束處理程序、啟用 HDR，再重新啟動。 |
+| 自動啟動與系統匣 | 在使用者登入時啟動，主視窗關閉至系統匣後繼續執行。 |
+| 圖形化更新程式 | 透過圖形介面更新，使用前請留意上述升級注意事項。 |
 
 ## 螢幕截圖
 
-![狀態介面](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Status_1-9-6.png)
+以下為最新 **1.11.1** 的**真實 WPF 介面**截圖，使用示範設定擷取。畫面介面語言為**簡體中文**，未使用私人設定；並非上游歷史版本 1.9.6 的圖片。系統匣圖片將兩個真實彈出視窗依實測位置組合；靜態圖片不代表 DWM/Mica 動畫軌跡驗證。
 
-![設定檔介面](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Profiles_1-9-6.png)
+![AutoActions 1.11.1 淺色主視窗，使用簡體中文介面與示範設定](Screenshots/1.11.1/main-light.png)
 
-![應用程式介面](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Applications_1-9-6.png)
+*主視窗 — 淺色主題。*
 
-![顯示器介面](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Monitors_1-9-6.png)
+![AutoActions 1.11.1 深色主視窗，使用簡體中文介面與示範設定](Screenshots/1.11.1/main-dark.png)
 
-![設定介面](https://raw.github.com/Codectory/AutoActions/main/Screenshots/Settings_1-9-6.png)
+*主視窗 — 深色主題。*
 
----
+![AutoActions 1.11.1 淺色系統匣選單，使用示範設定](Screenshots/1.11.1/tray-light.png)
 
-## 語言支援
+*精簡系統匣選單 — 淺色主題。*
 
-本 fork 在原版英文與德文基礎上新增:
-- **簡體中文(zh-Hans)** — 中國大陸，隨系統地區自動載入
-- **繁體中文(zh-Hant)** — 台灣/香港，隨系統地區自動載入
+![AutoActions 1.11.1 示範設定檔的顯示器動作編輯器](Screenshots/1.11.1/display-action.png)
 
-無需手動切換，Windows 系統語言為中文時自動生效。
+*顯示器動作編輯器。*
 
----
+![AutoActions 1.11.1 圖形化更新程式，使用簡體中文介面](Screenshots/1.11.1/updater.png)
 
-## 授權條款
+*圖形化更新程式。*
 
-本專案以 [GNU 通用公共授權條款 v3.0](LICENSE) 授權。
-原始版權 © Heiko Thome / Codectory。
+## 語言
+
+可在**程式內的設定頁面**選擇介面語言：
+
+- **Automatic** — 依 Windows 系統地區設定自動選擇。
+- **English**
+- **Deutsch**
+- **简体中文**（`zh-Hans`）
+- **繁體中文**（`zh-Hant`）
+
+**變更語言後請重新啟動 AutoActions。**支援手動選擇語言，不限於跟隨 Windows 系統語言。
+
+## 建置與驗證
+
+先備條件：Windows、**PowerShell 7**、**.NET 10 SDK** 及 **Visual Studio Desktop C++ 工具鏈**。`Build.ps1` 預設使用 **v143**。請自行備妥必要工具；指令碼不會自動安裝缺少的 SDK、執行階段或 C++ 工具鏈。
+
+請在 PowerShell 7 中，從儲存庫根目錄執行：
+
+```powershell
+.\scripts\run_verification.ps1 -Platforms x64 -Configurations Release
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.1
+```
+
+- 若使用其他**已安裝**的 C++ 工具鏈，請在 `Build.ps1` 命令加上 `-PlatformToolset`，例如 `-PlatformToolset v145`。
+- 發佈流程**拒絕覆寫輸出目錄中既有的套件**；若目標套件已存在，請改用其他輸出目錄。
+- 執行 **x86 測試**需要 **x86 .NET 10 Desktop Runtime**；若未安裝，可在 `run_verification.ps1` 加上 `-BuildOnly`，僅檢查編譯、不執行回歸測試。這項開發需求不適用於執行自含式 ZIP 發行版。
+- 建置成功不代表所有測試無條件通過。驗證環境中的前景視窗／焦點斷言曾出現波動；實際驗證範圍與限制請參閱[介面驗證結果](docs/verification/2026-09-09-ui-polish.md)及[升級相容性證據](docs/verification/2026-09-08-upgrade-compatibility.md)。
+
+## 授權條款與變更告知
+
+本專案依 [GNU 通用公共授權條款 v3.0](LICENSE) 授權。原始版權 **© Heiko Thome（Codectory）**；中文化由 **Squarelan** 提供。保留上游署名及 GPLv3 授權。
+
+**變更告知（GPL v3 §5a）：**
+
+- **2026-07-21：**Squarelan 新增簡體中文（`zh-Hans`）及繁體中文（`zh-Hant`）翻譯，包含 `ProjectLocales.zh-Hans.resx`、`ProjectLocales.zh-Hant.resx`、`Locale.zh-Hans.resx` 與 `Locale.zh-Hant.resx`，並在對應的 `.csproj` 檔案中註冊。GPL 授權全文（`LicenseContent`）未翻譯，仍回退使用英文。
+- **2026-09-09：**本分支納入目前 **1.11.1** 的 WPF 介面與穩定性修訂：精簡並對齊系統匣選單、視窗狀態儲存與失敗重試、原生視窗轉場支援、標題列按鈕回饋，以及更新的文件與截圖。應用程式仍採用 WPF + .NET 10 + WPF-UI 4.3.0。

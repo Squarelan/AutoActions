@@ -31,7 +31,8 @@ namespace AutoActions
 
         readonly object _audioDevicesLock = new object();
         private Guid _defaultProfileGuid = Guid.Empty;
-        private Size _windowSize = new Size(1280, 800);
+        private Size _windowSize = new Size(1080, 720);
+        private Point? _windowPosition;
 
 
         private SortableObservableCollection<ApplicationProfileAssignment> _applicationProfileAssignments;
@@ -103,7 +104,18 @@ namespace AutoActions
         public DispatchingObservableCollection<ProfileActionShortcut> ActionShortcuts { get => _actionShortcuts; set { _actionShortcuts = value; OnPropertyChanged(); } }
 
         [JsonProperty]
-        public Size WindowSize { get => _windowSize; set { _windowSize = value; OnPropertyChanged(); } }
+        public Size WindowSize { get => _windowSize; set { if (WindowPlacement.IsValid(value)) _windowSize = value; } }
+
+        // Window geometry is saved explicitly, not through the daemon's device-setting callback.
+        [JsonProperty]
+        public Point? WindowPosition
+        {
+            get => _windowPosition;
+            set => _windowPosition = value.HasValue && WindowPlacement.IsValid(value.Value) ? value : null;
+        }
+
+        [JsonProperty]
+        public bool WindowMaximized { get; set; }
 
 
         public UserAppSettings()

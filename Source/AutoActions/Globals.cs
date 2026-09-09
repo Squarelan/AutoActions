@@ -1,4 +1,4 @@
-﻿using AutoActions.Info;
+using AutoActions.Info;
 using AutoActions.Info.Github;
 using AutoActions.Profiles;
 using CodectoryCore;
@@ -36,19 +36,21 @@ namespace AutoActions
 
         public event EventHandler SettingsLoaded;
 
-        public void SaveSettings(bool force = false)
+        public bool SaveSettings(bool force = false)
         {
             if (!force && !SettingsLoadedOnce)
-                return;
+                return false;
             Globals.Logs.Add("Saving settings..", false);
             try
             {
                 Settings.SaveSettings(SettingsPath);
                 Globals.Logs.Add("Settings saved", false);
+                return true;
             }
             catch (Exception ex)
             {
                 Globals.Logs.AddException(ex);
+                return false;
             }
         }
 

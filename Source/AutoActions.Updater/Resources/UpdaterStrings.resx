@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="WindowTitle" xml:space="preserve"><value>AutoActions Update</value></data>
+  <data name="UpdatingHeading" xml:space="preserve"><value>Updating AutoActions</value></data>
+  <data name="UpdatingSummary" xml:space="preserve"><value>AutoActions will restart automatically when the update finishes.</value></data>
+  <data name="InstallationLabel" xml:space="preserve"><value>Installation folder</value></data>
+  <data name="NotSpecified" xml:space="preserve"><value>Not specified</value></data>
+  <data name="Preparing" xml:space="preserve"><value>Preparing the update</value></data>
+  <data name="Downloading" xml:space="preserve"><value>Downloading or reading the update</value></data>
+  <data name="Extracting" xml:space="preserve"><value>Extracting the update</value></data>
+  <data name="WaitingForExit" xml:space="preserve"><value>Waiting for AutoActions to exit</value></data>
+  <data name="BackingUp" xml:space="preserve"><value>Backing up existing files</value></data>
+  <data name="Installing" xml:space="preserve"><value>Replacing application files</value></data>
+  <data name="CleaningLegacy" xml:space="preserve"><value>Removing obsolete files</value></data>
+  <data name="Restarting" xml:space="preserve"><value>Restarting AutoActions</value></data>
+  <data name="CleaningTemporary" xml:space="preserve"><value>Removing temporary files</value></data>
+  <data name="Completed" xml:space="preserve"><value>Confirming the update result</value></data>
+  <data name="Failed" xml:space="preserve"><value>Preparing error details</value></data>
+  <data name="Processing" xml:space="preserve"><value>Processing the update</value></data>
+  <data name="WaitingProgress" xml:space="preserve"><value>Working, please wait…</value></data>
+  <data name="ProgressAutomationName" xml:space="preserve"><value>Current stage progress</value></data>
+  <data name="ErrorHeading" xml:space="preserve"><value>Error details</value></data>
+  <data name="ErrorDetailsAutomationName" xml:space="preserve"><value>Copyable technical error details</value></data>
+  <data name="ErrorDetailsHelp" xml:space="preserve"><value>Select text and press Ctrl+C to copy.</value></data>
+  <data name="UpdatingFooter" xml:space="preserve"><value>Do not turn off your computer during the update.</value></data>
+  <data name="CopyDetails" xml:space="preserve"><value>Copy details</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="IdleHeading" xml:space="preserve"><value>Start the update from AutoActions</value></data>
+  <data name="IdleSummary" xml:space="preserve"><value>Check for updates in AutoActions to start updating. Opening the updater directly does not download or modify any files.</value></data>
+  <data name="IdleFooter" xml:space="preserve"><value>No update has been performed.</value></data>
+  <data name="ByteUnit" xml:space="preserve"><value>byte</value></data>
+  <data name="BytesUnit" xml:space="preserve"><value>bytes</value></data>
+  <data name="FileUnit" xml:space="preserve"><value>file</value></data>
+  <data name="FilesUnit" xml:space="preserve"><value>files</value></data>
+  <data name="ProgressKnown" xml:space="preserve"><value>{0:N0} / {1:N0} {2} (current stage)</value></data>
+  <data name="ProgressUnknownTotal" xml:space="preserve"><value>{0:N0} {1} processed (total unknown)</value></data>
+  <data name="IncompleteHeading" xml:space="preserve"><value>Update incomplete</value></data>
+  <data name="IncompleteOutcome" xml:space="preserve"><value>The update did not finish. Please review the error details.</value></data>
+  <data name="StartedWithErrorOutcome" xml:space="preserve"><value>The files were updated and AutoActions started, but a later step failed.</value></data>
+  <data name="RestartFailedOutcome" xml:space="preserve"><value>The files were updated, but AutoActions could not start.</value></data>
+  <data name="InstalledWithErrorOutcome" xml:space="preserve"><value>The files were updated, but AutoActions has not started because a later step failed.</value></data>
+  <data name="FailureSummary" xml:space="preserve"><value>{0}
+Failed stage: {1}.</value></data>
+  <data name="ErrorDetailsFormat" xml:space="preserve"><value>Failed stage: {0} ({1})
+Exit code: {2}
+
+{3}</value></data>
+  <data name="NoErrorDetails" xml:space="preserve"><value>No technical error details were provided.</value></data>
+  <data name="FailedFooter" xml:space="preserve"><value>Copy the details, then close this window.</value></data>
+  <data name="CopiedStatus" xml:space="preserve"><value>Error details copied.</value></data>
+  <data name="ClipboardUnavailable" xml:space="preserve"><value>The clipboard is unavailable. Select the details and press Ctrl+C to copy.</value></data>
+  <data name="StartupError" xml:space="preserve"><value>The updater encountered an error. Check the installation state and keep these technical details.</value></data>
+</root>

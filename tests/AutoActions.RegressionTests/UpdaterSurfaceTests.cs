@@ -1,7 +1,11 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
 using System.Xml.Linq;
 using AutoActions.Updater;
 
@@ -12,6 +16,8 @@ internal static class UpdaterSurfaceTests
     public static IEnumerable<(string Name, Action Body)> Cases()
     {
         yield return ("Updater.Surface.shared_fluent_window_contract", WindowContract);
+        yield return ("Updater.Surface.native_caption_light", () => NativeCaption(false));
+        yield return ("Updater.Surface.native_caption_dark", () => NativeCaption(true));
         yield return ("Updater.Surface.idle_without_update", Idle);
         yield return ("Updater.Surface.success_closes_only_on_result", Success);
         foreach (bool dark in new[] { false, true })
@@ -20,6 +26,49 @@ internal static class UpdaterSurfaceTests
         yield return ("Updater.Surface.failure_before_install", () => Failure(false, false));
         yield return ("Updater.Surface.failure_after_restart", () => Failure(true, true));
     }
+
+    private static void NativeCaption(bool dark)
+    {
+        var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        application.Resources = UpdaterApplication.CreateResources(dark);
+        var window = new UpdaterWindow([])
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -30000, Top = -30000, ShowInTaskbar = false
+        };
+        IntPtr foreground = WinAPIFunctions.GetForegroundWindow();
+        try
+        {
+            window.Show();
+            var frame = new DispatcherFrame();
+            window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => frame.Continue = false));
+            Dispatcher.PushFrame(frame);
+            var titleBar = (Wpf.Ui.Controls.TitleBar)window.Template.FindName("FluentTitleBar", window);
+            if (Environment.OSVersion.Version.Build >= 22621)
+            {
+                int result = DwmGetWindowAttribute(new WindowInteropHelper(window).Handle, 20, out int nativeDark, sizeof(int));
+                Console.WriteLine($"Theme={(dark ? "dark" : "light")}; Foreground={((SolidColorBrush)titleBar.Foreground).Color}; DWM dark={nativeDark}; HRESULT={result}");
+                Check.Equal(0, result, "The native title-bar theme must be readable when Mica is supported.");
+                Check.Equal(dark ? 1 : 0, nativeDark,
+                    $"The native title-bar backdrop must match the WPF theme: dark={dark}, DWM dark={nativeDark}.");
+            }
+            else
+            {
+                var expected = (SolidColorBrush)application.FindResource("WindowBackgroundBrush");
+                Check.Equal(expected.Color, ((SolidColorBrush)window.Background).Color,
+                    "Without Mica the title bar must retain the solid themed background.");
+            }
+            Check.Equal(foreground, WinAPIFunctions.GetForegroundWindow(), "The updater fixture must not steal foreground focus.");
+        }
+        finally
+        {
+            window.Close();
+            application.Shutdown();
+        }
+    }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out int value, int size);
 
     private static void WindowContract()
     {
@@ -135,7 +184,7 @@ internal static class UpdaterSurfaceTests
         Check.False(window.IsBusy || window.IsVisible);
     }
 
-    private static UpdaterWindow Mount(FluentTestSurface surface, bool dark, string[] args)
+    internal static UpdaterWindow Mount(FluentTestSurface surface, bool dark, string[] args)
     {
         var resources = UpdaterApplication.CreateResources(dark);
         Check.Equal(dark ? 4 : 3, resources.MergedDictionaries.Count);

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="WindowTitle" xml:space="preserve"><value>AutoActions 更新</value></data>
+  <data name="UpdatingHeading" xml:space="preserve"><value>正在更新 AutoActions</value></data>
+  <data name="UpdatingSummary" xml:space="preserve"><value>更新完成后将自动重新打开 AutoActions。</value></data>
+  <data name="InstallationLabel" xml:space="preserve"><value>安装位置</value></data>
+  <data name="NotSpecified" xml:space="preserve"><value>未指定</value></data>
+  <data name="Preparing" xml:space="preserve"><value>准备更新</value></data>
+  <data name="Downloading" xml:space="preserve"><value>下载或读取更新包</value></data>
+  <data name="Extracting" xml:space="preserve"><value>解压更新包</value></data>
+  <data name="WaitingForExit" xml:space="preserve"><value>等待 AutoActions 退出</value></data>
+  <data name="BackingUp" xml:space="preserve"><value>备份当前文件</value></data>
+  <data name="Installing" xml:space="preserve"><value>替换程序文件</value></data>
+  <data name="CleaningLegacy" xml:space="preserve"><value>清理旧文件</value></data>
+  <data name="Restarting" xml:space="preserve"><value>重新启动 AutoActions</value></data>
+  <data name="CleaningTemporary" xml:space="preserve"><value>清理临时文件</value></data>
+  <data name="Completed" xml:space="preserve"><value>正在确认更新结果</value></data>
+  <data name="Failed" xml:space="preserve"><value>正在整理错误信息</value></data>
+  <data name="Processing" xml:space="preserve"><value>正在处理更新</value></data>
+  <data name="WaitingProgress" xml:space="preserve"><value>正在处理，请稍候…</value></data>
+  <data name="ProgressAutomationName" xml:space="preserve"><value>当前阶段进度</value></data>
+  <data name="ErrorHeading" xml:space="preserve"><value>错误详情</value></data>
+  <data name="ErrorDetailsAutomationName" xml:space="preserve"><value>可复制的技术错误详情</value></data>
+  <data name="ErrorDetailsHelp" xml:space="preserve"><value>可选择文本并按 Ctrl+C 复制</value></data>
+  <data name="UpdatingFooter" xml:space="preserve"><value>更新期间请勿关闭电脑。</value></data>
+  <data name="CopyDetails" xml:space="preserve"><value>复制详情</value></data>
+  <data name="Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="IdleHeading" xml:space="preserve"><value>请从主程序发起升级</value></data>
+  <data name="IdleSummary" xml:space="preserve"><value>请在 AutoActions 中检查更新并开始升级。直接打开升级器不会下载或修改任何文件。</value></data>
+  <data name="IdleFooter" xml:space="preserve"><value>未执行任何更新。</value></data>
+  <data name="ByteUnit" xml:space="preserve"><value>字节</value></data>
+  <data name="BytesUnit" xml:space="preserve"><value>字节</value></data>
+  <data name="FileUnit" xml:space="preserve"><value>个文件</value></data>
+  <data name="FilesUnit" xml:space="preserve"><value>个文件</value></data>
+  <data name="ProgressKnown" xml:space="preserve"><value>{0:N0} / {1:N0} {2}（当前阶段）</value></data>
+  <data name="ProgressUnknownTotal" xml:space="preserve"><value>已处理 {0:N0} {1}（总量未知）</value></data>
+  <data name="IncompleteHeading" xml:space="preserve"><value>更新未完成</value></data>
+  <data name="IncompleteOutcome" xml:space="preserve"><value>升级未完成，请查看错误详情。</value></data>
+  <data name="StartedWithErrorOutcome" xml:space="preserve"><value>程序文件已更新，AutoActions 已启动，但后续步骤失败。</value></data>
+  <data name="RestartFailedOutcome" xml:space="preserve"><value>程序文件已更新，但 AutoActions 启动失败。</value></data>
+  <data name="InstalledWithErrorOutcome" xml:space="preserve"><value>程序文件已更新，但 AutoActions 尚未启动，后续步骤失败。</value></data>
+  <data name="FailureSummary" xml:space="preserve"><value>{0}
+失败阶段：{1}。</value></data>
+  <data name="ErrorDetailsFormat" xml:space="preserve"><value>失败阶段：{0} ({1})
+退出码：{2}
+
+{3}</value></data>
+  <data name="NoErrorDetails" xml:space="preserve"><value>未提供技术错误详情。</value></data>
+  <data name="FailedFooter" xml:space="preserve"><value>可复制错误详情后关闭。</value></data>
+  <data name="CopiedStatus" xml:space="preserve"><value>错误详情已复制。</value></data>
+  <data name="ClipboardUnavailable" xml:space="preserve"><value>剪贴板暂不可用，请在详情中选择文本并按 Ctrl+C 复制。</value></data>
+  <data name="StartupError" xml:space="preserve"><value>升级器出现错误，请核对安装状态并保留以下技术详情。</value></data>
+</root>

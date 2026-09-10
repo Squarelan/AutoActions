@@ -209,6 +209,7 @@ namespace AutoActions
                 info.ArgumentList.Add(Path.TrimEndingDirectorySeparator(applicationPath));
                 info.ArgumentList.Add(current.ProcessName);
                 info.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                info.Environment[AutoActions.Updater.UpdaterStrings.LanguageEnvironmentVariable] = System.Globalization.CultureInfo.CurrentUICulture.Name;
                 return info;
             }
         }

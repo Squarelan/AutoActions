@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="WindowTitle" xml:space="preserve"><value>AutoActions-Aktualisierung</value></data>
+  <data name="UpdatingHeading" xml:space="preserve"><value>AutoActions wird aktualisiert</value></data>
+  <data name="UpdatingSummary" xml:space="preserve"><value>AutoActions wird nach der Aktualisierung automatisch neu gestartet.</value></data>
+  <data name="InstallationLabel" xml:space="preserve"><value>Installationsordner</value></data>
+  <data name="NotSpecified" xml:space="preserve"><value>Nicht angegeben</value></data>
+  <data name="Preparing" xml:space="preserve"><value>Aktualisierung vorbereiten</value></data>
+  <data name="Downloading" xml:space="preserve"><value>Update herunterladen oder lesen</value></data>
+  <data name="Extracting" xml:space="preserve"><value>Update entpacken</value></data>
+  <data name="WaitingForExit" xml:space="preserve"><value>Auf das Beenden von AutoActions warten</value></data>
+  <data name="BackingUp" xml:space="preserve"><value>Vorhandene Dateien sichern</value></data>
+  <data name="Installing" xml:space="preserve"><value>Programmdateien ersetzen</value></data>
+  <data name="CleaningLegacy" xml:space="preserve"><value>Veraltete Dateien entfernen</value></data>
+  <data name="Restarting" xml:space="preserve"><value>AutoActions neu starten</value></data>
+  <data name="CleaningTemporary" xml:space="preserve"><value>Temporäre Dateien entfernen</value></data>
+  <data name="Completed" xml:space="preserve"><value>Ergebnis der Aktualisierung prüfen</value></data>
+  <data name="Failed" xml:space="preserve"><value>Fehlerdetails zusammenstellen</value></data>
+  <data name="Processing" xml:space="preserve"><value>Aktualisierung wird verarbeitet</value></data>
+  <data name="WaitingProgress" xml:space="preserve"><value>Bitte warten…</value></data>
+  <data name="ProgressAutomationName" xml:space="preserve"><value>Fortschritt des aktuellen Schritts</value></data>
+  <data name="ErrorHeading" xml:space="preserve"><value>Fehlerdetails</value></data>
+  <data name="ErrorDetailsAutomationName" xml:space="preserve"><value>Kopierbare technische Fehlerdetails</value></data>
+  <data name="ErrorDetailsHelp" xml:space="preserve"><value>Text auswählen und mit Strg+C kopieren.</value></data>
+  <data name="UpdatingFooter" xml:space="preserve"><value>Den Computer während der Aktualisierung nicht ausschalten.</value></data>
+  <data name="CopyDetails" xml:space="preserve"><value>Details kopieren</value></data>
+  <data name="Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="IdleHeading" xml:space="preserve"><value>Aktualisierung über AutoActions starten</value></data>
+  <data name="IdleSummary" xml:space="preserve"><value>Starten Sie die Aktualisierung über die Updatesuche in AutoActions. Beim direkten Öffnen des Updaters werden keine Dateien heruntergeladen oder geändert.</value></data>
+  <data name="IdleFooter" xml:space="preserve"><value>Es wurde keine Aktualisierung durchgeführt.</value></data>
+  <data name="ByteUnit" xml:space="preserve"><value>Byte</value></data>
+  <data name="BytesUnit" xml:space="preserve"><value>Bytes</value></data>
+  <data name="FileUnit" xml:space="preserve"><value>Datei</value></data>
+  <data name="FilesUnit" xml:space="preserve"><value>Dateien</value></data>
+  <data name="ProgressKnown" xml:space="preserve"><value>{0:N0} / {1:N0} {2} (aktueller Schritt)</value></data>
+  <data name="ProgressUnknownTotal" xml:space="preserve"><value>{0:N0} {1} verarbeitet (Gesamtzahl unbekannt)</value></data>
+  <data name="IncompleteHeading" xml:space="preserve"><value>Aktualisierung nicht abgeschlossen</value></data>
+  <data name="IncompleteOutcome" xml:space="preserve"><value>Die Aktualisierung wurde nicht abgeschlossen. Bitte prüfen Sie die Fehlerdetails.</value></data>
+  <data name="StartedWithErrorOutcome" xml:space="preserve"><value>Die Dateien wurden aktualisiert und AutoActions gestartet, aber ein späterer Schritt ist fehlgeschlagen.</value></data>
+  <data name="RestartFailedOutcome" xml:space="preserve"><value>Die Dateien wurden aktualisiert, aber AutoActions konnte nicht gestartet werden.</value></data>
+  <data name="InstalledWithErrorOutcome" xml:space="preserve"><value>Die Dateien wurden aktualisiert, aber AutoActions wurde wegen eines späteren Fehlers noch nicht gestartet.</value></data>
+  <data name="FailureSummary" xml:space="preserve"><value>{0}
+Fehlgeschlagener Schritt: {1}.</value></data>
+  <data name="ErrorDetailsFormat" xml:space="preserve"><value>Fehlgeschlagener Schritt: {0} ({1})
+Exitcode: {2}
+
+{3}</value></data>
+  <data name="NoErrorDetails" xml:space="preserve"><value>Es wurden keine technischen Fehlerdetails bereitgestellt.</value></data>
+  <data name="FailedFooter" xml:space="preserve"><value>Details kopieren und das Fenster schließen.</value></data>
+  <data name="CopiedStatus" xml:space="preserve"><value>Fehlerdetails kopiert.</value></data>
+  <data name="ClipboardUnavailable" xml:space="preserve"><value>Die Zwischenablage ist nicht verfügbar. Wählen Sie die Details aus und kopieren Sie sie mit Strg+C.</value></data>
+  <data name="StartupError" xml:space="preserve"><value>Im Updater ist ein Fehler aufgetreten. Prüfen Sie den Installationsstatus und bewahren Sie diese technischen Details auf.</value></data>
+</root>

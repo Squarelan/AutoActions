@@ -17,6 +17,7 @@ internal static class UpdaterApplication
 
         try
         {
+            UpdaterStrings.InitializeLanguage();
             var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
             application.Resources = CreateResources(ApplicationThemeManager.GetSystemTheme() == SystemTheme.Dark);
             var window = new UpdaterWindow(args);
@@ -38,8 +39,8 @@ internal static class UpdaterApplication
         }
         catch (Exception error)
         {
-            MessageBox.Show("升级器出现错误，请核对安装状态并保留以下技术详情。\n\n" + error,
-                "AutoActions 更新", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(UpdaterStrings.StartupError + "\n\n" + error,
+                UpdaterStrings.WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             return 1;
         }
     }

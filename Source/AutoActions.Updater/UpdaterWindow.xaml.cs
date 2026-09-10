@@ -1,9 +1,12 @@
 #nullable enable
 using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Markup;
 using CodectoryCore.UI.Wpf;
+using Wpf.Ui.Appearance;
 
 namespace AutoActions.Updater;
 
@@ -16,14 +19,19 @@ internal partial class UpdaterWindow : MainWindowBase
     internal UpdaterWindow(string[] args)
     {
         InitializeComponent();
+        Language = XmlLanguage.GetLanguage(CultureInfo.CurrentUICulture.IetfLanguageTag);
+        if (ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Dark)
+            WindowBackgroundManager.ApplyDarkThemeToWindow(this);
+        else
+            WindowBackgroundManager.RemoveDarkThemeFromWindow(this);
         IsBusy = args.Length != 0;
-        InstallationText.Text = args.Length > 2 ? args[2] : "未指定";
+        InstallationText.Text = args.Length > 2 ? args[2] : UpdaterStrings.NotSpecified;
         if (!IsBusy)
         {
-            HeadingText.Text = "请从主程序发起升级";
-            SummaryText.Text = "请在 AutoActions 中检查更新并开始升级。直接打开升级器不会下载或修改任何文件。";
+            HeadingText.Text = UpdaterStrings.IdleHeading;
+            SummaryText.Text = UpdaterStrings.IdleSummary;
             InstallationPanel.Visibility = ProgressPanel.Visibility = Visibility.Collapsed;
-            FooterText.Text = "未执行任何更新。";
+            FooterText.Text = UpdaterStrings.IdleFooter;
         }
         UpdateCloseAvailability();
     }
@@ -49,12 +57,15 @@ internal partial class UpdaterWindow : MainWindowBase
         ItemText.Text = progress.Item ?? string.Empty;
         ItemText.Visibility = string.IsNullOrEmpty(progress.Item) ? Visibility.Collapsed : Visibility.Visible;
         long count = Math.Max(0, progress.Completed);
-        string unit = progress.Stage == UpdateStage.Downloading ? "字节" : "个文件";
+        bool single = (progress.Total ?? count) == 1;
+        string unit = progress.Stage == UpdateStage.Downloading
+            ? single ? UpdaterStrings.ByteUnit : UpdaterStrings.BytesUnit
+            : single ? UpdaterStrings.FileUnit : UpdaterStrings.FilesUnit;
         StageProgress.IsIndeterminate = progress.Total is not > 0;
         StageProgress.Value = progress.Total is > 0 ? Math.Clamp(100d * count / progress.Total.Value, 0, 100) : 0;
         ProgressText.Text = progress.Total is > 0
-            ? $"{count:N0} / {progress.Total.Value:N0} {unit}（当前阶段）"
-            : count > 0 ? $"已处理 {count:N0} {unit}（总量未知）" : "正在处理，请稍候…";
+            ? UpdaterStrings.Format(UpdaterStrings.ProgressKnown, count, progress.Total.Value, unit)
+            : count > 0 ? UpdaterStrings.Format(UpdaterStrings.ProgressUnknownTotal, count, unit) : UpdaterStrings.WaitingProgress;
     }
 
     internal void Complete(UpdateResult result)
@@ -70,18 +81,18 @@ internal partial class UpdaterWindow : MainWindowBase
             return;
         }
         CurrentStage = result.Stage;
-        HeadingText.Text = "更新未完成";
-        string outcome = !result.FilesInstalled ? "升级未完成，请查看错误详情。"
-            : result.ApplicationStarted ? "程序文件已更新，AutoActions 已启动，但后续步骤失败。"
-            : result.Stage == UpdateStage.Restarting ? "程序文件已更新，但 AutoActions 启动失败。"
-            : "程序文件已更新，但 AutoActions 尚未启动，后续步骤失败。";
-        SummaryText.Text = $"{outcome}\n失败阶段：{StageName(result.Stage)}。";
-        ErrorDetails.Text = $"失败阶段：{StageName(result.Stage)} ({result.Stage})\n退出码：{result.ExitCode}\n\n"
-            + (result.Error?.ToString() ?? "未提供技术错误详情。");
+        HeadingText.Text = UpdaterStrings.IncompleteHeading;
+        string outcome = !result.FilesInstalled ? UpdaterStrings.IncompleteOutcome
+            : result.ApplicationStarted ? UpdaterStrings.StartedWithErrorOutcome
+            : result.Stage == UpdateStage.Restarting ? UpdaterStrings.RestartFailedOutcome
+            : UpdaterStrings.InstalledWithErrorOutcome;
+        SummaryText.Text = UpdaterStrings.Format(UpdaterStrings.FailureSummary, outcome, StageName(result.Stage));
+        ErrorDetails.Text = UpdaterStrings.Format(UpdaterStrings.ErrorDetailsFormat, StageName(result.Stage),
+            result.Stage, result.ExitCode, result.Error?.ToString() ?? UpdaterStrings.NoErrorDetails);
         StageProgress.IsIndeterminate = false;
         ProgressPanel.Visibility = Visibility.Collapsed;
         ErrorPanel.Visibility = CopyErrorButton.Visibility = Visibility.Visible;
-        FooterText.Text = "可复制错误详情后关闭。";
+        FooterText.Text = UpdaterStrings.FailedFooter;
     }
 
     private void UpdateCloseAvailability()
@@ -98,28 +109,28 @@ internal partial class UpdaterWindow : MainWindowBase
         try
         {
             Clipboard.SetText(ErrorDetails.Text);
-            CopyStatusText.Text = "错误详情已复制。";
+            CopyStatusText.Text = UpdaterStrings.CopiedStatus;
         }
         catch (ExternalException)
         {
-            CopyStatusText.Text = "剪贴板暂不可用，请在详情中选择文本并按 Ctrl+C 复制。";
+            CopyStatusText.Text = UpdaterStrings.ClipboardUnavailable;
         }
         CopyStatusText.Visibility = Visibility.Visible;
     }
 
     private static string StageName(UpdateStage stage) => stage switch
     {
-        UpdateStage.Preparing => "准备更新",
-        UpdateStage.Downloading => "下载或读取更新包",
-        UpdateStage.Extracting => "解压更新包",
-        UpdateStage.WaitingForExit => "等待 AutoActions 退出",
-        UpdateStage.BackingUp => "备份当前文件",
-        UpdateStage.Installing => "替换程序文件",
-        UpdateStage.CleaningLegacy => "清理旧文件",
-        UpdateStage.Restarting => "重新启动 AutoActions",
-        UpdateStage.CleaningTemporary => "清理临时文件",
-        UpdateStage.Completed => "正在确认更新结果",
-        UpdateStage.Failed => "正在整理错误信息",
-        _ => "正在处理更新"
+        UpdateStage.Preparing => UpdaterStrings.Preparing,
+        UpdateStage.Downloading => UpdaterStrings.Downloading,
+        UpdateStage.Extracting => UpdaterStrings.Extracting,
+        UpdateStage.WaitingForExit => UpdaterStrings.WaitingForExit,
+        UpdateStage.BackingUp => UpdaterStrings.BackingUp,
+        UpdateStage.Installing => UpdaterStrings.Installing,
+        UpdateStage.CleaningLegacy => UpdaterStrings.CleaningLegacy,
+        UpdateStage.Restarting => UpdaterStrings.Restarting,
+        UpdateStage.CleaningTemporary => UpdaterStrings.CleaningTemporary,
+        UpdateStage.Completed => UpdaterStrings.Completed,
+        UpdateStage.Failed => UpdaterStrings.Failed,
+        _ => UpdaterStrings.Processing
     };
 }

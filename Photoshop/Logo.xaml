@@ -1,0 +1,38 @@
+<!-- Original AutoActions contours, traced from Logo.png (SHA256 7AF257619E1CA7796D1D1D12354123618B167A26BE1DCB9248FB60FA95CE7717).
+     256-unit grid: tile inset 8, radius 48, full mark width 192. Compact <=64px adds an optical stroke; no font dependency. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="LogoRed" Color="#FF5E52" />
+    <RectangleGeometry x:Key="LogoTile" Rect="8,8,240,240" RadiusX="48" RadiusY="48" />
+    <MatrixTransform x:Key="MarkTransform" Matrix="0.163265306122,0,0,0.163265306122,26.938775510204,27.346938775510" />
+    <PathGeometry x:Key="Wave" Figures="M274,57 L316,57 L430,581 L1205,581 L1205,657 L369,657 L296,320 L294,320 L213,697 L203,732 L109,1173 L108,1176 L31,1176 Z" />
+    <PathGeometry x:Key="Letters" FillRule="EvenOdd" Figures="
+        M704,713 L801,713 L814,718 L822,729 L823,1018 L818,1029 L806,1037 L704,1038 L691,1033 L683,1021 L682,734 L685,725 L690,719 Z
+        M849,212 L946,212 L957,216 L964,223 L967,230 L968,514 L964,526 L951,536 L849,537 L837,532 L829,521 L828,232 L832,222 L837,217 Z
+        M884,713 L907,713 L909,717 L986,930 L987,715 L989,713 L1016,713 L1019,715 L1019,1036 L1016,1038 L995,1038 L993,1035 L914,817 L913,1036 L911,1038 L884,1038 L881,1036 L881,715 Z
+        M482,212 L511,212 L513,214 L513,506 L584,506 L584,214 L586,212 L615,212 L617,214 L617,518 L612,528 L603,535 L595,537 L501,537 L489,532 L481,521 L480,214 Z
+        M1097,713 L1185,713 L1199,719 L1206,731 L1207,813 L1204,816 L1175,816 L1173,814 L1173,744 L1109,744 L1110,810 L1196,910 L1206,928 L1207,1016 L1201,1030 L1190,1037 L1097,1038 L1084,1033 L1076,1022 L1075,931 L1077,929 L1106,929 L1109,932 L1109,1007 L1173,1007 L1173,934 L1086,832 L1076,815 L1075,733 L1078,725 L1084,718 Z
+        M263,713 L353,713 L366,718 L375,732 L375,814 L373,816 L344,816 L341,813 L341,744 L275,744 L275,1007 L341,1007 L341,932 L344,929 L373,929 L375,931 L375,1019 L370,1029 L358,1037 L263,1038 L249,1032 L242,1021 L241,734 L244,725 L249,719 Z
+        M862,243 L861,506 L934,506 L934,243 Z
+        M717,744 L716,1007 L789,1007 L789,744 Z
+        M416,713 L545,713 L547,715 L547,742 L545,744 L497,744 L497,1036 L495,1038 L466,1038 L463,1035 L463,744 L416,744 L413,741 L413,716 Z
+        M659,212 L786,212 L789,215 L789,240 L786,243 L740,243 L740,534 L737,537 L708,537 L706,535 L706,243 L659,243 L656,240 L656,215 Z
+        M591,713 L620,713 L623,716 L623,1035 L620,1038 L591,1038 L589,1036 L589,715 Z" />
+    <DrawingGroup x:Key="CompactLogo">
+        <GeometryDrawing Brush="#FFFFFF" Geometry="{StaticResource LogoTile}" />
+        <DrawingGroup Transform="{StaticResource MarkTransform}">
+            <GeometryDrawing Brush="{StaticResource LogoRed}" Geometry="{StaticResource Wave}">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="{StaticResource LogoRed}" Thickness="24" LineJoin="Round" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingGroup x:Key="FullLogo">
+        <GeometryDrawing Brush="#FFFFFF" Geometry="{StaticResource LogoTile}" />
+        <DrawingGroup Transform="{StaticResource MarkTransform}">
+            <GeometryDrawing Brush="{StaticResource LogoRed}" Geometry="{StaticResource Wave}" />
+            <GeometryDrawing Brush="{StaticResource LogoRed}" Geometry="{StaticResource Letters}" />
+        </DrawingGroup>
+    </DrawingGroup>
+</ResourceDictionary>

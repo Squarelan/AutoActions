@@ -31,6 +31,7 @@ try {
     & (Join-Path $PSScriptRoot 'merge_xaml_resources.ps1')
     & (Join-Path $PSScriptRoot 'test_fluent_contract.ps1')
     & (Join-Path $PSScriptRoot 'test_updater_ui_contract.ps1')
+    & (Join-Path $PSScriptRoot 'test_icon_assets.ps1')
     & (Join-Path $PSScriptRoot 'verify_action_safety.ps1')
     & (Join-Path $PSScriptRoot 'test_release_layout.ps1')
     & (Join-Path $PSScriptRoot 'test_runtime_merge.ps1')

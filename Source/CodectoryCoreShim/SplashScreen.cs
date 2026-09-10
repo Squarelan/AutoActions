@@ -43,6 +43,8 @@ namespace CodectoryCore.UI.Wpf
             _image.MaxWidth = 320;
             _image.MaxHeight = 320;
             _image.Stretch = Stretch.Uniform;
+            _image.SizeChanged += (sender, e) =>
+                _image.Clip = new RectangleGeometry(new Rect(e.NewSize), 16, 16);
             stack.Children.Add(_image);
             stack.Children.Add(_textBlock);
             Content = stack;

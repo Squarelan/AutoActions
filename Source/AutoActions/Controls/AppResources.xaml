@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:core="clr-namespace:CodectoryCore.UI.Wpf;assembly=CodectoryCore.UI.Wpf" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
   <!--This is an auto-generated file. Do not change by yourself since it's overridden with each build-->
   <!---->
   <!---->
@@ -70,6 +70,8 @@
   <SolidColorBrush x:Key="PressedBrush" Color="{StaticResource ControlPressedColor}" />
   <!---->
   <!--Merged from file 2_DefaultControls.xaml-->
+  <core:CompactIconConverter x:Key="CompactIconConverter" />
+  <core:BottomGlassFrameConverter x:Key="BottomGlassFrameConverter" />
   <FontFamily x:Key="WinUIFontFamily">Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI</FontFamily>
   <FontFamily x:Key="WinUIDisplayFontFamily">Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI</FontFamily>
   <FontFamily x:Key="WinUISmallFontFamily">Segoe UI Variable Small, Segoe UI, Microsoft YaHei UI</FontFamily>
@@ -391,7 +393,7 @@
     <Setter Property="SnapsToDevicePixels" Value="True" />
     <Setter Property="shell:WindowChrome.WindowChrome">
       <Setter.Value>
-        <shell:WindowChrome CaptionHeight="48" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+        <shell:WindowChrome CaptionHeight="48" ResizeBorderThickness="6" GlassFrameThickness="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BottomGlassFrameConverter}}" UseAeroCaptionButtons="False" />
       </Setter.Value>
     </Setter>
     <Setter Property="Template">
@@ -405,7 +407,7 @@
               </Grid.RowDefinitions>
               <ui:TitleBar x:Name="FluentTitleBar" FontFamily="{DynamicResource WinUISmallFontFamily}" Height="48" Title="{TemplateBinding Title}" Foreground="{DynamicResource ForegroundBrush}" ButtonsForeground="{DynamicResource ForegroundBrush}" ButtonsBackground="{DynamicResource NavItemHoverBrush}" Background="Transparent" ForceShutdown="False" CloseWindowByDoubleClickOnIcon="True" shell:WindowChrome.IsHitTestVisibleInChrome="True">
                 <ui:TitleBar.Icon>
-                  <ui:ImageIcon Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}" />
+                  <ui:ImageIcon Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CompactIconConverter}}" />
                 </ui:TitleBar.Icon>
               </ui:TitleBar>
               <AdornerDecorator Grid.Row="1">

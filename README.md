@@ -10,12 +10,12 @@ This is [Squarelan/AutoActions](https://github.com/Squarelan/AutoActions), a Chi
 
 ## Download and use
 
-Get version **1.11.1** from the [release page](https://github.com/Squarelan/AutoActions/releases/tag/1.11.1):
+Get version **1.11.2** from the [release page](https://github.com/Squarelan/AutoActions/releases/tag/1.11.2):
 
 | Architecture | Self-contained download |
 | --- | --- |
-| x64 | [Release_AutoActions_1.11.1_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x64.zip) |
-| x86 | [Release_AutoActions_1.11.1_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x86.zip) |
+| x64 | [Release_AutoActions_1.11.2_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x64.zip) |
+| x86 | [Release_AutoActions_1.11.2_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x86.zip) |
 
 Both ZIP packages include the required runtime: **you do not need to install .NET separately to run the release**.
 
@@ -27,12 +27,24 @@ Both ZIP packages include the required runtime: **you do not need to install .NE
 
 Before upgrading, **fully exit the old version and back up the entire installation directory**, including `UserSettings.json`. Keep your settings, logs, backups and custom files. For a manual update, extract the new package into the installation directory only while AutoActions is stopped, preserving those user files.
 
-- **From 1.11.0:** in-app updating through the graphical updater is supported. Reopen the old version after making your backup if you choose this route.
+- **From 1.11.0 or 1.11.1:** in-app updating through the graphical updater is supported. Reopen the old version after making your backup if you choose this route.
 - **From 1.10.2:** the first update still runs the installed legacy updater. It can read the new package's **14-entry exact-file cleanup allowlist**, but does **not** gain the newer updater's transactional rollback protection for that first update.
 - Cleanup targets known obsolete program files, not every file absent from the new package. Unknown configuration, log and custom files are not swept away.
 - The complete **1.10.2 end-to-end upgrade has not been run**. Compatibility checks are not a guarantee of loss-free upgrades on every machine; keep the full backup until you have checked the new installation.
 
 See the [historical upgrade compatibility analysis and its limits](docs/verification/2026-09-08-upgrade-compatibility.md) and the [exact-file cleanup follow-up](docs/verification/2026-09-08-font-tray-upgrade.md). The former includes a historical empty-allowlist snapshot, not the current package's cleanup policy.
+
+## Improvements in 1.11.2
+
+The **2026-09-10 revision** builds on the Fluent interface and graphical updater already available in **1.11.0**, retaining the **1.11.1** tray and window-stability improvements:
+
+- **Updater in four languages:** **46 interface strings** support English, German, Simplified Chinese and Traditional Chinese. When launched from AutoActions, the updater inherits the main application’s `CurrentUICulture` through the child-process environment; standalone launch follows the system culture. Technical exception details retain their original text, and the existing **four-/five-argument upgrade protocol is unchanged**.
+- **Native Windows 11 corners:** the main window, standard dialogs and updater request `DWMWCP_ROUND`. Windows controls the radius and square corners when maximized or snapped.
+- **Duplicate caption buttons fixed:** `WindowChrome` owns its DWM glass margins; the Mica helper no longer overwrites them, including the actual Information/Log and other modal `DialogService.ShowDialog` paths.
+- **Rounded, multi-size icons:** the ICO contains **10 sizes: 16/20/24/32/40/48/64/96/128/256 px**, with transparent outer corners. Sizes up to 64 px use a simplified waveform; 96 px and larger retain the full wordmark.
+- **Rounded startup/update splash image:** the existing image uses a **16 DIP corner radius** with transparent outer corners; **display duration is unchanged**.
+
+See the [1.11.2 release verification record](docs/verification/2026-09-10-release-1.11.2.md) for specific results and limitations. **Windows 10 and physical-monitor DPI switching have not been fully certified.**
 
 ## Improvements in 1.11.1
 
@@ -62,25 +74,25 @@ See the [UI and stability verification notes](docs/verification/2026-09-09-ui-po
 
 ## Screenshots
 
-These are the latest **1.11.1** screenshots of the **real WPF interface**, captured with a demonstration configuration. The on-screen UI is **Simplified Chinese**, and no private user configuration was used. These are not the historical upstream 1.9.6 images. The tray image combines the two real popup surfaces at their measured positions; static images do not certify DWM/Mica animation trajectories.
+These are the latest **1.11.2** screenshots of the **real WPF interface**, captured with a demonstration configuration. The on-screen UI is **Simplified Chinese**, and no private user configuration was used. These are not the historical upstream 1.9.6 images. The tray image combines the two real popup surfaces at their measured positions; these composites and `RenderTargetBitmap` (RTB) captures show WPF layout/state, not certification of native DWM corners, Mica composition or animation trajectories.
 
-![AutoActions 1.11.1 main window in the light theme with a Simplified Chinese demo configuration](Screenshots/1.11.1/main-light.png)
+![AutoActions 1.11.2 main window in the light theme with a Simplified Chinese demo configuration](Screenshots/1.11.2/main-light.png)
 
 *Main window — light theme.*
 
-![AutoActions 1.11.1 main window in the dark theme with a Simplified Chinese demo configuration](Screenshots/1.11.1/main-dark.png)
+![AutoActions 1.11.2 main window in the dark theme with a Simplified Chinese demo configuration](Screenshots/1.11.2/main-dark.png)
 
 *Main window — dark theme.*
 
-![AutoActions 1.11.1 light-theme tray menu using demonstration settings](Screenshots/1.11.1/tray-light.png)
+![AutoActions 1.11.2 light-theme tray menu using demonstration settings](Screenshots/1.11.2/tray-light.png)
 
 *Compact system tray menu — light theme.*
 
-![AutoActions 1.11.1 display action editor for a demonstration profile](Screenshots/1.11.1/display-action.png)
+![AutoActions 1.11.2 display action editor for a demonstration profile](Screenshots/1.11.2/display-action.png)
 
 *Display action editor.*
 
-![AutoActions 1.11.1 graphical updater with a Simplified Chinese interface](Screenshots/1.11.1/updater.png)
+![AutoActions 1.11.2 graphical updater with a Simplified Chinese interface](Screenshots/1.11.2/updater.png)
 
 *Graphical updater.*
 
@@ -104,13 +116,13 @@ Run these commands from the repository root in PowerShell 7:
 
 ```powershell
 .\scripts\run_verification.ps1 -Platforms x64 -Configurations Release
-.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.1
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.2
 ```
 
 - If you use a different **already installed** C++ toolchain, append `-PlatformToolset` to the `Build.ps1` command, for example `-PlatformToolset v145`.
 - Publishing **refuses to overwrite existing packages** in the output directory. Choose another output directory if the target packages already exist.
 - Running **x86 tests** requires the **x86 .NET 10 Desktop Runtime**. Without it, use `-BuildOnly` with `run_verification.ps1` to check compilation without running the regression tests. This developer requirement does not apply to running the self-contained release ZIPs.
-- Build success is not an unconditional all-tests-pass claim. Foreground-window/focus assertions have fluctuated in the verification environment; consult the [UI verification results and limitations](docs/verification/2026-09-09-ui-polish.md) and [upgrade compatibility evidence](docs/verification/2026-09-08-upgrade-compatibility.md) for the actual scope.
+- Build success is not an all-tests-pass claim. A previous full verification run failed the `Fluent.ActionEditor` foreground-window handle assertion; consult the [1.11.2 verification results and limitations](docs/verification/2026-09-10-release-1.11.2.md) and [historical upgrade compatibility evidence](docs/verification/2026-09-08-upgrade-compatibility.md) for the actual scope.
 
 ## License and modification notices
 
@@ -119,4 +131,5 @@ Licensed under the [GNU General Public License v3.0](LICENSE). Original copyrigh
 **Modification notices (GPL v3 §5a):**
 
 - **2026-07-21:** Squarelan added Simplified Chinese (`zh-Hans`) and Traditional Chinese (`zh-Hant`) translations in `ProjectLocales.zh-Hans.resx`, `ProjectLocales.zh-Hant.resx`, `Locale.zh-Hans.resx` and `Locale.zh-Hant.resx`, registered in the corresponding `.csproj` files. The full GPL license text (`LicenseContent`) remains untranslated and falls back to English.
-- **2026-09-09:** this fork includes the current **1.11.1** WPF UI and stability revisions: compact and aligned tray menus, window state persistence with save retries, native window transition support, caption-button feedback, and updated documentation and screenshots. The application remains WPF + .NET 10 + WPF-UI 4.3.0.
+- **2026-09-09:** this fork includes the **1.11.1** WPF UI and stability revisions: compact and aligned tray menus, window state persistence with save retries, native window transition support, caption-button feedback, and updated documentation and screenshots. The application remains WPF + .NET 10 + WPF-UI 4.3.0.
+- **2026-09-10:** **1.11.2** adds four-language updater localization, native Windows 11 corners, duplicate-caption fixes, ten-size icons and rounded startup/update images, with updated documentation and screenshots.

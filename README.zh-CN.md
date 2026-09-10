@@ -4,16 +4,16 @@
 
 AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行显示器、音频设备及程序动作。
 
-> 本仓库是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的中文化分支，由 Squarelan 维护。2026-07-21 新增简体中文（zh-Hans）和繁体中文（zh-Hant）界面资源；2026-09-09 更新 Fluent 界面、窗口记忆、升级器和稳定性修复。原始版权 © Heiko Thome / Codectory，继续遵循 **GNU GPL v3**；许可证正文不翻译。
+> 本仓库是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的中文化分支，由 Squarelan 维护。2026-07-21 新增简体中文（zh-Hans）和繁体中文（zh-Hant）界面资源；2026-09-09 的 1.11.1 更新托盘、窗口记忆与稳定性；2026-09-10 的 1.11.2 增加升级器四语、原生圆角、标题栏修复与图标/启动图改进。原始版权 © Heiko Thome / Codectory，继续遵循 **GNU GPL v3**；许可证正文不翻译。
 
 ## 下载与快速开始
 
-当前版本：**1.11.1**。
+当前版本：**1.11.2**（[发布页](https://github.com/Squarelan/AutoActions/releases/tag/1.11.2)）。
 
 | 系统 | 下载 |
 | --- | --- |
-| 64 位 Windows（推荐） | [Release_AutoActions_1.11.1_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x64.zip) |
-| 32 位 Windows | [Release_AutoActions_1.11.1_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x86.zip) |
+| 64 位 Windows（推荐） | [Release_AutoActions_1.11.2_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x64.zip) |
+| 32 位 Windows | [Release_AutoActions_1.11.2_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x86.zip) |
 
 - 面向 **Windows 10 / 11**；压缩包自带 **.NET 10 Windows Desktop Runtime**，无需额外安装 .NET。
 - 解压到有写入权限的目录，运行 `AutoActions.exe`，然后建立配置、添加应用并分配配置。
@@ -22,9 +22,21 @@ AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行�
 
 ### 从旧版本升级
 
-1.11.0 可通过程序内检查更新获取本版。**从 1.10.2 首次升级请先完整备份**：第一次仍由旧版本自带的升级器执行，不会中途变成新版图形界面，也没有新版事务回滚保障。
+1.11.0 / 1.11.1 可通过程序内检查更新获取本版。**从 1.10.2 首次升级请先完整备份**：第一次仍由旧版本自带的升级器执行，不会中途变成新版图形界面，也没有新版事务回滚保障。
 
 新包中的 `UpdateData.json` 包含 14 项精确旧文件清理名单，不是按“新包中不存在”删除所有未知文件；配置、日志、备份与自定义文件保留。旧升级器完整端到端尚未实跑，不能保证所有机器和网络环境都无差异，详见[升级兼容性说明](docs/verification/2026-09-08-upgrade-compatibility.md)。
+
+## 1.11.2 的主要改进
+
+**2026-09-10 修订**在 **1.11.0 已有的 Fluent 界面与图形升级器**、**1.11.1 的托盘与窗口稳定性改进**基础上继续完善：
+
+- **升级器四语言支持**：**46 条界面文案**支持英文、德文、简体中文和繁体中文；由主程序启动时，通过子进程环境跟随主程序的 `CurrentUICulture`，独立启动则沿用系统文化。技术异常详情保留原文，**旧 4/5 参数升级协议不变**。
+- **Windows 11 原生圆角**：主窗口、标准对话框与升级器请求 `DWMWCP_ROUND`；圆角半径以及最大化、Snap 贴边时的直角行为均由系统决定。
+- **修复标题栏按钮重复**：由 `WindowChrome` 独占 DWM 玻璃边距，Mica 辅助器不再覆盖，包含信息、日志等实际 `DialogService.ShowDialog` 模态路径。
+- **圆角透明多尺寸图标**：ICO 包含 **16/20/24/32/40/48/64/96/128/256 px 共 10 档尺寸**，外角透明；64 px 及以下使用简洁波形，96 px 及以上保留完整字标。
+- **启动与升级提示图像圆角**：原图采用 **16 DIP 圆角**、外角透明，**不改变显示时长**。
+
+本版具体结果与限制见[1.11.2 发布验证记录](docs/verification/2026-09-10-release-1.11.2.md)。**Windows 10 与物理显示器的 DPI 切换尚未全面认证。**
 
 ## 1.11.1 的主要改进
 
@@ -33,7 +45,7 @@ AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行�
 - **更自然的交互反馈**：保留原生窗口动画支持，标题栏按钮增加短暂悬停、按压及释放反馈，遵循系统动画设置。
 - **保持原有行为**：关闭到托盘、重新打开窗口、即时输入校验及图形升级器的忙碌关闭保护继续有效。
 
-界面基于 **WPF + WPF-UI 4.3.0**，采用 WinUI / Fluent 风格，并非原生 WinUI 3 迁移。使用 Segoe UI Variable 系列字体及系统中文字体回退，不额外打包微软字体。
+界面基于 **WPF + .NET 10 + WPF-UI 4.3.0**，采用 WinUI / Fluent 风格，并非原生 WinUI 3 迁移。使用 Segoe UI Variable 系列字体及系统中文字体回退，不额外打包微软字体。
 
 ## 功能
 
@@ -54,22 +66,22 @@ AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行�
 
 ## 最新界面截图
 
-以下为 **1.11.1 真实 WPF 界面的演示状态**，界面语言为简体中文，未使用私人配置。菜单图由两个真实弹出窗口按实际位置组合；图片展示布局与状态，不代表实际 DWM/Mica 动画轨迹。可在设置中切换界面语言。
+以下为 **1.11.2 真实 WPF 界面的演示状态**，界面语言为简体中文，未使用私人配置。菜单图由两个真实弹出窗口按实际位置组合；组合图与 `RenderTargetBitmap`（RTB）图仅展示 WPF 布局和状态，不认证原生 DWM 圆角、Mica 合成或系统动画轨迹。可在设置中切换界面语言。
 
 ### 浅色主窗口
-![AutoActions 1.11.1 浅色主窗口](Screenshots/1.11.1/main-light.png)
+![AutoActions 1.11.2 浅色主窗口](Screenshots/1.11.2/main-light.png)
 
 ### 深色主窗口
-![AutoActions 1.11.1 深色主窗口](Screenshots/1.11.1/main-dark.png)
+![AutoActions 1.11.2 深色主窗口](Screenshots/1.11.2/main-dark.png)
 
 ### 紧凑托盘与对齐的二级菜单
-![AutoActions 1.11.1 紧凑托盘菜单](Screenshots/1.11.1/tray-light.png)
+![AutoActions 1.11.2 紧凑托盘菜单](Screenshots/1.11.2/tray-light.png)
 
 ### 显示器动作编辑
-![AutoActions 1.11.1 显示器动作编辑](Screenshots/1.11.1/display-action.png)
+![AutoActions 1.11.2 显示器动作编辑](Screenshots/1.11.2/display-action.png)
 
 ### 图形升级器入口
-![AutoActions 1.11.1 图形升级器](Screenshots/1.11.1/updater.png)
+![AutoActions 1.11.2 图形升级器](Screenshots/1.11.2/updater.png)
 
 ## 语言支持
 
@@ -89,10 +101,10 @@ AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行�
 .\Build.ps1
 
 # 生成新的自包含 x64/x86 压缩包，不覆盖已有同名产物
-.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.1
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.2
 ```
 
-执行 x86 回归需要 x86 .NET 10 Desktop Runtime；只检查编译可加 `-BuildOnly`。项目的窗口和输入测试依赖桌面环境，前台窗口断言的环境差异及本轮测试边界见[UI 修补验证记录](docs/verification/2026-09-09-ui-polish.md)。测试使用隔离窗口与替身设备，不应执行真实用户动作。
+执行 x86 回归需要 x86 .NET 10 Desktop Runtime；只检查编译可加 `-BuildOnly`。旧全量验证曾在 `Fluent.ActionEditor` 的前台窗口句柄断言处失败，构建成功不代表回归测试全部通过；本版具体结果与限制见[1.11.2 发布验证记录](docs/verification/2026-09-10-release-1.11.2.md)。测试使用隔离窗口与替身设备，不应执行真实用户动作。
 
 ## 许可证
 

@@ -10,12 +10,12 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 
 ## 下載與使用
 
-從 [1.11.1 發行頁面](https://github.com/Squarelan/AutoActions/releases/tag/1.11.1)下載 **1.11.1**：
+從 [1.11.2 發行頁面](https://github.com/Squarelan/AutoActions/releases/tag/1.11.2)下載 **1.11.2**：
 
 | 架構 | 自含式下載套件 |
 | --- | --- |
-| x64 | [Release_AutoActions_1.11.1_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x64.zip) |
-| x86 | [Release_AutoActions_1.11.1_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.1/Release_AutoActions_1.11.1_x86.zip) |
+| x64 | [Release_AutoActions_1.11.2_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x64.zip) |
+| x86 | [Release_AutoActions_1.11.2_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x86.zip) |
 
 兩種 ZIP 套件皆已包含所需執行階段，**使用發行版不必另行安裝 .NET**。
 
@@ -27,12 +27,24 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 
 升級前請**完全結束舊版，並備份整個安裝目錄**，包含 `UserSettings.json`。請保留設定、日誌、備份與自訂檔案。手動更新時，僅在 AutoActions 已停止執行的情況下，將新套件解壓縮至安裝目錄，並保留上述使用者檔案。
 
-- **從 1.11.0 升級：**支援透過圖形化更新程式進行程式內更新；若選擇此方式，請先完成備份，再重新開啟舊版啟動更新。
+- **從 1.11.0 或 1.11.1 升級：**支援透過圖形化更新程式進行程式內更新；若選擇此方式，請先完成備份，再重新開啟舊版啟動更新。
 - **從 1.10.2 升級：**首次更新仍由已安裝的舊版更新程式執行。它能讀取新套件的 **14 項精確檔名清理允許清單**，但此次更新**不具備**新版更新程式的交易式回復保護。
 - 清理僅針對已知的過時程式檔案，不會將所有未包含於新套件的檔案一律刪除；未知的設定、日誌與自訂檔案不會遭到全面掃除。
 - **尚未實際執行完整的 1.10.2 端對端升級流程。**相容性檢查並不代表能保證所有電腦皆可無損升級；確認新安裝正常前，請保留完整備份。
 
 詳見[歷史升級相容性分析及其限制](docs/verification/2026-09-08-upgrade-compatibility.md)與[精確檔名清理的後續記錄](docs/verification/2026-09-08-font-tray-upgrade.md)。前者包含清理清單為空時的歷史快照，並非目前套件的清理政策。
+
+## 1.11.2 改進
+
+**2026-09-10 修訂**以 **1.11.0 既有的 Fluent 介面與圖形化更新程式**為基礎，並保留 **1.11.1 的系統匣與視窗穩定性改進**：
+
+- **更新程式支援四種語言：** **46 則介面文案**支援英文、德文、簡體中文與繁體中文。由主程式啟動時，透過子處理程序環境沿用主程式的 `CurrentUICulture`；獨立啟動則沿用系統文化設定。技術例外詳細內容保留原文，**既有 4/5 參數升級協定不變**。
+- **Windows 11 原生圓角：**主視窗、標準對話方塊與更新程式請求 `DWMWCP_ROUND`；圓角半徑，以及最大化、Snap 貼齊時的直角行為均由系統決定。
+- **修正標題列按鈕重複：**由 `WindowChrome` 獨佔 DWM 玻璃邊距，Mica 輔助程式不再覆寫，包含資訊、日誌等實際 `DialogService.ShowDialog` 模態路徑。
+- **圓角透明多尺寸圖示：**ICO 包含 **16/20/24/32/40/48/64/96/128/256 px 共 10 種尺寸**，外角透明；64 px 以下（含）使用簡潔波形，96 px 以上（含）保留完整字標。
+- **啟動與升級提示圖片圓角：**原圖採用 **16 DIP 圓角**、外角透明，**不改變顯示時長**。
+
+本版具體結果與限制請參閱[1.11.2 發行驗證記錄](docs/verification/2026-09-10-release-1.11.2.md)。**Windows 10 與實體顯示器的 DPI 切換尚未全面認證。**
 
 ## 1.11.1 改進
 
@@ -62,25 +74,25 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 
 ## 螢幕截圖
 
-以下為最新 **1.11.1** 的**真實 WPF 介面**截圖，使用示範設定擷取。畫面介面語言為**簡體中文**，未使用私人設定；並非上游歷史版本 1.9.6 的圖片。系統匣圖片將兩個真實彈出視窗依實測位置組合；靜態圖片不代表 DWM/Mica 動畫軌跡驗證。
+以下為最新 **1.11.2** 的**真實 WPF 介面**截圖，使用示範設定擷取。畫面介面語言為**簡體中文**，未使用私人設定；並非上游歷史版本 1.9.6 的圖片。系統匣圖片將兩個真實彈出視窗依實測位置組合；組合圖與 `RenderTargetBitmap`（RTB）圖片僅展示 WPF 版面配置和狀態，不認證原生 DWM 圓角、Mica 合成或系統動畫軌跡。
 
-![AutoActions 1.11.1 淺色主視窗，使用簡體中文介面與示範設定](Screenshots/1.11.1/main-light.png)
+![AutoActions 1.11.2 淺色主視窗，使用簡體中文介面與示範設定](Screenshots/1.11.2/main-light.png)
 
 *主視窗 — 淺色主題。*
 
-![AutoActions 1.11.1 深色主視窗，使用簡體中文介面與示範設定](Screenshots/1.11.1/main-dark.png)
+![AutoActions 1.11.2 深色主視窗，使用簡體中文介面與示範設定](Screenshots/1.11.2/main-dark.png)
 
 *主視窗 — 深色主題。*
 
-![AutoActions 1.11.1 淺色系統匣選單，使用示範設定](Screenshots/1.11.1/tray-light.png)
+![AutoActions 1.11.2 淺色系統匣選單，使用示範設定](Screenshots/1.11.2/tray-light.png)
 
 *精簡系統匣選單 — 淺色主題。*
 
-![AutoActions 1.11.1 示範設定檔的顯示器動作編輯器](Screenshots/1.11.1/display-action.png)
+![AutoActions 1.11.2 示範設定檔的顯示器動作編輯器](Screenshots/1.11.2/display-action.png)
 
 *顯示器動作編輯器。*
 
-![AutoActions 1.11.1 圖形化更新程式，使用簡體中文介面](Screenshots/1.11.1/updater.png)
+![AutoActions 1.11.2 圖形化更新程式，使用簡體中文介面](Screenshots/1.11.2/updater.png)
 
 *圖形化更新程式。*
 
@@ -104,13 +116,13 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 
 ```powershell
 .\scripts\run_verification.ps1 -Platforms x64 -Configurations Release
-.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.1
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.2
 ```
 
 - 若使用其他**已安裝**的 C++ 工具鏈，請在 `Build.ps1` 命令加上 `-PlatformToolset`，例如 `-PlatformToolset v145`。
 - 發佈流程**拒絕覆寫輸出目錄中既有的套件**；若目標套件已存在，請改用其他輸出目錄。
 - 執行 **x86 測試**需要 **x86 .NET 10 Desktop Runtime**；若未安裝，可在 `run_verification.ps1` 加上 `-BuildOnly`，僅檢查編譯、不執行回歸測試。這項開發需求不適用於執行自含式 ZIP 發行版。
-- 建置成功不代表所有測試無條件通過。驗證環境中的前景視窗／焦點斷言曾出現波動；實際驗證範圍與限制請參閱[介面驗證結果](docs/verification/2026-09-09-ui-polish.md)及[升級相容性證據](docs/verification/2026-09-08-upgrade-compatibility.md)。
+- 建置成功不代表所有測試通過。舊全量驗證曾在 `Fluent.ActionEditor` 的前景視窗控制代碼斷言處失敗；實際驗證範圍與限制請參閱[1.11.2 驗證結果](docs/verification/2026-09-10-release-1.11.2.md)及[歷史升級相容性證據](docs/verification/2026-09-08-upgrade-compatibility.md)。
 
 ## 授權條款與變更告知
 
@@ -119,4 +131,5 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 **變更告知（GPL v3 §5a）：**
 
 - **2026-07-21：**Squarelan 新增簡體中文（`zh-Hans`）及繁體中文（`zh-Hant`）翻譯，包含 `ProjectLocales.zh-Hans.resx`、`ProjectLocales.zh-Hant.resx`、`Locale.zh-Hans.resx` 與 `Locale.zh-Hant.resx`，並在對應的 `.csproj` 檔案中註冊。GPL 授權全文（`LicenseContent`）未翻譯，仍回退使用英文。
-- **2026-09-09：**本分支納入目前 **1.11.1** 的 WPF 介面與穩定性修訂：精簡並對齊系統匣選單、視窗狀態儲存與失敗重試、原生視窗轉場支援、標題列按鈕回饋，以及更新的文件與截圖。應用程式仍採用 WPF + .NET 10 + WPF-UI 4.3.0。
+- **2026-09-09：**本分支納入 **1.11.1** 的 WPF 介面與穩定性修訂：精簡並對齊系統匣選單、視窗狀態儲存與失敗重試、原生視窗轉場支援、標題列按鈕回饋，以及更新的文件與截圖。應用程式仍採用 WPF + .NET 10 + WPF-UI 4.3.0。
+- **2026-09-10：** **1.11.2** 新增更新程式四語在地化、Windows 11 原生圓角、重複標題列修正、多尺寸圖示及啟動/升級圖片圓角，並更新文件與截圖。

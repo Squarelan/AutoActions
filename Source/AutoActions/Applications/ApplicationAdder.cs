@@ -85,7 +85,7 @@ namespace AutoActions
                 throw new Exception("Invalid file path.");
             FilePath = filePath;
             if (string.IsNullOrEmpty(DisplayName))
-                DisplayName = new FileInfo(FilePath).Name.Replace(".exe", "");
+                DisplayName = Path.GetFileNameWithoutExtension(FilePath);
             ApplicationItem = new ApplicationItem(DisplayName, FilePath);
 
         }

@@ -147,7 +147,7 @@ namespace AudioSwitcher.AudioApi
         public abstract bool SetDefaultCommunicationsDevice(IDevice dev);
         public virtual Task<bool> SetDefaultCommunicationsDeviceAsync(IDevice dev)
         {
-            return Task.Factory.StartNew(() => SetDefaultDevice(dev));
+            return Task.Factory.StartNew(() => SetDefaultCommunicationsDevice(dev));
         }
 
         protected virtual void OnAudioDeviceChanged(object sender, DeviceChangedEventArgs e)

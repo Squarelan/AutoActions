@@ -69,12 +69,24 @@ namespace AutoActions.Profiles.Actions
                 foreach (var action in profile.GetProfileActions(listType).ToArray())
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    var result = action is ProfileActionBase cancellable
-                        ? cancellable.RunAction(changedType, cancellationToken)
-                        : action.RunAction(changedType);
+                    if (action == null)
+                        return Failure("Profile contains a missing action.");
+                    EventHandler<CodectoryCore.Logging.LogEntry> relay = (_, entry) => CallNewLog(entry);
+                    action.NewLog += relay;
+                    ActionEndResult result;
+                    try
+                    {
+                        result = action is ProfileActionBase cancellable
+                            ? cancellable.RunAction(changedType, cancellationToken)
+                            : action.RunAction(changedType);
+                    }
+                    finally
+                    {
+                        action.NewLog -= relay;
+                    }
                     cancellationToken.ThrowIfCancellationRequested();
-                    if (!result.Success)
-                        return result;
+                    if (result == null || !result.Success)
+                        return result ?? Failure(action.GetType().Name + " failed.");
                 }
                 return new ActionEndResult(true);
             }
@@ -106,18 +118,37 @@ namespace AutoActions.Profiles.Actions
         internal bool IsLoopFree(Profile owner, ProfileActionListType ownerList)
         {
             var profiles = AllProfiles?.ToList();
-            if (profiles == null || ReferenceProfile == null)
+            var target = ReferenceProfile;
+            if (profiles == null || target == null)
                 return false;
-            if (owner != null && !profiles.Any(profile => profile != null && profile.GUID == owner.GUID))
-                profiles.Add(owner);
+
+            if (owner != null && ownerList != ProfileActionListType.None)
+            {
+                return Visit(owner, ownerList, new HashSet<Guid>(), new HashSet<Guid>(), owner, this);
+            }
+
+            bool foundInAnyList = false;
+            foreach (var listType in EventLists)
+            {
+                foreach (var profile in profiles)
+                {
+                    var actions = profile?.GetProfileActions(listType);
+                    if (actions != null && actions.Contains(this))
+                    {
+                        foundInAnyList = true;
+                        if (!Visit(profile, listType, new HashSet<Guid>(), new HashSet<Guid>()))
+                            return false;
+                    }
+                }
+            }
+
+            if (foundInAnyList)
+                return true;
 
             foreach (var listType in EventLists)
             {
-                var path = new HashSet<Guid>();
-                var completed = new HashSet<Guid>();
-                foreach (var profile in profiles)
-                    if (!Visit(profile, listType, path, completed, listType == ownerList ? owner : null, this))
-                        return false;
+                if (!Visit(target, listType, new HashSet<Guid>(), new HashSet<Guid>()))
+                    return false;
             }
             return true;
         }

@@ -60,6 +60,10 @@ namespace AudioSwitcher.AudioApi.CoreAudio
             //weird lookups on the result COM object not on an STA Thread
             ComThread.Assert();
 
+            ClearAudioMeterInformation();
+            if (device == null)
+                return;
+
             object result = null;
             Exception ex;
             //Need to catch here, as there is a chance that unauthorized is thrown.
@@ -85,10 +89,11 @@ namespace AudioSwitcher.AudioApi.CoreAudio
 
         private void LoadAudioEndpointVolume(IMMDevice device)
         {
+            ClearAudioEndpointVolume();
+
             //Don't even bother looking up volume for disconnected devices
-            if (!State.HasFlag(DeviceState.Active))
+            if (device == null || !State.HasFlag(DeviceState.Active))
             {
-                ClearAudioEndpointVolume();
                 return;
             }
 

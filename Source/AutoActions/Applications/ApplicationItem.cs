@@ -70,7 +70,21 @@ namespace AutoActions
             set { _uwpApplicationID = value; OnPropertyChanged(); if (string.IsNullOrEmpty(UWPFullPackageName)) LoadUWPData(); } }
         public string UWPIconPath { 
             get => _uwpIconPath; 
-            set { _uwpIconPath = value; try { if (IsUWP ||IsUWPWepApp) Icon = new Bitmap(Bitmap.FromFile(value)); } catch { }OnPropertyChanged(); } }
+            set
+            {
+                _uwpIconPath = value;
+                try
+                {
+                    if ((IsUWP || IsUWPWepApp) && !string.IsNullOrEmpty(value) && File.Exists(value))
+                    {
+                        using (var source = System.Drawing.Image.FromFile(value))
+                            Icon = new Bitmap(source);
+                    }
+                }
+                catch { }
+                OnPropertyChanged();
+            }
+        }
 
         [JsonProperty(Order = 0)]
         public string UWPIdentity { get => _uwpIdentity; set { _uwpIdentity = value; OnPropertyChanged(); } }
@@ -83,13 +97,13 @@ namespace AutoActions
         {
             DisplayName = displayName ?? throw new ArgumentNullException(nameof(displayName));
             ApplicationFilePath = applicationFilePath ?? throw new ArgumentNullException(nameof(applicationFilePath));
-            ApplicationName = new FileInfo(ApplicationFilePath).Name.Replace(".exe", "");
+            ApplicationName = Path.GetFileNameWithoutExtension(ApplicationFilePath);
         }
 
         public ApplicationItem(UWPApp uwpApp) : this(uwpApp.Name, uwpApp.ExecutablePath)
         {
             IsUWP = true;
-            IsUWPWepApp = true;
+            IsUWPWepApp = uwpApp.IsWebApp;
             UWPFamilyPackageName = uwpApp.FamilyPackageName;
             _uwpFullPackageName = uwpApp.FullPackageName;
             UWPIconPath = uwpApp.IconPath;
@@ -124,7 +138,18 @@ namespace AutoActions
             UWPIdentity = uwpApp.Identity;
         }
 
-        Dictionary<ApplicationItem, ApplicationState> _lastAppStates = new Dictionary<ApplicationItem, ApplicationState>();
+        private List<Process> FindMatchingProcesses(Process[] candidates)
+        {
+            string expectedPath = ApplicationStateTracker.GetComparableExecutablePath(this);
+            var matched = new List<Process>();
+            foreach (Process process in candidates)
+            {
+                string actualPath = WinAPIFunctions.GetProcessImagePath(process.Id);
+                if (ApplicationStateTracker.MatchesProcess(this, expectedPath, (process.Id, process.ProcessName, actualPath)))
+                    matched.Add(process);
+            }
+            return matched;
+        }
 
         public void Restart()
         {
@@ -136,13 +161,14 @@ namespace AutoActions
                 using (Process currentProcess = Process.GetCurrentProcess())
                     currentStartTime = currentProcess.StartTime;
                 processes = Process.GetProcessesByName(ApplicationName);
-                foreach (Process process in processes)
+                var matchedProcesses = FindMatchingProcesses(processes);
+                foreach (Process process in matchedProcesses)
                     if (process.StartTime < currentStartTime)
                     {
                         Globals.Logs.Add($"Won't restart application {ApplicationName} as it was running before { ProjectResources.ProjectLocales.AutoActions}.", false);
                         return;
                     }
-                foreach (Process process in processes)
+                foreach (Process process in matchedProcesses)
                     process.Kill();
                 System.Threading.Thread.Sleep(1500);
                 StartApplication();
@@ -179,12 +205,18 @@ namespace AutoActions
                 }
                 System.Threading.Thread.Sleep(2500);
                 processes = Process.GetProcessesByName(ApplicationName);
-                if (processes.Length > 0)
+                var matchedProcesses = FindMatchingProcesses(processes);
+                if (matchedProcesses.Count > 0)
                 {
-                    Process foundProcess = processes[0];
+                    Process foundProcess = matchedProcesses[0];
                     Globals.Logs.Add($"Bring application to front: {ApplicationName}", false);
                     if (!foundProcess.HasExited && foundProcess.Responding)
-                        Window.BringMainWindowToFront(foundProcess.ProcessName);
+                    {
+                        if (foundProcess.MainWindowHandle != IntPtr.Zero)
+                            Window.BringWindowToFront(foundProcess.MainWindowHandle);
+                        else
+                            Window.BringMainWindowToFront(foundProcess.ProcessName);
+                    }
                 }
                 else
                     Globals.Logs.Add($"No started application found: {ApplicationName}", false);
@@ -211,13 +243,13 @@ namespace AutoActions
         public bool Equals(ApplicationItem other)
         {
             return other != null &&
-                   _applicationFilePath == other._applicationFilePath;
+                   string.Equals(_applicationFilePath, other._applicationFilePath, StringComparison.OrdinalIgnoreCase);
         }
 
         public override int GetHashCode()
         {
             int hashCode = 734317580;
-            hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(_applicationFilePath);
+            hashCode = hashCode * -1521134295 + StringComparer.OrdinalIgnoreCase.GetHashCode(_applicationFilePath ?? string.Empty);
             return hashCode;
         }
 

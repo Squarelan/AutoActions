@@ -1,14 +1,11 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.Win32;
 
 namespace AutoActions.Threading
 {
-    public class ThreadManager
+    public class ThreadManager : IDisposable
     {
 
         public event EventHandler<string> NewLog;
@@ -16,10 +13,18 @@ namespace AutoActions.Threading
         public bool IsActive { get; private set; } = false;
 
         readonly object _lockThreadAcces = new object();
+        private bool _disposed;
 
-        BlockingCollection<IManagedThread> _managedThreds = new BlockingCollection<IManagedThread>();
+        readonly List<IManagedThread> _managedThreds = new List<IManagedThread>();
 
-        internal List<IManagedThread> ManagedThreds => _managedThreds.ToList();
+        internal List<IManagedThread> ManagedThreds
+        {
+            get
+            {
+                lock (_lockThreadAcces)
+                    return _managedThreds.ToList();
+            }
+        }
 
         public ThreadManager()
         {
@@ -28,47 +33,55 @@ namespace AutoActions.Threading
 
         private void SystemEvents_PowerModeChanged(object sender, PowerModeChangedEventArgs e)
         {
-           if (e.Mode == PowerModes.Suspend)
+            if (e.Mode == PowerModes.Suspend)
                 Sleep();
-           else if (e.Mode == PowerModes.Resume)
+            else if (e.Mode == PowerModes.Resume)
                 WakeUp();
         }
 
         private void WakeUp()
         {
+            List<IManagedThread> threads = null;
             lock (_lockThreadAcces)
             {
-                   _lastWakeup = DateTime.Now;
-                NewLog?.Invoke(this, "Waking up...");
+                _lastWakeup = DateTime.Now;
                 if (IsActive)
-                    InternalStartThreads();
+                    threads = _managedThreds.ToList();
             }
+            NewLog?.Invoke(this, "Waking up...");
+            if (threads != null)
+                InternalStartThreads(threads);
         }
 
         private void Sleep()
         {
+            List<IManagedThread> threads;
             lock (_lockThreadAcces)
             {
-                NewLog?.Invoke(this, "Going to sleep...");
-
-                InternalStopThreads();
+                threads = _managedThreds.ToList();
             }
+            NewLog?.Invoke(this, "Going to sleep...");
+            InternalStopThreads(threads);
         }
 
         public void Add(IManagedThread thread)
         {
+            if (thread == null)
+                throw new ArgumentNullException(nameof(thread));
             lock (_lockThreadAcces)
             {
-                if (!_managedThreds.TryAdd(thread, 1000))
-                    throw new Exception("Couldn't add thread.");
+                if (!_managedThreds.Contains(thread))
+                    _managedThreds.Add(thread);
             }
         }
 
         public void Remove(IManagedThread thread)
         {
+            if (thread == null)
+                throw new ArgumentNullException(nameof(thread));
             lock (_lockThreadAcces)
             {
-                if (!_managedThreds.TryTake(out thread,1000))
+                if (!_managedThreds.Remove(thread))
                     throw new Exception("Couldn't remove thread.");
             }
         }
@@ -76,46 +89,65 @@ namespace AutoActions.Threading
 
         public void StartThreads()
         {
-            while ((DateTime.Now - _lastWakeup).TotalSeconds <= 10)
+            while (true)
+            {
+                DateTime lastWakeup;
+                lock (_lockThreadAcces)
+                    lastWakeup = _lastWakeup;
+                if ((DateTime.Now - lastWakeup).TotalSeconds > 10)
+                    break;
                 System.Threading.Thread.Sleep(100);
+            }
+            List<IManagedThread> threads;
             lock (_lockThreadAcces)
             {
                 if (IsActive)
                     return;
-                NewLog?.Invoke(this, "Starting threads...");
-
-                InternalStartThreads();
-                NewLog?.Invoke(this, "Threads started.");
-
                 IsActive = true;
+                threads = _managedThreds.ToList();
             }
+            NewLog?.Invoke(this, "Starting threads...");
+            InternalStartThreads(threads);
+            NewLog?.Invoke(this, "Threads started.");
         }
 
-        private void InternalStartThreads()
+        private void InternalStartThreads(List<IManagedThread> threads)
         {
-            foreach (IManagedThread thread in ManagedThreds)
+            foreach (IManagedThread thread in threads)
                 if (!thread.ManagedThreadIsActive)
                     thread.StartManagedThread();
         }
 
         public void StopThreads()
         {
+            List<IManagedThread> threads;
             lock (_lockThreadAcces)
             {
                 if (!IsActive)
                     return;
-                InternalStopThreads();
                 IsActive = false;
+                threads = _managedThreds.ToList();
             }
+            InternalStopThreads(threads);
         }
-        private void InternalStopThreads()
+
+        private void InternalStopThreads(List<IManagedThread> threads)
         {
             NewLog?.Invoke(this, "Stopping threads...");
 
-            foreach (IManagedThread thread in ManagedThreds)
+            foreach (IManagedThread thread in threads)
                 if (thread.ManagedThreadIsActive)
                     thread.StopManagedThread();
             NewLog?.Invoke(this, "Threads stopped.");
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
+            StopThreads();
         }
     }
 }

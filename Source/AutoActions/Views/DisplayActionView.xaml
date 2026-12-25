@@ -22,7 +22,7 @@
                 <TextBlock x:Name="DisplayLabel" Style="{StaticResource FluentSectionText}"
                            Text="{x:Static pres:ProjectLocales.Display}" Margin="{StaticResource FluentFieldSpacing}"/>
                 <ComboBox Style="{StaticResource StyledComboBox}" ItemsSource="{Binding AllDisplays}"
-                          SelectedItem="{Binding Display, UpdateSourceTrigger=PropertyChanged}" SelectedIndex="0"
+                          SelectedItem="{Binding Display, UpdateSourceTrigger=PropertyChanged}"
                           ItemTemplate="{StaticResource DisplayItemTemplate}" ToolTip="{Binding Display.Name}"
                           MinHeight="{StaticResource FluentControlHeight}" Margin="0"
                           AutomationProperties.LabeledBy="{Binding ElementName=DisplayLabel}"/>

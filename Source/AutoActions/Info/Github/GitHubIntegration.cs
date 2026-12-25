@@ -10,26 +10,33 @@ namespace AutoActions.Info.Github
 {
     public static class GitHubIntegration
     {
+        private static readonly object _clientLock = new object();
         private static GitHubClient _client = null;
 
-        private static bool Initialized = false;
-        private static void InitializeClient()
+        private static GitHubClient GetClient()
         {
-            if (Initialized)
-                return;
-            Globals.Logs.Add($"Connecting to GitHub...", false);
-            _client = new GitHubClient(new ProductHeaderValue("AutoActions"));
-            _client.SetRequestTimeout(new TimeSpan(0, 0, 10));
-            Initialized = true;
+            if (_client != null)
+                return _client;
+            lock (_clientLock)
+            {
+                if (_client == null)
+                {
+                    Globals.Logs.Add($"Connecting to GitHub...", false);
+                    var client = new GitHubClient(new ProductHeaderValue("AutoActions"));
+                    client.SetRequestTimeout(new TimeSpan(0, 0, 10));
+                    _client = client;
+                }
+                return _client;
+            }
         }
         public static GitHubData GetGitHubData()
         {
-            InitializeClient();
+            var client = GetClient();
             Globals.Logs.Add($"Requesting releases...", false);
             Release release;
             // Point updates at this Chinese fork so auto-update keeps the localized build
             // instead of overwriting it with the upstream English/German release.
-            release = _client.Repository.Release.GetLatest("Squarelan", "AutoActions").Result;
+            release = client.Repository.Release.GetLatest("Squarelan", "AutoActions").GetAwaiter().GetResult();
             Version latestGitHubVersion = ParseVersionTag(release.TagName);
             DateTime latestReleaseDate = release.PublishedAt.HasValue ? release.PublishedAt.Value.DateTime : DateTime.MinValue;
             Globals.Logs.Add($"Releases found. Latest version: {latestGitHubVersion}", false);
@@ -38,32 +45,31 @@ namespace AutoActions.Info.Github
             {
                 "\n\n"+ @"[![Download HDR Profile]",
                 "\n" + @"[![Download HDR Profile]",
-                "\n" + @"[![Download HDR Profile]",
                 "\n\n" + @"[![Download AutoActions]",
                 "\n" + @"[![Download AutoActions]",
-                "\n" + @"[![Download AutoActions]",
                 "\n\n" + @"[![Download AutoHDR]",
-                "\n" + @"[![Download AutoHDR]",
                 "\n" + @"[![Download AutoHDR]"
             };
 
-            string changelog = string.Empty;
-
-
-            if (!string.IsNullOrEmpty(changelog))
-                changelog += "\r\n\r\n\r\n\r\n";
-            string releaseChangelog = release.Body;
+            string releaseChangelog = release.Body ?? string.Empty;
             foreach (string sourceForgeAddition in sourceForgeAdditions)
             {
-                if (releaseChangelog.Contains(sourceForgeAddition))
-                    releaseChangelog = releaseChangelog.Substring(0, releaseChangelog.IndexOf(sourceForgeAddition));
-
+                int markerIndex = releaseChangelog.IndexOf(sourceForgeAddition, StringComparison.Ordinal);
+                if (markerIndex >= 0)
+                    releaseChangelog = releaseChangelog.Substring(0, markerIndex);
             }
 
-            changelog += $"[{release.TagName}]\r\n\r\n{releaseChangelog}";
+            string changelog = $"[{release.TagName}]\r\n\r\n{releaseChangelog}";
             Globals.Logs.Add($"Creating GitHubData...", false);
-            var assetx64 = release.Assets.FirstOrDefault(a => a.Name.ToUpperInvariant().Contains("_X64"));
-            var assetx86 = release.Assets.FirstOrDefault(a => a.Name.ToUpperInvariant().Contains("_X86"));
+            var assets = release.Assets ?? Array.Empty<ReleaseAsset>();
+            var assetx64 = assets.FirstOrDefault(a =>
+                a.Name != null
+                && a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                && a.Name.IndexOf("_X64", StringComparison.OrdinalIgnoreCase) >= 0);
+            var assetx86 = assets.FirstOrDefault(a =>
+                a.Name != null
+                && a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                && a.Name.IndexOf("_X86", StringComparison.OrdinalIgnoreCase) >= 0);
             return new GitHubData(changelog, latestGitHubVersion, latestReleaseDate, $@"https://github.com/Squarelan/AutoActions/releases/tag/{release.TagName}", assetx64 != null ? assetx64.BrowserDownloadUrl : "", assetx86 != null ? assetx86.BrowserDownloadUrl : "");
         }
 

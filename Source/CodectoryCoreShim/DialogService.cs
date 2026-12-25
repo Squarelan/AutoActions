@@ -41,12 +41,16 @@ namespace CodectoryCore.UI.Wpf
             window.SetResourceReference(Window.FontFamilyProperty, "WinUIFontFamily");
 
             var owner = Application.Current?.MainWindow;
-            if (owner != null && owner != window)
+            if (owner != null && owner != window && owner.IsLoaded && owner.IsVisible)
             {
                 window.Owner = owner;
                 window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
                 if (owner.Icon != null)
                     window.Icon = owner.Icon;
+            }
+            else if (owner?.Icon != null)
+            {
+                window.Icon = owner.Icon;
             }
 
             // Dialog view-models may expose a Title; bind silently (no-op when the
@@ -66,6 +70,11 @@ namespace CodectoryCore.UI.Wpf
             // Windows 11: Mica backdrop (falls back to the solid themed
             // background on older systems).
             SourceInitialized += (s, e) => MicaBackdropHelper.TryApply(this);
+            DataContextChanged += (s, e) =>
+            {
+                if (DialogService != null)
+                    PushToDataContext(this, DialogService);
+            };
             WindowMotion.Attach(this);
         }
 
@@ -94,6 +103,15 @@ namespace CodectoryCore.UI.Wpf
 
     public class UserControlBase : UserControl
     {
+        public UserControlBase()
+        {
+            DataContextChanged += (s, e) =>
+            {
+                if (DialogService != null)
+                    PushToDataContext(this, DialogService);
+            };
+        }
+
         public static readonly DependencyProperty DialogServiceProperty =
             DependencyProperty.Register(nameof(DialogService), typeof(DialogService), typeof(UserControlBase),
                 new PropertyMetadata(null, OnDialogServiceChanged));

@@ -34,6 +34,16 @@ namespace AudioSwitcher.AudioApi.CoreAudio
         private Dictionary<PropertyKey, object> GetProperties(IMMDevice device)
         {
             var properties = new Dictionary<PropertyKey, object>();
+            if (device == null)
+                return properties;
+
+            if (_propertyStoreInteface != null)
+            {
+                if (Marshal.IsComObject(_propertyStoreInteface))
+                    Marshal.ReleaseComObject(_propertyStoreInteface);
+                _propertyStoreInteface = null;
+            }
+
             //Opening in write mode, can cause exceptions to be thrown when not run as admin.
             //This tries to open in write mode if available
             try
@@ -43,28 +53,46 @@ namespace AudioSwitcher.AudioApi.CoreAudio
             }
             catch
             {
+                _propertyStoreInteface = null;
                 Debug.WriteLine("Cannot open property store in write mode");
             }
 
             if (_propertyStoreInteface == null)
             {
-                Marshal.ThrowExceptionForHR(device.OpenPropertyStore(StorageAccessMode.Read, out _propertyStoreInteface));
-                Mode = AccessMode.Read;
+                try
+                {
+                    Marshal.ThrowExceptionForHR(device.OpenPropertyStore(StorageAccessMode.Read, out _propertyStoreInteface));
+                    Mode = AccessMode.Read;
+                }
+                catch
+                {
+                    _propertyStoreInteface = null;
+                    return properties;
+                }
             }
+            if (_propertyStoreInteface == null)
+                return properties;
+
             try
             {
                 uint count;
-                _propertyStoreInteface.GetCount(out count);
+                Marshal.ThrowExceptionForHR(_propertyStoreInteface.GetCount(out count));
                 for (uint i = 0; i < count; i++)
                 {
                     PropertyKey key;
-                    PropVariant variant;
-                    _propertyStoreInteface.GetAt(i, out key);
+                    PropVariant variant = default;
+                    try
+                    {
+                        Marshal.ThrowExceptionForHR(_propertyStoreInteface.GetAt(i, out key));
+                        Marshal.ThrowExceptionForHR(_propertyStoreInteface.GetValue(ref key, out variant));
 
-                    _propertyStoreInteface.GetValue(ref key, out variant);
-
-                    if (variant.IsSupported())
-                        properties.Add(key, variant.Value);
+                        if (variant.IsSupported())
+                            properties[key] = variant.Value;
+                    }
+                    finally
+                    {
+                        variant.Clear();
+                    }
                 }
             }
             catch
@@ -91,8 +119,9 @@ namespace AudioSwitcher.AudioApi.CoreAudio
         {
             get
             {
-                if (_properties.ContainsKey(key))
-                    return _properties[key];
+                var props = _properties;
+                if (props != null && props.TryGetValue(key, out object value))
+                    return value;
 
                 return null;
             }
@@ -113,7 +142,7 @@ namespace AudioSwitcher.AudioApi.CoreAudio
         {
             ComThread.Assert();
 
-            if (Mode == AccessMode.Read)
+            if (Mode == AccessMode.Read || _propertyStoreInteface == null)
                 return;
 
             if (!Contains(key))
@@ -125,7 +154,8 @@ namespace AudioSwitcher.AudioApi.CoreAudio
 
         public bool Contains(PropertyKey key)
         {
-            return _properties.ContainsKey(key);
+            var props = _properties;
+            return props != null && props.ContainsKey(key);
         }
 
         public void Dispose()
@@ -133,7 +163,12 @@ namespace AudioSwitcher.AudioApi.CoreAudio
             _properties = null;
             ComThread.BeginInvoke(() =>
             {
-                _propertyStoreInteface = null;
+                if (_propertyStoreInteface != null)
+                {
+                    if (Marshal.IsComObject(_propertyStoreInteface))
+                        Marshal.ReleaseComObject(_propertyStoreInteface);
+                    _propertyStoreInteface = null;
+                }
             });
         }
     }

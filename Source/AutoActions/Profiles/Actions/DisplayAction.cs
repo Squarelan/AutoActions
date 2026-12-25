@@ -64,8 +64,9 @@ namespace AutoActions.Profiles.Actions
             get => AllDisplays.FirstOrDefault(d => d.UID.Equals(DisplayUID));
             set
             {
+                if (value == null)
+                    return;
                 DisplayUID = value.UID;
-
             }
         }
 
@@ -150,7 +151,8 @@ namespace AutoActions.Profiles.Actions
         {
             get
             {
-                string returnValue = $"[{Display.Name}]:";
+                string displayName = Display?.Name ?? $"UID:{DisplayUID}";
+                string returnValue = $"[{displayName}]:";
                 if (ChangeHDR)
                     returnValue += $" {ProjectLocales.HDR} {(EnableHDR ? ProjectLocales.Yes : ProjectLocales.No)}";
                 if (ChangeResolution)
@@ -158,7 +160,10 @@ namespace AutoActions.Profiles.Actions
                 if (ChangeRefreshRate)
                     returnValue += $" {ProjectLocales.RefreshRate} {RefreshRate}Hz";
                 if (ChangeColorDepth)
-                    returnValue += $" {ProjectLocales.ColorDepth} {ColorDepth}";
+                {
+                    string localizedDepth = ProjectLocales.ResourceManager.GetString($"ColorDepth.{ColorDepth}") ?? ColorDepth.ToString();
+                    returnValue += $" {ProjectLocales.ColorDepth} {localizedDepth}";
+                }
                 return returnValue;
             }
         }

@@ -208,7 +208,7 @@
                                                     <ColumnDefinition SharedSizeGroup="ApplicationColumn" Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                    <Border Width="50" Grid.Column="0"  CornerRadius="{StaticResource DefaultCornerRadius}" Background="{StaticResource IconBackgroundBrush}">
+                                                    <Border Width="50" Grid.Column="0"  CornerRadius="{StaticResource DefaultCornerRadius}" Background="{DynamicResource IconBackgroundBrush}">
                                                     <Border  Height="49" Width="49" CornerRadius="{StaticResource DefaultCornerRadius}" Margin="1">
                                                         <Border.Background>
                                                             <ImageBrush Stretch="Fill" ImageSource="{Binding Application.Icon, Converter={StaticResource BitmapToBitmapImageConverter}}"/>
@@ -257,7 +257,7 @@
                             <TextBlock Text="{x:Static pres:ProjectLocales.Displays}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <local:MonitorManagerView   DataContext="{x:Static dsp:DisplayManagerHandler.Instance}"  IsEnabled="{Binding Settings.GlobalAutoActions, Converter={StaticResource InvertBooleanConverter}}"/>
+                    <local:MonitorManagerView   DataContext="{x:Static dsp:DisplayManagerHandler.Instance}"  IsEnabled="{Binding ElementName=MainWindow, Path=DataContext.Settings.GlobalAutoActions, Converter={StaticResource InvertBooleanConverter}}"/>
                 </TabItem>
 
                 <TabItem Tag="{x:Static pres:ProjectLocales.Settings}" AutomationProperties.Name="{x:Static pres:ProjectLocales.Settings}">

@@ -18,9 +18,10 @@ using System.Windows.Media.Imaging;
 
 namespace AutoActions
 {
-    public class TrayMenuHelper
+    public class TrayMenuHelper : IDisposable
     {
         public bool Initialized { get; private set; }
+        private bool _disposed;
         TaskbarIcon _trayMenu;
 
         public event EventHandler OpenViewRequested;
@@ -63,6 +64,7 @@ namespace AutoActions
                 _trayMenu.TrayRightMouseUp += (s, e) => RebuildMenuItems(menu);
 
                 ApplyNativeTrayToolTip();
+                Initialized = true;
                 CallNewLog("Tray menu initialized");
                 SystemEvents.PowerModeChanged += SystemEvents_PowerModeChanged;
             }
@@ -165,10 +167,20 @@ namespace AutoActions
 
             if (tag is Tuple<string, int> t)
             {
-                if (t.Item1 == "App" && t.Item2 < applications.Count)
-                    applications[t.Item2].Application.StartApplication();
-                else if (t.Item1 == "Action" && t.Item2 < actions.Count)
-                    actions[t.Item2].RunAction();
+                if (t.Item1 == "App" && t.Item2 >= 0 && t.Item2 < applications.Count)
+                {
+                    var app = applications[t.Item2].Application;
+                    Task.Run(() => app?.StartApplication());
+                }
+                else if (t.Item1 == "Action" && t.Item2 >= 0 && t.Item2 < actions.Count)
+                {
+                    var shortcut = actions[t.Item2];
+                    Task.Run(() =>
+                    {
+                        try { shortcut?.RunAction(); }
+                        catch (Exception ex) { Globals.Logs.AddException(ex); }
+                    });
+                }
             }
         }
 
@@ -270,17 +282,18 @@ namespace AutoActions
 
         private async void SystemEvents_PowerModeChanged(object sender, PowerModeChangedEventArgs e)
         {
+            if (_disposed)
+                return;
             if (e.Mode == PowerModes.Suspend)
             {
                 SwitchTrayIcon(false);
             }
             else if (e.Mode == PowerModes.Resume)
             {
-                // Give the shell time to settle before re-adding the icon, but
-                // asynchronously — this event arrives on the UI thread, and
-                // blocking here froze the whole interface for the wait duration.
-                await Task.Delay(5000);
-                SwitchTrayIcon(true);
+                // Give the shell time to settle before re-adding the icon without blocking.
+                await Task.Delay(5000).ConfigureAwait(false);
+                if (!_disposed)
+                    SwitchTrayIcon(true);
             }
         }
 
@@ -291,9 +304,36 @@ namespace AutoActions
 
         public void SwitchTrayIcon(bool showTray)
         {
+            if (_disposed || _trayMenu == null)
+                return;
+            var dispatcher = _trayMenu.Dispatcher;
+            if (dispatcher != null && !dispatcher.CheckAccess())
+            {
+                if (!dispatcher.HasShutdownStarted)
+                    dispatcher.BeginInvoke(new Action(() => SwitchTrayIcon(showTray)));
+                return;
+            }
             _trayMenu.Visibility = showTray ? Visibility.Visible : Visibility.Hidden;
             if (showTray)
                 ApplyNativeTrayToolTip();
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
+            if (_trayMenu != null)
+            {
+                try
+                {
+                    _trayMenu.Visibility = Visibility.Hidden;
+                    _trayMenu.Dispose();
+                }
+                catch { }
+                _trayMenu = null;
+            }
         }
 
     }

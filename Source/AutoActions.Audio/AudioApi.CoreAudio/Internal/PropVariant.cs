@@ -50,13 +50,13 @@ namespace AudioSwitcher.AudioApi.CoreAudio
         [FieldOffset(8)] private readonly int intVal;
         [FieldOffset(8)] private readonly uint uintVal;
         [FieldOffset(8)] private long hVal;
-        [FieldOffset(8)] private readonly long uhVal;
+        [FieldOffset(8)] private readonly ulong uhVal;
         [FieldOffset(8)] private readonly float fltVal;
         [FieldOffset(8)] private readonly double dblVal;
-        [FieldOffset(8)] private readonly bool boolVal;
+        [FieldOffset(8)] private readonly short boolVal;
         [FieldOffset(8)] private readonly int scode;
         //CY cyVal;
-        [FieldOffset(8)] private readonly DateTime date;
+        [FieldOffset(8)] private readonly double date;
         [FieldOffset(8)] private readonly FILETIME filetime;
         //CLSID* puuid;
         //CLIPDATA* pclipdata;
@@ -175,7 +175,7 @@ namespace AudioSwitcher.AudioApi.CoreAudio
                 switch (ve)
                 {
                     case VarEnum.VT_I1:
-                        return bVal;
+                        return cVal;
                     case VarEnum.VT_I2:
                         return iVal;
                     case VarEnum.VT_I4:
@@ -183,13 +183,13 @@ namespace AudioSwitcher.AudioApi.CoreAudio
                     case VarEnum.VT_I8:
                         return hVal;
                     case VarEnum.VT_INT:
-                        return iVal;
+                        return intVal;
                     case VarEnum.VT_UI4:
                         return ulVal;
                     case VarEnum.VT_UI8:
                         return uhVal;
                     case VarEnum.VT_BOOL:
-                        return boolVal;
+                        return boolVal != 0;
                     case VarEnum.VT_LPWSTR:
                         return Marshal.PtrToStringUni(pointerValue);
                     //case VarEnum.VT_BLOB:
@@ -203,9 +203,11 @@ namespace AudioSwitcher.AudioApi.CoreAudio
             }
             set
             {
-                if (value is string && DataType == VarEnum.VT_LPWSTR)
+                if (value is string text && DataType == VarEnum.VT_LPWSTR)
                 {
-                    pointerValue = Marshal.StringToBSTR(value as string);
+                    if (pointerValue != IntPtr.Zero)
+                        Marshal.FreeCoTaskMem(pointerValue);
+                    pointerValue = Marshal.StringToCoTaskMemUni(text);
                 }
             }
         }

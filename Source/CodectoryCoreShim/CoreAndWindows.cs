@@ -67,15 +67,34 @@ namespace CodectoryCore.Windows
 
         private const int SW_RESTORE = 9;
 
+        /// <summary>Brings a specific window handle to the front.</summary>
+        public static void BringWindowToFront(IntPtr handle)
+        {
+            if (handle == IntPtr.Zero)
+                return;
+            ShowWindow(handle, SW_RESTORE);
+            SetForegroundWindow(handle);
+        }
+
         /// <summary>Brings the first matching process's main window to the front.</summary>
         public static void BringMainWindowToFront(string processName)
         {
             Process[] processes = Process.GetProcessesByName(processName);
-            if (processes.Length > 0 && processes[0].MainWindowHandle != IntPtr.Zero)
+            try
             {
-                IntPtr handle = processes[0].MainWindowHandle;
-                ShowWindow(handle, SW_RESTORE);
-                SetForegroundWindow(handle);
+                foreach (Process process in processes)
+                {
+                    if (process.MainWindowHandle != IntPtr.Zero)
+                    {
+                        BringWindowToFront(process.MainWindowHandle);
+                        break;
+                    }
+                }
+            }
+            finally
+            {
+                foreach (Process process in processes)
+                    process.Dispose();
             }
         }
     }
@@ -96,10 +115,16 @@ namespace CodectoryCore.UI.Wpf
             if (_isBusy)
                 return;
             _isBusy = true;
-            System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
-            Application.Current?.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
-            System.Windows.Input.Mouse.OverrideCursor = null;
-            _isBusy = false;
+            try
+            {
+                System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+                Application.Current?.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+            }
+            finally
+            {
+                System.Windows.Input.Mouse.OverrideCursor = null;
+                _isBusy = false;
+            }
         }
     }
 }
@@ -149,7 +174,8 @@ namespace CodectoryCore.Windows.Icons
             try
             {
                 using (Icon icon = Icon.FromHandle(info.hIcon))
-                    return (Bitmap)icon.ToBitmap().Clone();
+                using (Bitmap raw = icon.ToBitmap())
+                    return (Bitmap)raw.Clone();
             }
             finally
             {

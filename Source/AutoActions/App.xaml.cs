@@ -21,13 +21,30 @@ namespace AutoActions
         public static Theme Theme { get; set; } = Theme.Light;
 
         static Mutex mutex;
+        static bool mutexOwned;
 
         [STAThread]
         public static void Main()
-         {
-         bool createNew = false;
+        {
+            bool createNew = false;
             mutex = new Mutex(true, "{2846416C-610B-4A6B-A31C-A4AA6826E9BE}", out createNew);
-            if (mutex.WaitOne(TimeSpan.Zero, true))
+            if (createNew)
+            {
+                mutexOwned = true;
+            }
+            else
+            {
+                try
+                {
+                    mutexOwned = mutex.WaitOne(TimeSpan.Zero, false);
+                }
+                catch (AbandonedMutexException)
+                {
+                    mutexOwned = true;
+                }
+            }
+
+            if (mutexOwned)
             {
                 var application = new App();
                 application.InitializeComponent();
@@ -44,8 +61,6 @@ namespace AutoActions
                 // Pick the UI theme from the current Windows setting before any window
                 // is shown. Dark overrides are layered on top of the (light) defaults.
                 ApplyWindowsTheme(application);
-                // WPF UI (Fluent) appearance: follow Windows light/dark + force red accent.
-                AutoActions.Theming.FluentThemeSetup.Initialize();
                 // Remove the leftover "Update" folder from a previous auto-update. AutoUpdate()
                 // copies the whole app there to run the updater from, but never cleans it up
                 // afterwards, so it lingered in the install directory. Safe to delete on startup.
@@ -60,23 +75,38 @@ namespace AutoActions
             }
             else
             {
+                mutex.Dispose();
+                mutex = null;
                 MessageBox.Show(ProjectLocales.AlreadyRunning);
             }
         }
 
         private static void CleanupUpdateFolder()
         {
-            try
+            string updatePath = System.IO.Path.Combine(
+                AppDomain.CurrentDomain.BaseDirectory, "Update");
+            if (!System.IO.Directory.Exists(updatePath))
+                return;
+
+            // Run cleanup asynchronously with brief retries so a just-exiting updater process
+            // has time to release its executable handle without blocking startup.
+            Task.Run(() =>
             {
-                string updatePath = System.IO.Path.Combine(
-                    AppDomain.CurrentDomain.BaseDirectory, "Update");
-                if (System.IO.Directory.Exists(updatePath))
-                    System.IO.Directory.Delete(updatePath, true);
-            }
-            catch
-            {
-                // A locked leftover file must never block startup; the folder is harmless.
-            }
+                for (int attempt = 0; attempt < 10; attempt++)
+                {
+                    try
+                    {
+                        if (!System.IO.Directory.Exists(updatePath))
+                            return;
+                        System.IO.Directory.Delete(updatePath, true);
+                        return;
+                    }
+                    catch
+                    {
+                        Thread.Sleep(500);
+                    }
+                }
+            });
         }
 
         /// <summary>
@@ -199,9 +229,23 @@ namespace AutoActions
 
         protected override void OnExit(ExitEventArgs e)
         {
-            if (mutex.WaitOne(TimeSpan.Zero, true))
-                mutex.ReleaseMutex();
-
+            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            if (mutex != null)
+            {
+                try
+                {
+                    if (mutexOwned)
+                        mutex.ReleaseMutex();
+                }
+                catch { }
+                finally
+                {
+                    mutexOwned = false;
+                    mutex.Dispose();
+                    mutex = null;
+                }
+            }
+            base.OnExit(e);
         }
     }
 }

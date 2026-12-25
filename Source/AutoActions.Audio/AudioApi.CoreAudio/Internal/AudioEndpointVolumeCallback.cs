@@ -57,9 +57,9 @@ namespace AudioSwitcher.AudioApi.CoreAudio
                     Marshal.PtrToStructure(notifyData, typeof(AudioVolumeNotificationDataStruct));
 
             //Determine offset in structure of the first float
-            var offset = Marshal.OffsetOf(typeof(AudioVolumeNotificationDataStruct), "ChannelVolume");
+            int offset = Marshal.OffsetOf(typeof(AudioVolumeNotificationDataStruct), "ChannelVolume").ToInt32();
             //Determine offset in memory of the first float
-            var firstFloatPtr = (IntPtr)((long)notifyData + (long)offset);
+            var firstFloatPtr = IntPtr.Add(notifyData, offset);
 
             //Something weird happened, better to ignore it and move on
             if (data.nChannels > 100)
@@ -70,7 +70,7 @@ namespace AudioSwitcher.AudioApi.CoreAudio
             //Read all floats from memory.
             for (int i = 0; i < data.nChannels; i++)
             {
-                voldata[i] = (float)Marshal.PtrToStructure(firstFloatPtr, typeof(float));
+                voldata[i] = (float)Marshal.PtrToStructure(IntPtr.Add(firstFloatPtr, i * sizeof(float)), typeof(float));
             }
 
             //Create combined structure and Fire Event in parent class.

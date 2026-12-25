@@ -12,13 +12,20 @@ namespace AutoActions.Audio
 {
     public class AudioController
     {
+        private static readonly object _instanceLock = new object();
         private static AudioController _instance = null;
         public static AudioController Instance
         {
             get
             {
                 if (_instance == null)
-                    _instance = new AudioController();
+                {
+                    lock (_instanceLock)
+                    {
+                        if (_instance == null)
+                            _instance = new AudioController();
+                    }
+                }
                 return _instance;
             }
         }
@@ -34,8 +41,8 @@ namespace AutoActions.Audio
 
 
 
-        public IReadOnlyList<AudioDevice> OutputAudioDevices { get { lock (_lockDevices) { return  _outputAudioDevices.AsReadOnly(); } } }
-        public IReadOnlyList<AudioDevice> InputAudioDevices {  get { lock (_lockDevices) { return _inputAudioDevices.AsReadOnly(); } } }
+        public IReadOnlyList<AudioDevice> OutputAudioDevices { get { lock (_lockDevices) { return _outputAudioDevices.ToList().AsReadOnly(); } } }
+        public IReadOnlyList<AudioDevice> InputAudioDevices { get { lock (_lockDevices) { return _inputAudioDevices.ToList().AsReadOnly(); } } }
 
         public AudioController()
         {

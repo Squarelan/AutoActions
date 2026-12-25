@@ -94,7 +94,7 @@ namespace CodectoryCore.UI.Wpf
             {
                 case 0x00A1: // WM_NCLBUTTONDOWN
                     ResetPressed(true);
-                    if (buttons.TryGetValue(wParam.ToInt32(), out Control? button) && button.IsVisible && button.IsEnabled)
+                    if (buttons.TryGetValue(unchecked((int)wParam.ToInt64()), out Control? button) && button.IsVisible && button.IsEnabled)
                     {
                         pressed = button;
                         normalOpacity = (double)button.GetAnimationBaseValue(UIElement.OpacityProperty);

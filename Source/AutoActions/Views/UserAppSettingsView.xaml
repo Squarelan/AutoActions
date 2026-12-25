@@ -68,7 +68,7 @@
                     <ui:ToggleSwitch IsChecked="{Binding HideSplashScreenOnAutoUpdate}" IsEnabled="{Binding AutoUpdate}" Grid.Column="1" Grid.Row="7" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,4"/>
                     <ui:ToggleSwitch IsChecked="{Binding GlobalAutoActions}" Grid.Column="1" Grid.Row="8" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,4"/>
 
-                    <ComboBox Grid.Column="1" Grid.Row="9" MaxWidth="250" MinWidth="180" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,4" SelectedValuePath="Name" DisplayMemberPath="Name" SelectedValue="{Binding DefaultProfile, Mode=TwoWay}" SelectedItem="{Binding DefaultProfile, Mode=TwoWay}" ItemsSource="{Binding ApplicationProfiles}"/>
+                    <ComboBox Grid.Column="1" Grid.Row="9" MaxWidth="250" MinWidth="180" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,4" DisplayMemberPath="Name" SelectedItem="{Binding DefaultProfile, Mode=TwoWay}" ItemsSource="{Binding ApplicationProfiles}"/>
                     <ComboBox Grid.Column="1" Grid.Row="10" MaxWidth="250" MinWidth="180" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,4" SelectedValuePath="CultureName" DisplayMemberPath="DisplayName" SelectedValue="{Binding Language, Mode=TwoWay}" ItemsSource="{Binding AvailableLanguages}" SelectionChanged="LanguageComboBox_SelectionChanged"/>
                 </Grid>
             </ScrollViewer>

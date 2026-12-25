@@ -22,6 +22,46 @@ namespace AutoActions
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool EnumChildWindows(IntPtr hwnd, WindowEnumProc callback, IntPtr lParam);
 
+        private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr OpenProcess(uint dwDesiredAccess, [MarshalAs(UnmanagedType.Bool)] bool bInheritHandle, int dwProcessId);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool CloseHandle(IntPtr hObject);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool QueryFullProcessImageName(IntPtr hProcess, uint dwFlags, StringBuilder lpExeName, ref int lpdwSize);
+
+        /// <summary>
+        /// Queries the full Win32 executable path of a running process using
+        /// PROCESS_QUERY_LIMITED_INFORMATION (works across 32/64-bit boundaries and
+        /// most elevated processes without requiring VM_READ). Returns null if the
+        /// process has exited or access is denied (e.g. kernel anti-cheat/PPL).
+        /// </summary>
+        public static string GetProcessImagePath(int processId)
+        {
+            if (processId <= 0)
+                return null;
+            IntPtr handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
+            if (handle == IntPtr.Zero)
+                return null;
+            try
+            {
+                int capacity = 1024;
+                var buffer = new StringBuilder(capacity);
+                if (QueryFullProcessImageName(handle, 0, buffer, ref capacity) && capacity > 0)
+                    return buffer.ToString(0, capacity);
+                return null;
+            }
+            finally
+            {
+                CloseHandle(handle);
+            }
+        }
+
         public static int GetWindowProcessId(IntPtr hwnd)
         {
             int pid;

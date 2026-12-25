@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 生成繁体中文(zh-Hant，台湾/香港术语惯例)资源文件
-import re
+import html, re
 
 T = {
  "ActionGroup_HDR":"HDR",
@@ -56,7 +56,7 @@ T = {
  "DeviceUID":"UID",
  "Display":"顯示器",
  "DisplayAction":"顯示器動作",
- "DisplayName":"顯示器名稱",
+ "DisplayName":"顯示名稱",
  "Displays":"顯示器",
  "Download":"從 GitHub 下載",
  "DownloadNewestVersion":"下載",
@@ -127,18 +127,20 @@ T = {
 print("total:", len(T))
 
 def gen(src, dst):
-    txt = open(src, encoding='utf-8-sig').read()
+    with open(src, encoding='utf-8-sig') as f:
+        txt = f.read()
     src_keys = set(re.findall(r'<data name="([^"]+)" xml:space="preserve">', txt))
     def repl(m):
         name, attrs = m.group(1), m.group(2)
         if name in T:
-            return f'<data name="{name}"{attrs}><value>{T[name]}</value>'
+            return f'<data name="{name}"{attrs}><value>{html.escape(T[name])}</value>'
         return m.group(0)
     out = re.sub(r'<data name="([^"]+)"( xml:space="preserve")>\s*<value>(.*?)</value>',
                  repl, txt, flags=re.S)
     hdr = '<!-- Traditional Chinese (zh-Hant) localization. Added by Squarelan on 2026-07-21. Original (C) Heiko Thome / Codectory, GNU GPL v3. -->'
     out = out.replace('<root>', hdr + '\n<root>', 1)
-    open(dst, 'w', encoding='utf-8-sig').write(out)
+    with open(dst, 'w', encoding='utf-8-sig') as f:
+        f.write(out)
     missing = [k for k in src_keys if k not in T]
     print(f"{dst}: keys={len(src_keys)} translated={len(src_keys)-len(missing)} missing={missing}")
 

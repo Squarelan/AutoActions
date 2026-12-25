@@ -43,9 +43,11 @@
         <Grid Grid.Row="1" Height="Auto">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width=" Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Button Grid.Column="1" Content="{x:Static pres:ProjectLocales.OK}"  Command="{Binding OKClickCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" HorizontalAlignment="Right" Width="Auto" Height="Auto"  Margin="0,0,5,5" VerticalAlignment="Bottom"/>
+            <Button Grid.Column="1" Content="{x:Static pres:ProjectLocales.OK}" IsDefault="True" IsEnabled="{Binding CanCreate}" Command="{Binding OKClickCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" HorizontalAlignment="Right" Width="Auto" Height="Auto" Margin="0,0,8,5" VerticalAlignment="Bottom"/>
+            <Button Grid.Column="2" Content="{x:Static pres:ProjectLocales.Close}" IsCancel="True" HorizontalAlignment="Right" Width="Auto" Height="Auto" Margin="0,0,5,5" VerticalAlignment="Bottom"/>
 
         </Grid>
 

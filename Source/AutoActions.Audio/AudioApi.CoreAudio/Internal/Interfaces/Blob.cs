@@ -27,8 +27,8 @@ namespace AudioSwitcher.AudioApi.CoreAudio.Interfaces
 {
     internal struct Blob
     {
-        public IntPtr Data;
         public int Length;
+        public IntPtr Data;
 
         //Code Should Compile at warning level4 without any warnings, 
         //However this struct will give us Warning CS0649: Field [Fieldname] 

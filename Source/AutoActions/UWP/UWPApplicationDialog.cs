@@ -15,7 +15,7 @@ namespace AutoActions.UWP
 
         private ApplicationItem applicationItem = null;
 
-        public ApplicationItem ApplicationItem { get => applicationItem;  set { applicationItem = value; OnPropertyChanged(); } }
+        public ApplicationItem ApplicationItem { get => applicationItem; set { applicationItem = value; UpdateCanCreate(); OnPropertyChanged(); } }
 
 
 

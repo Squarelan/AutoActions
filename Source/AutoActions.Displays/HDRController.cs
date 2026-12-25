@@ -15,15 +15,17 @@ namespace AutoActions.Displays
         readonly static object _dllLock = new object();
 
         [DllImport("HDRController.dll", CallingConvention = CallingConvention.Cdecl)]
-        public static extern IntPtr SetGlobalHDRState(bool enabled);
+        public static extern void SetGlobalHDRState([MarshalAs(UnmanagedType.I1)] bool enabled);
 
         [DllImport("HDRController.dll", CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
         public static extern bool GetGlobalHDRState();
 
         [DllImport("HDRController.dll", CallingConvention = CallingConvention.Cdecl)]
-        public static extern IntPtr SetHDRState(UInt32 uid, bool enabled);
+        public static extern void SetHDRState(UInt32 uid, [MarshalAs(UnmanagedType.I1)] bool enabled);
 
         [DllImport("HDRController.dll", CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
         public static extern bool GetHDRState(UInt32 uid);
 
         [DllImport("HDRController.dll", CallingConvention = CallingConvention.Cdecl)]

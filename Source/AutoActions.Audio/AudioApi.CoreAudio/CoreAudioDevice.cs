@@ -63,13 +63,15 @@ namespace AudioSwitcher.AudioApi.CoreAudio
         public void Dispose()
         {
             Dispose(true);
+            GC.SuppressFinalize(this);
         }
 
         private void Dispose(bool disposing)
         {
             ClearAudioEndpointVolume();
             ClearAudioMeterInformation();
-
+            _properties?.Dispose();
+            _properties = null;
             _device = null;
         }
 
@@ -224,7 +226,7 @@ namespace AudioSwitcher.AudioApi.CoreAudio
 
                 //Something is up with the floating point numbers in Windows, so make sure the volume is correct
                 if (AudioEndpointVolume.MasterVolumeLevelScalar < val)
-                    AudioEndpointVolume.MasterVolumeLevelScalar += 0.0001F;
+                    AudioEndpointVolume.MasterVolumeLevelScalar = Math.Min(1.0F, AudioEndpointVolume.MasterVolumeLevelScalar + 0.0001F);
             }
         }
 
@@ -251,22 +253,30 @@ namespace AudioSwitcher.AudioApi.CoreAudio
 
         private void HandlePropertyChanged(DevicePropertyChangedEventArgs propertyChangedEvent)
         {
+            var device = _device;
+            if (device == null)
+                return;
             ComThread.BeginInvoke(() =>
             {
-                LoadProperties(_device);
+                if (_device != null)
+                    LoadProperties(_device);
             })
             .ContinueWith(x =>
             {
-                OnPropertyChanged(propertyChangedEvent.PropertyName);
+                if (!x.IsFaulted)
+                    OnPropertyChanged(propertyChangedEvent.PropertyName);
             });
         }
 
         private void HandleStateChanged(DeviceStateChangedEventArgs stateChangedEvent)
         {
             _state = stateChangedEvent.State.AsEDeviceState();
-
-            ReloadAudioEndpointVolume(_device);
-            ReloadAudioMeterInformation(_device);
+            var device = _device;
+            if (device != null)
+            {
+                ReloadAudioEndpointVolume(device);
+                ReloadAudioMeterInformation(device);
+            }
 
             OnPropertyChanged("State");
         }
@@ -300,7 +310,8 @@ namespace AudioSwitcher.AudioApi.CoreAudio
 
         private void AudioEndpointVolume_OnVolumeNotification(AudioVolumeNotificationData data)
         {
-            RaiseVolumeChanged(Volume);
+            // Never call back into IAudioEndpointVolume from inside OnNotify (MSDN deadlock hazard).
+            RaiseVolumeChanged((int)Math.Round(data.MasterVolume * 100, 0));
 
             //Fire the muted changed here too
             OnPropertyChanged("IsMuted");

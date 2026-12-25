@@ -10,12 +10,6 @@
              d:DataContext="{d:DesignInstance Type=info:LogsStorage, IsDesignTimeCreatable=False}"
              mc:Ignorable="d" MinWidth="300" MinHeight="600" Background="{DynamicResource WindowBackgroundBrush}" >
 
-    <i:Interaction.Triggers>
-        <i:EventTrigger EventName="Loaded">
-            <i:InvokeCommandAction Command="{Binding LoadedCommand}"/>
-        </i:EventTrigger>
-    </i:Interaction.Triggers>
-
     <UserControl.Resources>
         <DataTemplate x:Key="LogEntryTemplate" DataType="LogEntry">
             <Grid>

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import re, sys
+import html, re
 
 # 中文翻译词典 (zh-Hans)
 T = {
@@ -56,7 +56,7 @@ T = {
  "DeviceUID":"UID",
  "Display":"显示器",
  "DisplayAction":"显示器动作",
- "DisplayName":"显示器名称",
+ "DisplayName":"显示名称",
  "Displays":"显示器",
  "Download":"从 GitHub 下载",
  "DownloadNewestVersion":"下载",
@@ -126,28 +126,32 @@ T = {
 }
 print("dict total loaded:", len(T))
 
-def gen(src, dst, keys):
-    txt = open(src, encoding='utf-8-sig').read()
+def gen(src, dst):
+    with open(src, encoding='utf-8-sig') as f:
+        txt = f.read()
     # 记录源文件里的可译键(带 xml:space="preserve" 的)
     src_keys = set(re.findall(r'<data name="([^"]+)" xml:space="preserve">', txt))
     def repl(m):
-        name, attrs, val = m.group(1), m.group(2), m.group(3)
+        name, attrs = m.group(1), m.group(2)
         if name in T:
-            return f'<data name="{name}"{attrs}><value>{T[name]}</value>'
+            return f'<data name="{name}"{attrs}><value>{html.escape(T[name])}</value>'
         return m.group(0)  # 未翻译,保留原文
     out = re.sub(r'<data name="([^"]+)"( xml:space="preserve")>\s*<value>(.*?)</value>',
                  repl, txt, flags=re.S)
-    open(dst, 'w', encoding='utf-8-sig').write(out)
+    hdr = '<!-- Simplified Chinese (zh-Hans) localization. Added by Squarelan on 2026-07-21. Derived from ProjectLocales.resx. Original (C) Heiko Thome / Codectory, GNU GPL v3. -->'
+    out = out.replace('<root>', hdr + '\n<root>', 1)
+    with open(dst, 'w', encoding='utf-8-sig') as f:
+        f.write(out)
     translated = [k for k in src_keys if k in T]
     missing = [k for k in src_keys if k not in T]
     return src_keys, translated, missing
 
 sk, tr, ms = gen("Source/AutoActions.ProjectResources/ProjectLocales.resx",
-                 "Source/AutoActions.ProjectResources/ProjectLocales.zh-Hans.resx", T)
+                 "Source/AutoActions.ProjectResources/ProjectLocales.zh-Hans.resx")
 print(f"ProjectLocales: 源键{len(sk)} 已译{len(tr)} 未译{len(ms)}")
 print("  未译键:", ms)
 
 sk2, tr2, ms2 = gen("Source/AutoActions.Displays/Locale.resx",
-                    "Source/AutoActions.Displays/Locale.zh-Hans.resx", T)
+                    "Source/AutoActions.Displays/Locale.zh-Hans.resx")
 print(f"Displays: 源键{len(sk2)} 已译{len(tr2)} 未译{len(ms2)}")
 print("  未译键:", ms2)

@@ -71,7 +71,7 @@ namespace AutoActions.Profiles
         public Guid GUID
         {
             get { return _guid; }
-            set { if (value.Equals(Guid.Empty)) _guid = Guid.NewGuid(); _guid = value; OnPropertyChanged(); }
+            set { _guid = value.Equals(Guid.Empty) ? Guid.NewGuid() : value; OnPropertyChanged(); }
         }
 
         private string _name = "-";

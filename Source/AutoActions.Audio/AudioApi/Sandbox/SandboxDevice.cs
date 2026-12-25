@@ -59,7 +59,17 @@ namespace AudioSwitcher.AudioApi.Sandbox
             get { return isMuted; }
         }
 
-        public override int Volume { get; set; }
+        private int _volume;
+
+        public override int Volume
+        {
+            get => _volume;
+            set
+            {
+                _volume = value;
+                VolumeChanged?.Invoke(this, new DeviceVolumeChangedEventArgs(this, value));
+            }
+        }
 
         public override bool Mute(bool mute)
         {

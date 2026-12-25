@@ -52,16 +52,13 @@ namespace AutoActions.UWP
                 CloseHandle(ptrProcess);
             }
 
-            if (appName.Contains(".") && appName.Contains("_"))
-            {
-                int length = appName.LastIndexOf('_') - appName.IndexOf('.');
-                appName.Substring(appName.IndexOf('.'), length);
-            }
-
             try
             {
-                if (!CheckIfRunning(Process.GetProcessById(pid)))
-                    appName = string.Empty;
+                using (Process process = Process.GetProcessById(pid))
+                {
+                    if (!CheckIfRunning(process))
+                        appName = string.Empty;
+                }
             }
             catch (Exception)
             {
@@ -74,14 +71,20 @@ namespace AutoActions.UWP
 
         public static bool CheckIfRunning(Process process)
         {
-            string commandline;
+            string commandline = null;
             using (ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT CommandLine FROM Win32_Process WHERE ProcessId = " + process.Id))
             using (ManagementObjectCollection objects = searcher.Get())
             {
-                commandline = objects.Cast<ManagementBaseObject>().SingleOrDefault()?["CommandLine"]?.ToString();
+                foreach (ManagementBaseObject item in objects)
+                {
+                    using (item)
+                    {
+                        commandline = item["CommandLine"]?.ToString();
+                    }
+                }
             }
 
-            return commandline == null ||  commandline.ToUpperInvariant().EndsWith("BT") ? false : true;
+            return commandline == null || !commandline.ToUpperInvariant().EndsWith("BT");
 
         }
 

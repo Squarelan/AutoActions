@@ -43,13 +43,14 @@ internal sealed class UpdateTransaction
         Directory.CreateDirectory(backupRoot);
         foreach (var change in changes)
         {
-            UpdatePaths.NoReparsePoints(change.Target);
+            UpdatePaths.NoReparsePointsWithin(root, change.Target);
             string? backup = null;
             if (File.Exists(change.Target))
             {
                 backup = UpdatePaths.Resolve(backupRoot, Path.GetRelativePath(root, change.Target));
                 Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
                 File.Copy(change.Target, backup);
+                UpdatePaths.ClearReadOnly(backup);
             }
             backups.Add(change.Target, backup);
             progress?.Invoke(new(UpdateStage.BackingUp, Path.GetRelativePath(root, change.Target), ++backedUp, changes.Count));
@@ -64,7 +65,7 @@ internal sealed class UpdateTransaction
         {
             foreach (var change in changes)
             {
-                UpdatePaths.NoReparsePoints(change.Target);
+                UpdatePaths.NoReparsePointsWithin(root, change.Target);
                 UpdateStage stage = change.Source is null ? UpdateStage.CleaningLegacy : UpdateStage.Installing;
                 progress?.Invoke(new(stage, Path.GetRelativePath(root, change.Target), change.Source is null ? cleaned : installed, change.Source is null ? cleanupCount : installCount));
                 if (change.Source is not null)
@@ -75,6 +76,7 @@ internal sealed class UpdateTransaction
                 }
                 else if (File.Exists(change.Target))
                 {
+                    UpdatePaths.ClearReadOnly(change.Target);
                     File.Delete(change.Target);
                     applied.Add(change.Target);
                 }
@@ -90,13 +92,17 @@ internal sealed class UpdateTransaction
                 string target = applied[index];
                 try
                 {
-                    UpdatePaths.NoReparsePoints(target);
+                    UpdatePaths.NoReparsePointsWithin(root, target);
                     if (backups[target] is string backup)
                     {
                         CreateParents(target, createdDirectories);
                         ReplaceFile(backup, target);
                     }
-                    else if (File.Exists(target)) File.Delete(target);
+                    else if (File.Exists(target))
+                    {
+                        UpdatePaths.ClearReadOnly(target);
+                        File.Delete(target);
+                    }
                 }
                 catch (Exception rollbackFailure)
                 {
@@ -107,7 +113,7 @@ internal sealed class UpdateTransaction
             {
                 try
                 {
-                    UpdatePaths.NoReparsePoints(directory);
+                    UpdatePaths.NoReparsePointsWithin(root, directory);
                     if (Directory.Exists(directory) && !Directory.EnumerateFileSystemEntries(directory).Any())
                         Directory.Delete(directory, recursive: false);
                 }
@@ -126,9 +132,9 @@ internal sealed class UpdateTransaction
             if (!UpdatePaths.IsWithin(root, current)) throw new InvalidDataException("Parent directory escaped the installation.");
             created.Add(current);
         }
-        UpdatePaths.NoReparsePoints(parent);
+        UpdatePaths.NoReparsePointsWithin(root, parent);
         Directory.CreateDirectory(parent);
-        UpdatePaths.NoReparsePoints(parent);
+        UpdatePaths.NoReparsePointsWithin(root, parent);
     }
 
     private void ReplaceFile(string source, string target)
@@ -139,17 +145,27 @@ internal sealed class UpdateTransaction
         {
             UpdatePaths.NoReparsePoints(source);
             File.Copy(source, staged);
-            UpdatePaths.NoReparsePoints(target);
+            UpdatePaths.ClearReadOnly(staged);
+            UpdatePaths.NoReparsePointsWithin(root, target);
+            if (File.Exists(target))
+                UpdatePaths.ClearReadOnly(target);
             // The staging file is on the destination volume; a failed rename leaves the old file intact.
             File.Move(staged, target, overwrite: true);
         }
         finally
         {
-            UpdatePaths.NoReparsePoints(staged);
-            if (File.Exists(staged))
+            try
             {
-                File.SetAttributes(staged, File.GetAttributes(staged) & ~FileAttributes.ReadOnly);
-                File.Delete(staged);
+                UpdatePaths.NoReparsePointsWithin(root, staged);
+                if (File.Exists(staged))
+                {
+                    UpdatePaths.ClearReadOnly(staged);
+                    File.Delete(staged);
+                }
+            }
+            catch
+            {
+                // Best-effort staging cleanup must never mask the primary update/rollback exception.
             }
         }
     }

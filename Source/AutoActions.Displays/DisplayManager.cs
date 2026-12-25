@@ -23,6 +23,7 @@ namespace AutoActions.Displays
         public static GraphicsCardType GraphicsCardType => Instance.GraphicsCardType;
 
 
+        private static readonly object _instanceLock = new object();
         private static IDisplayManagerBase _instance = null;
 
         public static IDisplayManagerBase Instance
@@ -31,21 +32,27 @@ namespace AutoActions.Displays
             {
                 if (_instance == null)
                 {
-                    try
+                    lock (_instanceLock)
                     {
-                        NvAPIWrapper.NVIDIA.Initialize();
-                        if (NvAPIWrapper.GPU.PhysicalGPU.GetPhysicalGPUs().Count() > 0)
+                        if (_instance == null)
                         {
-                            _instance = new DisplayManagerNvidia();
+                            try
+                            {
+                                NvAPIWrapper.NVIDIA.Initialize();
+                                if (NvAPIWrapper.GPU.PhysicalGPU.GetPhysicalGPUs().Any())
+                                {
+                                    _instance = new DisplayManagerNvidia();
+                                }
+                                else
+                                {
+                                    _instance = new DisplayManagerGeneric();
+                                }
+                            }
+                            catch (Exception)
+                            {
+                                _instance = new DisplayManagerGeneric();
+                            }
                         }
-                        else
-                        {
-                            _instance = new DisplayManagerGeneric();
-                        }
-                    }
-                    catch (Exception)
-                    {
-                        _instance = new DisplayManagerGeneric();
                     }
                 }
                 return _instance;

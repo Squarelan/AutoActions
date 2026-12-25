@@ -49,7 +49,18 @@ namespace AutoActions.Displays
         }
 
         public bool GlobalHDRIsActive { get; private set; } = false;
-        public bool SelectedHDR { get => _selectedHDR; set { _selectedHDR = value; OnPropertyChanged(); } } 
+        public bool SelectedHDR
+        {
+            get => _selectedHDR;
+            set
+            {
+                _selectedHDR = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(GlobalAutoActions));
+            }
+        }
+
+        public bool GlobalAutoActions => !SelectedHDR;
 
         public event EventHandler HDRIsActiveChanged;
 
@@ -69,11 +80,11 @@ namespace AutoActions.Displays
 
         public void LoadKnownDisplays(List<Display> knownMonitors)
         {
-            //foreach (var monitor in knownMonitors)
-            //    Displays.Add(monitor);
-            MergeMonitors(knownMonitors);
-
-            MergeMonitors(GetActiveMonitors());
+            lock (_lockUpdateDisplays)
+            {
+                MergeMonitors(knownMonitors);
+                MergeMonitors(GetActiveMonitors());
+            }
         }
 
         public void UpdateDisplays()
@@ -114,7 +125,10 @@ namespace AutoActions.Displays
                 HDRController.SetGlobalHDRState(true);
             else
             {
-                foreach (Display display in Displays)
+                List<Display> snapshot;
+                lock (_lockUpdateDisplays)
+                    snapshot = Displays.ToList();
+                foreach (Display display in snapshot)
                     if (display.Managed)
                         ActivateHDR(display);
             }
@@ -126,10 +140,12 @@ namespace AutoActions.Displays
                 HDRController.SetGlobalHDRState(false);
             else
             {
-                foreach (Display display in Displays)
+                List<Display> snapshot;
+                lock (_lockUpdateDisplays)
+                    snapshot = Displays.ToList();
+                foreach (Display display in snapshot)
                     if (display.Managed)
                         DeactivateHDR(display);
-
             }
         }
 
@@ -137,21 +153,25 @@ namespace AutoActions.Displays
         {
             List<Display> displays = new List<Display>();
             DISPLAY_DEVICE d = new DISPLAY_DEVICE();
-            DEVMODE dm = new DEVMODE();
             d.cb = Marshal.SizeOf(d);
 
             uint displayID = 0;
             while (NativeMethods.EnumDisplayDevices(null, displayID, ref d, 0))
             {
+                DEVMODE dm = new DEVMODE();
+                dm.dmSize = checked((short)Marshal.SizeOf(dm));
                 DisplayInformation displayInfo;
                 if (0 != NativeMethods.EnumDisplaySettings(d.DeviceName, NativeMethods.ENUM_CURRENT_SETTINGS, ref dm))
                     displayInfo = new DisplayInformation(displayID, d, dm);
                 else
                     displayInfo = new DisplayInformation(displayID, d);
-                Display display = new Display(displayInfo, GetUID(displayID));
-                display.ColorDepth = (ColorDepth)HDRController.GetColorDepth(display.UID);
-                if (!displays.Any(m => m.ID.Equals(display.ID)) && display.UID != 0)
+                uint uid = GetUID(displayID);
+                if (uid != 0 && !displays.Any(m => m.ID.Equals(displayID)))
+                {
+                    Display display = new Display(displayInfo, uid);
+                    display.ColorDepth = (ColorDepth)HDRController.GetColorDepth(display.UID);
                     displays.Add(display);
+                }
                 displayID++;
             }
             return displays;
@@ -159,20 +179,10 @@ namespace AutoActions.Displays
 
         public ColorDepth GetColorDepth(Display display)
         {
-            DISPLAY_DEVICE d = new DISPLAY_DEVICE();
-            DEVMODE dm = new DEVMODE();
-            d.cb = Marshal.SizeOf(d);
-
-
-            NativeMethods.EnumDisplayDevices(null, display.ID, ref d, 0);
-
-            if (0 != NativeMethods.EnumDisplaySettings(
-                d.DeviceName, NativeMethods.ENUM_CURRENT_SETTINGS, ref dm))
-            {
-
-                return (ColorDepth)dm.dmBitsPerPel;
-            }
-            return ColorDepth.BPCUnkown;
+            if (display == null || display.UID == 0)
+                return ColorDepth.BPCUnkown;
+            uint bpc = HDRController.GetColorDepth(display.UID);
+            return Enum.IsDefined(typeof(ColorDepth), (int)bpc) ? (ColorDepth)bpc : ColorDepth.BPCUnkown;
         }
 
         public bool GetHDRState(Display display)
@@ -185,8 +195,10 @@ namespace AutoActions.Displays
             DISPLAY_DEVICE d = new DISPLAY_DEVICE();
             DEVMODE dm = new DEVMODE();
             d.cb = Marshal.SizeOf(d);
+            dm.dmSize = checked((short)Marshal.SizeOf(dm));
 
-            NativeMethods.EnumDisplayDevices(null, display.ID, ref d, 0);
+            if (!NativeMethods.EnumDisplayDevices(null, display.ID, ref d, 0))
+                return 0;
 
             if (0 != NativeMethods.EnumDisplaySettings(
                 d.DeviceName, NativeMethods.ENUM_CURRENT_SETTINGS, ref dm))
@@ -202,9 +214,10 @@ namespace AutoActions.Displays
             DISPLAY_DEVICE d = new DISPLAY_DEVICE();
             DEVMODE dm = new DEVMODE();
             d.cb = Marshal.SizeOf(d);
+            dm.dmSize = checked((short)Marshal.SizeOf(dm));
 
-
-            NativeMethods.EnumDisplayDevices(null, display.ID, ref d, 0);
+            if (!NativeMethods.EnumDisplayDevices(null, display.ID, ref d, 0))
+                return Size.Empty;
 
             if (0 != NativeMethods.EnumDisplaySettings(
                 d.DeviceName, NativeMethods.ENUM_CURRENT_SETTINGS, ref dm))
@@ -238,11 +251,13 @@ namespace AutoActions.Displays
                     Displays.Remove(monitor);
                 foreach (Display monitor in activeMonitors)
                 {
-                    if (monitor.UID != 0 && !Displays.Any(m => m.UID.Equals(monitor.UID)))
+                    if (monitor == null || monitor.UID == 0)
+                        continue;
+                    Display existingMonitor = Displays.FirstOrDefault(m => m.UID.Equals(monitor.UID));
+                    if (existingMonitor == null)
                         Displays.Add(monitor);
                     else
                     {
-                        Display existingMonitor = Displays.First(m => m.UID.Equals(monitor.UID));
                         existingMonitor.Name = monitor.Name;
                         existingMonitor.ColorDepth = monitor.ColorDepth;
                         existingMonitor.RefreshRate = monitor.RefreshRate;
@@ -250,17 +265,15 @@ namespace AutoActions.Displays
                         existingMonitor.GraphicsCard = monitor.GraphicsCard;
                         existingMonitor.ID = monitor.ID;
                         existingMonitor.IsPrimary = monitor.IsPrimary;
-                        existingMonitor.Resolution = monitor.Resolution;
                         existingMonitor.Tag = monitor.Tag;
-
-
                     }
-
                 }
             }
             catch (Exception ex)
             {
-                var handlers = _exceptionThrown?.GetInvocationList();
+                Delegate[] handlers;
+                lock (_lockExceptionThrown)
+                    handlers = _exceptionThrown?.GetInvocationList();
                 if (handlers == null)
                     return;
 
@@ -293,7 +306,7 @@ namespace AutoActions.Displays
             Func<DEVMODE, DEVMODE> func = (dm) =>
             {
                 dm.dmDisplayFrequency = refreshRate;
-
+                dm.dmFields |= DM.DisplayFrequency;
                 return dm;
             };
             ChangeDisplaySetting(display.ID, func);
@@ -305,6 +318,7 @@ namespace AutoActions.Displays
             {
                 dm.dmPelsHeight = Convert.ToInt32(resolution.Height);
                 dm.dmPelsWidth = Convert.ToInt32(resolution.Width);
+                dm.dmFields |= DM.PelsWidth | DM.PelsHeight;
                 return dm;
             };
             ChangeDisplaySetting(display.ID, func);

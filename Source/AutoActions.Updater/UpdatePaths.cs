@@ -34,7 +34,7 @@ internal static class UpdatePaths
         }
         string full = Path.GetFullPath(Path.Combine(root, Path.Combine(parts)));
         if (!IsWithin(root, full)) throw new InvalidDataException("Update path escaped its directory.");
-        NoReparsePoints(full);
+        NoReparsePointsWithin(root, full);
         return full;
     }
 
@@ -56,28 +56,52 @@ internal static class UpdatePaths
 
     internal static void NoReparsePoints(string path)
     {
-        for (string? current = Path.GetFullPath(path); current is not null; current = Path.GetDirectoryName(current))
+        string full = Path.GetFullPath(path);
+        CheckSingleNotReparsePoint(full);
+    }
+
+    internal static void NoReparsePointsWithin(string boundaryRoot, string path)
+    {
+        string normalizedRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(boundaryRoot));
+        for (string? current = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+            current is not null;
+            current = Path.GetDirectoryName(current))
         {
-            FileAttributes attributes;
-            try { attributes = File.GetAttributes(current); }
-            catch (FileNotFoundException) { continue; }
-            catch (DirectoryNotFoundException) { continue; }
-            if ((attributes & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidDataException($"Update paths must not traverse a link or junction: {current}");
+            CheckSingleNotReparsePoint(current);
+            if (string.Equals(current, normalizedRoot, StringComparison.OrdinalIgnoreCase))
+                break;
         }
+    }
+
+    private static void CheckSingleNotReparsePoint(string path)
+    {
+        FileAttributes attributes;
+        try { attributes = File.GetAttributes(path); }
+        catch (FileNotFoundException) { return; }
+        catch (DirectoryNotFoundException) { return; }
+        if ((attributes & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException($"Update paths must not traverse a link or junction: {path}");
+    }
+
+    internal static void ClearReadOnly(string path)
+    {
+        FileAttributes attributes = File.GetAttributes(path);
+        if ((attributes & FileAttributes.ReadOnly) != 0)
+            File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
     }
 
     internal static IEnumerable<string> Files(string directory)
     {
+        string normalizedRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
         var pending = new Stack<string>();
-        pending.Push(directory);
+        pending.Push(normalizedRoot);
         while (pending.Count != 0)
         {
             string current = pending.Pop();
-            NoReparsePoints(current);
+            NoReparsePointsWithin(normalizedRoot, current);
             foreach (string entry in Directory.EnumerateFileSystemEntries(current))
             {
-                NoReparsePoints(entry);
+                NoReparsePointsWithin(normalizedRoot, entry);
                 if (Directory.Exists(entry)) pending.Push(entry);
                 else yield return entry;
             }
@@ -92,7 +116,11 @@ internal static class UpdatePaths
             !Guid.TryParseExact(Path.GetFileName(target), "N", out _))
             throw new InvalidDataException("Refusing to clean a directory not owned by this updater.");
         if (!Directory.Exists(target)) return;
-        foreach (string file in Files(target)) NoReparsePoints(file);
+        foreach (string file in Files(target))
+        {
+            NoReparsePointsWithin(target, file);
+            ClearReadOnly(file);
+        }
         Directory.Delete(target, recursive: true);
     }
 }

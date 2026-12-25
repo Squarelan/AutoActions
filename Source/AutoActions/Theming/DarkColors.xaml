@@ -40,6 +40,7 @@
     <Color x:Key="ControlMouseOverColor">#FF9B9B</Color>
     <Color x:Key="ControlPressedColor">#F27178</Color>
     <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
+    <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="{StaticResource AccentColor}"/>
     <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="{StaticResource AccentColor}"/>
     <SolidColorBrush x:Key="MouseOverBrush" Color="{StaticResource ControlMouseOverColor}"/>
     <SolidColorBrush x:Key="PressedBrush" Color="{StaticResource ControlPressedColor}"/>

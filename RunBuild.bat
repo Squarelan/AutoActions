@@ -1,3 +1,3 @@
 @echo off
-powershell.exe -NoProfile -File "%~dp0Build.ps1" -Publish %*
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Build.ps1" -Publish %*
 exit /b %errorlevel%

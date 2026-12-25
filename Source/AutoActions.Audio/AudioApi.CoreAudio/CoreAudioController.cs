@@ -42,23 +42,54 @@ namespace AudioSwitcher.AudioApi.CoreAudio
             Dispose(false);
         }
 
+        private int _disposed;
+
         protected override void Dispose(bool disposing)
         {
-            if (_innerEnumerator != null)
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
+                return;
+
+            var enumerator = _innerEnumerator;
+            var client = _notificationClient;
+            _innerEnumerator = null;
+            _notificationClient = null;
+            if (enumerator != null)
             {
                 ComThread.BeginInvoke(() =>
                 {
-                    _innerEnumerator.UnregisterEndpointNotificationCallback(_notificationClient);
-                    _notificationClient = null;
-                    _innerEnumerator = null;
+                    try
+                    {
+                        if (client != null)
+                            enumerator.UnregisterEndpointNotificationCallback(client);
+                    }
+                    catch { }
                 });
             }
 
-            if (_deviceCache != null)
-                _deviceCache.Clear();
+            List<CoreAudioDevice> cached = null;
+            var lockAcquired = _lock.AcquireWriteLockNonReEntrant();
+            try
+            {
+                if (_deviceCache != null)
+                {
+                    cached = _deviceCache.ToList();
+                    _deviceCache.Clear();
+                }
+            }
+            finally
+            {
+                if (lockAcquired)
+                    _lock.ExitWriteLock();
+            }
 
-            if (_lock != null)
-                _lock.Dispose();
+            if (cached != null)
+            {
+                foreach (var device in cached)
+                {
+                    try { device.Dispose(); }
+                    catch { }
+                }
+            }
 
             GC.SuppressFinalize(this);
         }
@@ -163,6 +194,10 @@ namespace AudioSwitcher.AudioApi.CoreAudio
 
             try
             {
+                device = _deviceCache.FirstOrDefault(x => String.Equals(x.RealId, id, StringComparison.InvariantCultureIgnoreCase));
+                if (device != null)
+                    return device;
+
                 device = new CoreAudioDevice(mDevice, this);
                 _deviceCache.Add(device);
 
@@ -249,27 +284,36 @@ namespace AudioSwitcher.AudioApi.CoreAudio
 
         public override CoreAudioDevice GetDefaultDevice(DeviceType deviceType, Role role)
         {
-            var acquiredLock = _lock.AcquireReadLockNonReEntrant();
+            var enumerator = _innerEnumerator;
+            if (enumerator == null)
+                return null;
 
-            try
+            string devId = ComThread.Invoke(() =>
             {
-                IMMDevice dev;
-                _innerEnumerator.GetDefaultAudioEndpoint(deviceType.AsEDataFlow(), role.AsERole(), out dev);
-                if (dev == null)
+                IMMDevice dev = null;
+                try
+                {
+                    int hr = enumerator.GetDefaultAudioEndpoint(deviceType.AsEDataFlow(), role.AsERole(), out dev);
+                    if (hr != 0 || dev == null)
+                        return null;
+                    dev.GetId(out string id);
+                    return id;
+                }
+                catch
+                {
                     return null;
+                }
+                finally
+                {
+                    if (dev != null && System.Runtime.InteropServices.Marshal.IsComObject(dev))
+                        System.Runtime.InteropServices.Marshal.ReleaseComObject(dev);
+                }
+            });
 
-                string devId;
-                dev.GetId(out devId);
-                if (String.IsNullOrEmpty(devId))
-                    return null;
+            if (String.IsNullOrEmpty(devId))
+                return null;
 
-                return _deviceCache.FirstOrDefault(x => x.RealId == devId);
-            }
-            finally
-            {
-                if (acquiredLock)
-                    _lock.ExitReadLock();
-            }
+            return GetDevice(devId);
         }
 
         public override IEnumerable<CoreAudioDevice> GetDevices(DeviceType deviceType, DeviceState state)
@@ -312,7 +356,10 @@ namespace AudioSwitcher.AudioApi.CoreAudio
             var devicesRemoved = RemoveFromRealId(deviceId);
 
             foreach (var dev in devicesRemoved)
+            {
                 RaiseAudioDeviceChanged(new DeviceRemovedEventArgs(dev));
+                dev.Dispose();
+            }
         }
 
         void ISystemAudioEventClient.OnDefaultDeviceChanged(EDataFlow flow, ERole role, string deviceId)

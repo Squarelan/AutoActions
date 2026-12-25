@@ -125,11 +125,18 @@ namespace AutoActions.Profiles.Actions
 
 
 
+        public void DetachListeners()
+        {
+            if (_contentControlViewModel != null)
+                _contentControlViewModel.PropertyChanged -= ContentControlViewModel_PropertyChanged;
+        }
+
         public void CreateBaseProfileAction(object parameter)
         {
             UpdateCanCreate();
             if (!CanCreate)
                 return;
+            DetachListeners();
             OKClicked?.Invoke(this, EventArgs.Empty);
             CloseDialog(parameter as Window);
         }

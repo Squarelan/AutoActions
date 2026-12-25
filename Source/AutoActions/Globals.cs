@@ -74,7 +74,7 @@ namespace AutoActions
                     Globals.Logs.Add("No settings found. Creating settings file...", false);
                     Settings = new UserAppSettings();
                     Settings.ApplicationProfiles.Add(Profile.DefaultProfile());
-                   SettingsLoadedOnce = true;
+                    SettingsLoadedOnce = true;
                 }
                 FixAssignments();
                 SaveSettings();
@@ -92,6 +92,7 @@ namespace AutoActions
                 Globals.Logs.Add("Failed to load settings", false);
                 Globals.Logs.AddException(ex);
                 Settings = new UserAppSettings();
+                SettingsLoadedOnce = true;
                 SaveSettings(true);
                 Globals.Logs.Add("Created new settings file", false);
             }
@@ -99,34 +100,40 @@ namespace AutoActions
             Globals.Logs.Add("Settings loaded", false);
         }
 
-        private void FixAssignments()
+        internal void FixAssignments()
         {
-            int count = Settings.ApplicationProfileAssignments.Count;
-            for (int i = 0; i < count; i++)
+            if (Settings?.ApplicationProfileAssignments == null || Settings.ApplicationProfileAssignments.Count == 0)
+                return;
+
+            var ordered = Settings.ApplicationProfileAssignments
+                .Select((assignment, index) => (assignment, index))
+                .OrderBy(item => item.assignment.Position < 0 ? int.MaxValue : item.assignment.Position)
+                .ThenBy(item => item.index)
+                .ToList();
+
+            for (int i = 0; i < ordered.Count; i++)
             {
-                int positionCount = Settings.ApplicationProfileAssignments.Count(a => a.Position == i);
-                if (positionCount == 0)
-                {
-                    int u = i;
-                    while (Settings.ApplicationProfileAssignments.Count(a => a.Position == i) == 0)
-                    {
-                        var assignemnt = Settings.ApplicationProfileAssignments.FirstOrDefault(a => a.Position == u);
-                        if (assignemnt != null)
-                            assignemnt.Position = i;
-                        u++;
-                    }
-                }
-                if (positionCount > 1)
-                    Settings.ApplicationProfileAssignments.First(a => a.Position == i).Position = i + 1;
+                if (ordered[i].assignment.Position != i)
+                    ordered[i].assignment.Position = i;
             }
-            while (Settings.ApplicationProfileAssignments.Any(a => a.Position >= count))
+        }
+
+        internal static bool OpenExternalUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)
+                || !Uri.TryCreate(url, UriKind.Absolute, out Uri uri)
+                || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                return false;
+
+            try
             {
-                foreach (var assignment in Settings.ApplicationProfileAssignments)
-                    if (assignment.Position >= count)
-                        do
-                        {
-                            assignment.Position = assignment.Position - 1;
-                        } while (Settings.ApplicationProfileAssignments.Count(a => a.Position == assignment.Position) > 1);
+                using (Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }))
+                    return true;
+            }
+            catch (Exception ex)
+            {
+                Logs.AddException($"Failed to open URL '{url}'.", ex);
+                return false;
             }
         }
 
@@ -195,7 +202,7 @@ namespace AutoActions
         internal static ProcessStartInfo CreateUpdaterStartInfo(GitHubData data, string updatePath, string applicationPath)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
-            string download = Environment.Is64BitOperatingSystem ? data.DirectDownload64 : data.DirectDownload86;
+            string download = Environment.Is64BitProcess ? data.DirectDownload64 : data.DirectDownload86;
             if (string.IsNullOrWhiteSpace(download)) throw new ArgumentException("The update has no download URL.", nameof(data));
             using (var current = Process.GetCurrentProcess())
             {
@@ -225,18 +232,27 @@ namespace AutoActions
                     "Source directory does not exist or could not be found: "
                     + sourceDirName);
             }
+            if ((dir.Attributes & FileAttributes.ReparsePoint) != 0)
+                return;
 
             DirectoryInfo[] dirs = dir.GetDirectories();
 
-            // If the destination directory doesn't exist, create it.       
+            // If the destination directory doesn't exist, create it.
             Directory.CreateDirectory(destDirName);
 
             // Get the files in the directory and copy them to the new location.
             FileInfo[] files = dir.GetFiles();
             foreach (FileInfo file in files)
             {
+                if ((file.Attributes & FileAttributes.ReparsePoint) != 0)
+                    continue;
+                if (file.Name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)
+                    || file.Name.EndsWith(".log", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(file.Name, "UserSettings.json", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(file.Name, "UserSettings.xml", StringComparison.OrdinalIgnoreCase))
+                    continue;
                 string tempPath = Path.Combine(destDirName, file.Name);
-                file.CopyTo(tempPath, false);
+                file.CopyTo(tempPath, true);
             }
 
             // If copying subdirectories, copy them and their contents to new location.
@@ -244,7 +260,9 @@ namespace AutoActions
             {
                 foreach (DirectoryInfo subdir in dirs)
                 {
-                    if (subdir.FullName.Equals(targetDir.FullName))
+                    if ((subdir.Attributes & FileAttributes.ReparsePoint) != 0)
+                        continue;
+                    if (string.Equals(subdir.FullName, targetDir.FullName, StringComparison.OrdinalIgnoreCase))
                         continue;
                     string tempPath = Path.Combine(destDirName, subdir.Name);
                     DirectoryCopy(subdir.FullName, tempPath, copySubDirs);

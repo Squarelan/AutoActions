@@ -23,11 +23,9 @@ namespace AutoActions.UWP
             get
             {
                 if (IsWebApp)
-                    return @"C:\Windows\System32\WWAHost.exe";
+                    return Path.Combine(Environment.SystemDirectory, "WWAHost.exe");
                 else
                     return Path.Combine(InstallLocation, Executable);
-
-
             }
         }
 
@@ -85,10 +83,13 @@ namespace AutoActions.UWP
                         IsWebApp = true;
                     FamilyPackageName = package.Id.FamilyName;
                     FullPackageName = package.Id.FullName;
-                    var a = package.Id.ResourceId;
-                    ApplicationID = appxManifest.Applications?.Application.Id;
-                    Identity = appxManifest.Identity.Name;
-                    IconPath = GetIconPath(Path.Combine(InstallLocation, ((XmlNode[])(appxManifest.Properties.Logo))[0].Value));
+                    ApplicationID = appxManifest.Applications?.Application?.Id ?? string.Empty;
+                    Identity = appxManifest.Identity?.Name ?? string.Empty;
+                    var logoNodes = appxManifest.Properties?.Logo as XmlNode[];
+                    string logoRelative = logoNodes != null && logoNodes.Length > 0 ? logoNodes[0]?.Value : null;
+                    IconPath = string.IsNullOrWhiteSpace(logoRelative)
+                        ? string.Empty
+                        : GetIconPath(Path.Combine(InstallLocation, logoRelative));
                 }
             }
             catch (Exception ex)
@@ -97,33 +98,27 @@ namespace AutoActions.UWP
                 if (File.Exists(appxManifestPath))
                     manifestContent = File.ReadAllText(appxManifestPath);
                 Globals.Logs.AddException($"Error while  retrieving UWP app ({appxManifestPath})\r\n\r\nContent: {manifestContent}.", ex);
-                throw ex;
+                throw;
             }
         }
 
         private static string GetIconPath(string iconPath)
         {
+            if (string.IsNullOrWhiteSpace(iconPath))
+                return string.Empty;
             FileInfo fi = new FileInfo(iconPath);
-            if (fi.Exists) 
+            if (fi.Exists)
                 return fi.FullName;
-            string fileName = fi.Name.Replace(fi.Extension, "");
-            string scale400 = $"{Path.Combine(fi.Directory.FullName, fi.Directory.FullName, fileName)}.scale-400{fi.Extension}";
-            if (File.Exists(scale400))
-                return scale400;
-
-            string scale200 = $"{Path.Combine(fi.Directory.FullName, fi.Directory.FullName, fileName)}.scale-200{fi.Extension}";
-            if (File.Exists(scale200))
-                return scale200;
-
-            string scale150 = $"{Path.Combine(fi.Directory.FullName, fi.Directory.FullName, fileName)}.scale-150{fi.Extension}";
-            if (File.Exists(scale150))
-                return scale150;
-            string scale125 = $"{Path.Combine(fi.Directory.FullName, fi.Directory.FullName, fileName)}.scale-125{fi.Extension}";
-            if (File.Exists(scale125))
-                return scale125;
-            string scale100 = $"{Path.Combine(fi.Directory.FullName, fi.Directory.FullName, fileName)}.scale-100{fi.Extension}";
-            if (File.Exists(scale100))
-                return scale100;
+            if (fi.Directory == null)
+                return string.Empty;
+            string fileName = Path.GetFileNameWithoutExtension(fi.Name);
+            string directory = fi.Directory.FullName;
+            foreach (string scale in new[] { "400", "200", "150", "125", "100" })
+            {
+                string candidate = $"{Path.Combine(directory, fileName)}.scale-{scale}{fi.Extension}";
+                if (File.Exists(candidate))
+                    return candidate;
+            }
             return string.Empty;
         }
 

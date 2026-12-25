@@ -22,14 +22,11 @@ namespace AutoActions.Windows
 			using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RegistryKeyPath))
 			{
 				object registryValueObject = key?.GetValue(RegistryValueName);
-				if (registryValueObject == null)
+				if (registryValueObject is int registryValue)
 				{
-					return WindowsTheme.Light;
+					return registryValue > 0 ? WindowsTheme.Light : WindowsTheme.Dark;
 				}
-
-				int registryValue = (int)registryValueObject;
-
-				return registryValue > 0 ? WindowsTheme.Light : WindowsTheme.Dark;
+				return WindowsTheme.Light;
 			}
 		}
 	}

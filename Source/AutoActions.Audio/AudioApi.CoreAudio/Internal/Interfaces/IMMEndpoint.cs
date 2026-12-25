@@ -6,6 +6,7 @@ namespace AudioSwitcher.AudioApi.CoreAudio.Interfaces
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     internal interface IMMEndpoint
     {
+        [PreserveSig]
         int GetDataFlow([Out] [MarshalAs(UnmanagedType.I4)] out EDataFlow dataFlow);
     }
 }

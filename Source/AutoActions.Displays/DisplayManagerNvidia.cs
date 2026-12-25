@@ -33,7 +33,15 @@ namespace AutoActions.Displays
             var displays = base.GetActiveMonitors();
             foreach (var display in displays)
             {
-                display.Tag = NvAPIWrapper.Native.DisplayApi.GetDisplayIdByDisplayName(display.Name);
+                try
+                {
+                    display.Tag = NvAPIWrapper.Native.DisplayApi.GetDisplayIdByDisplayName(display.Name);
+                }
+                catch
+                {
+                    // Non-NVIDIA displays on hybrid/Optimus systems throw from NvAPI; leave Tag null.
+                    display.Tag = null;
+                }
             }
             return displays;
         }
@@ -41,7 +49,25 @@ namespace AutoActions.Displays
 
         public override void SetColorDepth(Display display, ColorDepth colorDepth)
         {
-            DisplayDevice nvidiaDisplay = new DisplayDevice((uint)display.Tag);
+            if (display == null)
+                throw new ArgumentNullException(nameof(display));
+
+            uint nvidiaDisplayId;
+            if (display.Tag is uint tagId)
+            {
+                nvidiaDisplayId = tagId;
+            }
+            else if (!string.IsNullOrEmpty(display.Name))
+            {
+                nvidiaDisplayId = NvAPIWrapper.Native.DisplayApi.GetDisplayIdByDisplayName(display.Name);
+                display.Tag = nvidiaDisplayId;
+            }
+            else
+            {
+                throw new InvalidOperationException($"Display '{display.Name}' is not backed by an NVIDIA display ID.");
+            }
+
+            DisplayDevice nvidiaDisplay = new DisplayDevice(nvidiaDisplayId);
             NvAPIWrapper.Native.Display.ColorDataDepth nvColorDepth = colorDepth.ConvertNvidiaColorDepth();
             ColorData colorData = new ColorData(nvidiaDisplay.CurrentColorData.ColorFormat, nvidiaDisplay.CurrentColorData.Colorimetry, nvidiaDisplay.CurrentColorData.DynamicRange, nvColorDepth, nvidiaDisplay.CurrentColorData.SelectionPolicy, nvidiaDisplay.CurrentColorData.DesktopColorDepth);
             nvidiaDisplay.SetColorData(colorData);

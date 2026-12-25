@@ -14,7 +14,7 @@ namespace AutoActions.Displays
     [JsonObject(MemberSerialization.OptIn)]
     public class Display : BaseViewModel
     {
-        public static readonly Display AllDisplays = new Display(Locale.AllDisplays, UInt32.MaxValue, UInt32.MaxValue);
+        public static readonly Display AllDisplays = new Display((string)null, UInt32.MaxValue, UInt32.MaxValue);
         private bool _managed = true;
 
         [JsonProperty]
@@ -27,7 +27,15 @@ namespace AutoActions.Displays
 
         private string _name;
 
-        public string Name { get => _name;  set { _name = value; OnPropertyChanged(); } }
+        public string Name
+        {
+            get => _name ?? (IsAllDisplay() ? Locale.AllDisplays : null);
+            set
+            {
+                _name = IsAllDisplay() && string.Equals(value, Locale.AllDisplays, StringComparison.Ordinal) ? null : value;
+                OnPropertyChanged();
+            }
+        }
 
         private string _graphicsCard;
 
@@ -115,7 +123,7 @@ namespace AutoActions.Displays
 
         public bool IsAllDisplay()
         {
-            return UID.Equals(AllDisplays.UID);
+            return UID == UInt32.MaxValue;
         }
 
         public override bool Equals(object obj)

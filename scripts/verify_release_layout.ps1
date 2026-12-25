@@ -191,6 +191,7 @@ try {
     foreach ($culture in @('de', 'zh-Hans', 'zh-Hant')) {
         $required += "$culture/AutoActions.ProjectResources.resources.dll"
         $required += "$culture/AutoActions.Displays.resources.dll"
+        $required += "$culture/AutoActions.Updater.resources.dll"
     }
     foreach ($name in $required) {
         if (-not $files.ContainsKey($name) -or $files[$name].Length -eq 0) { throw "Missing/empty release file: $name" }
@@ -203,7 +204,7 @@ try {
     }
     Assert-ManagedAssemblyVersion $files['WindowsBase.dll'] 'WindowsBase' ([version]'10.0.0.0')
     Assert-SelfContained $files['AutoActions.runtimeconfig.json'] 'AutoActions.runtimeconfig.json' @('Microsoft.NETCore.App', 'Microsoft.WindowsDesktop.App')
-    Assert-SelfContained $files['AutoActions.Updater.runtimeconfig.json'] 'AutoActions.Updater.runtimeconfig.json' @('Microsoft.NETCore.App')
+    Assert-SelfContained $files['AutoActions.Updater.runtimeconfig.json'] 'AutoActions.Updater.runtimeconfig.json' @('Microsoft.NETCore.App', 'Microsoft.WindowsDesktop.App')
     [pscustomobject]@{ Valid = $true; Platform = $Platform; Kind = $kind; Files = $files.Count; Path = $ReleasePath }
 }
 finally { if ($null -ne $archive) { $archive.Dispose() } }

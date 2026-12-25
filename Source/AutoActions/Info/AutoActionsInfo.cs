@@ -29,7 +29,7 @@ namespace AutoActions.Info
         public Version Version
         {
             get { return _version; }
-            set { _version = value; OnPropertyChanged(); }
+            set { _version = value; OnPropertyChanged(); OnPropertyChanged(nameof(NewUpdateAvailabe)); }
         }
 
         private Version _newestVersion;
@@ -69,7 +69,7 @@ namespace AutoActions.Info
         {
             get 
             {
-                return Version.CompareTo(NewestVersion) < 0;
+                return Version != null && NewestVersion != null && Version.CompareTo(NewestVersion) < 0;
             }
         }
 
@@ -114,27 +114,57 @@ namespace AutoActions.Info
 
         private void LoadingGitHubData()
         {
-            if (_gitHubData == null)
-                _gitHubData = GitHubIntegration.GetGitHubData();
-            NewestVersion = _gitHubData.CurrentVersion;
-            ChangeLog = _gitHubData.ChangeLog;
-            LastReleaseDate = _gitHubData.LastReleaseDate;
-            DownloadLink = _gitHubData.DownloadLink;
+            if (_gitHubData != null)
+            {
+                ApplyGitHubData(_gitHubData);
+                return;
+            }
+
+            Task.Run(() =>
+            {
+                try
+                {
+                    GitHubData data = GitHubIntegration.GetGitHubData();
+                    Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        _gitHubData = data;
+                        ApplyGitHubData(data);
+                    }));
+                }
+                catch (Exception ex)
+                {
+                    Globals.Logs.AddException("Failed to fetch release information from GitHub.", ex);
+                    Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        ChangeLog = ex.Message;
+                    }));
+                }
+            });
+        }
+
+        private void ApplyGitHubData(GitHubData data)
+        {
+            if (data == null)
+                return;
+            NewestVersion = data.CurrentVersion;
+            ChangeLog = data.ChangeLog;
+            LastReleaseDate = data.LastReleaseDate;
+            DownloadLink = data.DownloadLink;
         }
 
         private void BuyBeer()
         {
-            Process.Start(new ProcessStartInfo((string)Application.Current.Resources["DonateLink"]));
+            Globals.OpenExternalUrl(Application.Current?.Resources["DonateLink"] as string);
         }
 
         private void OpenGitHub()
         {
-            Process.Start(new ProcessStartInfo((string)Application.Current.Resources["GitHubRepoLink"]));
+            Globals.OpenExternalUrl(Application.Current?.Resources["GitHubRepoLink"] as string);
         }
 
         private void OpenDownloadLink()
         {
-            Process.Start(new ProcessStartInfo(DownloadLink));
+            Globals.OpenExternalUrl(DownloadLink);
         }
 
     }

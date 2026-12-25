@@ -30,12 +30,12 @@
             </ResourceDictionary.MergedDictionaries>
 
             <system:String x:Key="DonateLink">https://www.paypal.com/donate/?hosted_button_id=JXDUAZC7DX7U2</system:String>
-        <system:String x:Key="GitHubRepoLink">https://github.com/Codectory/AutoActions</system:String>
+        <system:String x:Key="GitHubRepoLink">https://github.com/Squarelan/AutoActions</system:String>
 
 
             <Style x:Key="DefaultTabHeader" TargetType="TabItem">
-                <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-                <Setter Property="Foreground" Value="{StaticResource ButtonForegroundBrush}"/>
+                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ButtonForegroundBrush}"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Template">
                     <Setter.Value>
@@ -48,8 +48,8 @@
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsSelected}" Value="True" >
-                                    <Setter TargetName="HeaderContent"  Property="Foreground" Value="{StaticResource ButtonForegroundBrush}"/>
-                                    <Setter TargetName="HeaderBorder" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                    <Setter TargetName="HeaderContent"  Property="Foreground" Value="{DynamicResource ButtonForegroundBrush}"/>
+                                    <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                     <Setter TargetName="HeaderContent" Property="FontSize" Value="{StaticResource DefaultFontSize}"/>
                                     <Setter TargetName="HeaderContent" Property="FontWeight" Value="DemiBold"/>
 
@@ -73,8 +73,8 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type GridViewColumnHeader}">
-                        <Border BorderBrush="White" BorderThickness="1,0,1,0">
-                        <TextBlock Text="{TemplateBinding Content}" Padding="10,5,10,5" Width="{TemplateBinding Width}" TextAlignment="Left" Background="{StaticResource AccentBrush}" Style="{x:Null}"/>
+                        <Border BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1,0,1,0">
+                        <TextBlock Text="{TemplateBinding Content}" Padding="10,5,10,5" Width="{TemplateBinding Width}" TextAlignment="Left" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource ButtonForegroundBrush}" Style="{x:Null}"/>
                         </Border>
 
                     </ControlTemplate>
@@ -84,10 +84,9 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
 
             <Setter Property="OverridesDefaultStyle" Value="True" />
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ButtonForegroundBrush}" />
             <Setter Property="FontSize" Value="15" />
-            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
 
         </Style>
 
@@ -215,11 +214,6 @@
                                         <RotateTransform Angle="-90" />
                                     </Setter.Value>
                                 </Setter>
-                                <Setter TargetName="PART_Track" Property="LayoutTransform">
-                                    <Setter.Value>
-                                        <RotateTransform Angle="-90" />
-                                    </Setter.Value>
-                                </Setter>
                                 <Setter Property="Width" Value="Auto" />
                                 <Setter Property="Height" Value="10" />
                                 <Setter TargetName="Thumb" Property="Tag" Value="Horizontal" />
@@ -230,8 +224,8 @@
                                 <Setter Property="Width" Value="10" />
                                 <Setter Property="Height" Value="Auto" />
                                 <Setter TargetName="Thumb" Property="Tag" Value="Vertical" />
-                                <Setter TargetName="PageDown" Property="Command" Value="ScrollBar.PageLeftCommand" />
-                                <Setter TargetName="PageUp" Property="Command" Value="ScrollBar.PageRightCommand" />
+                                <Setter TargetName="PageDown" Property="Command" Value="ScrollBar.PageUpCommand" />
+                                <Setter TargetName="PageUp" Property="Command" Value="ScrollBar.PageDownCommand" />
                             </Trigger>
 
                         </ControlTemplate.Triggers>
@@ -262,7 +256,7 @@
             <Style x:Key="AddActionButton" TargetType="Button" BasedOn="{StaticResource DefaultButton}">
                 <Style.Setters>
                     <Setter Property="FontSize" Value="20"/>
-                    <Setter Property="Background" Value="{StaticResource ActiveBrush}"/>
+                    <Setter Property="Background" Value="{DynamicResource ActiveBrush}"/>
                     <Setter Property="VerticalAlignment" Value="Stretch"/>
                     <Setter Property="HorizontalAlignment" Value="Left"/>
                     <Setter Property="Height" Value="Auto"/>
@@ -287,7 +281,6 @@
         <corewpf:DialogService x:Key="ProfileDialogService" />
         <corewpf:BitmapToBitmapImageConverter x:Key="BitmapToBitmapImageConverter"/>
         <corewpf:InvertBooleanConverter x:Key="InvertBooleanConverter"/>
-        <corewpf:MainWindowBase x:Key="MainWindowBase"/>
         <corewpf:IsNotNullConverter x:Key="IsNotNullConverter"/>
         <corewpf:SizeTextConverter x:Key="SizeTextConverter"/>
         <corewpf:IsNotZeroConverter x:Key="IsNotZeroConverter"/>

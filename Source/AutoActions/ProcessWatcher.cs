@@ -33,7 +33,7 @@ namespace AutoActions
             }
         }
 
-        private readonly Func<IReadOnlyList<(int Id, string Name)>> _readProcesses;
+        private readonly Func<IReadOnlyList<(int Id, string Name, string ExecutablePath)>> _readProcesses;
         private readonly Func<int> _readForeground;
 
         volatile bool _stopRequested = false;
@@ -60,6 +60,20 @@ namespace AutoActions
         }
 
         internal ProcessWatcher(Func<IReadOnlyList<(int Id, string Name)>> readProcesses, Func<int> readForeground)
+        {
+            if (readProcesses == null) throw new ArgumentNullException(nameof(readProcesses));
+            _readProcesses = () =>
+            {
+                var list = readProcesses();
+                var expanded = new (int Id, string Name, string ExecutablePath)[list.Count];
+                for (int i = 0; i < list.Count; i++)
+                    expanded[i] = (list[i].Id, list[i].Name, null);
+                return expanded;
+            };
+            _readForeground = readForeground ?? throw new ArgumentNullException(nameof(readForeground));
+        }
+
+        internal ProcessWatcher(Func<IReadOnlyList<(int Id, string Name, string ExecutablePath)>> readProcesses, Func<int> readForeground)
         {
             _readProcesses = readProcesses ?? throw new ArgumentNullException(nameof(readProcesses));
             _readForeground = readForeground ?? throw new ArgumentNullException(nameof(readForeground));
@@ -214,17 +228,31 @@ namespace AutoActions
             return pendingEvents;
         }
 
-        private static IReadOnlyList<(int Id, string Name)> ReadProcesses()
+        private IReadOnlyList<(int Id, string Name, string ExecutablePath)> ReadProcesses()
         {
-            var snapshot = new List<(int Id, string Name)>();
+            var watchedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            bool watchUwp = false;
+            foreach (var app in _applications.Keys)
+            {
+                if (!string.IsNullOrEmpty(app.ApplicationName))
+                    watchedNames.Add(app.ApplicationName);
+                if (app.IsUWP)
+                    watchUwp = true;
+            }
+
+            var snapshot = new List<(int Id, string Name, string ExecutablePath)>();
             Process[] processes = Process.GetProcesses();
             try
             {
                 foreach (var process in processes)
                 {
                     string name = process.ProcessName;
-                    if (name == "WWAHost") name = WWAHostHandler.GetProcessName(process.Id);
-                    snapshot.Add((process.Id, name));
+                    string executablePath = null;
+                    if (watchUwp && string.Equals(name, "WWAHost", StringComparison.OrdinalIgnoreCase))
+                        name = WWAHostHandler.GetProcessName(process.Id);
+                    else if (watchedNames.Contains(name))
+                        executablePath = WinAPIFunctions.GetProcessImagePath(process.Id);
+                    snapshot.Add((process.Id, name, executablePath));
                 }
                 return snapshot;
             }
@@ -261,10 +289,7 @@ namespace AutoActions
                     }
                     return true;
                 };
-                using (var hostProcess = Process.GetProcessById(processId))
-                {
-                    WinAPIFunctions.EnumChildWindows(hostProcess.MainWindowHandle, callback, IntPtr.Zero);
-                }
+                WinAPIFunctions.EnumChildWindows(foregroundWindow, callback, IntPtr.Zero);
                 return realProcessId != -1 ? realProcessId : processId;
             }
             catch (Exception)

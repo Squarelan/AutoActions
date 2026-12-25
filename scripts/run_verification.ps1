@@ -28,7 +28,6 @@ $dotnet = (Get-Command dotnet -ErrorAction Stop).Source
 $results = [System.Collections.Generic.List[object]]::new()
 Push-Location $repo
 try {
-    & (Join-Path $PSScriptRoot 'merge_xaml_resources.ps1')
     & (Join-Path $PSScriptRoot 'test_fluent_contract.ps1')
     & (Join-Path $PSScriptRoot 'test_updater_ui_contract.ps1')
     & (Join-Path $PSScriptRoot 'test_icon_assets.ps1')

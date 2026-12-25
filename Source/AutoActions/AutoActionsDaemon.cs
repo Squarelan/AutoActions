@@ -149,29 +149,38 @@ namespace AutoActions
                     Globals.Logs.Add("Initializing...", false);
                     Task.Run(() =>
                     {
-                        if (Settings.CheckForNewVersion)
-                        {
+                        if (!Settings.CheckForNewVersion)
+                            return;
 
+                        CodectoryCore.UI.Wpf.SplashScreen updateScreen = null;
+                        try
+                        {
                             CheckUpdateResult result = Globals.Instance.CheckUpdate();
                             if (result.UpdateAvailable && Settings.AutoUpdate)
                             {
-                            // BeginInvoke: never block this background thread on the UI
-                            // thread. The 1s grace period moves to this thread so the
-                            // splash no longer freezes the UI while it is displayed.
-                            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
-                            {
-                                CodectoryCore.UI.Wpf.SplashScreen updateScreen = new CodectoryCore.UI.Wpf.SplashScreen();
-                                updateScreen.SetImageFromBitmap(ProjectLocales.SplashScreen);
-                                updateScreen.Text = ProjectLocales.Updating;
                                 if (!Settings.HideSplashScreenOnAutoUpdate)
                                 {
-                                    updateScreen.Show();
+                                    Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+                                    {
+                                        updateScreen = new CodectoryCore.UI.Wpf.SplashScreen();
+                                        updateScreen.SetImageFromBitmap(ProjectLocales.SplashScreen);
+                                        updateScreen.Text = ProjectLocales.Updating;
+                                        updateScreen.Show();
+                                    }));
+                                    System.Threading.Thread.Sleep(1000);
                                 }
-                            }));
-                            System.Threading.Thread.Sleep(1000);
 
                                 Globals.Instance.AutoUpdate(result.GitHubData);
                             }
+                        }
+                        catch (Exception ex)
+                        {
+                            Globals.Logs.AddException("Auto-update check/launch failed.", ex);
+                            Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+                            {
+                                try { updateScreen?.Close(); }
+                                catch { }
+                            }));
                         }
                     });
             
@@ -378,16 +387,21 @@ namespace AutoActions
 
         private void LaunchApplication(ApplicationProfileAssignment assingment)
         {
-            Globals.Logs.Add($"Start application {assingment.Application.ApplicationName}", false);
-            try
+            if (assingment?.Application == null)
+                return;
+            var app = assingment.Application;
+            Globals.Logs.Add($"Start application {app.ApplicationName}", false);
+            Task.Run(() =>
             {
-                assingment.Application.StartApplication();
-
-            }
-            catch (Exception ex)
-            {
-                Globals.Logs.AddException(ex);
-            }
+                try
+                {
+                    app.StartApplication();
+                }
+                catch (Exception ex)
+                {
+                    Globals.Logs.AddException(ex);
+                }
+            });
         }
 
         private void Closing()
@@ -398,7 +412,7 @@ namespace AutoActions
             }
             else
             {
-                TrayMenuHelper.SwitchTrayIcon(false);
+                TrayMenuHelper?.SwitchTrayIcon(false);
 
                 Globals.Logs.Add($"Shutting down...", false);
                 Shutdown();
@@ -412,7 +426,7 @@ namespace AutoActions
             Stop();
             try
             {
-                TrayMenuHelper.SwitchTrayIcon(false);
+                TrayMenuHelper?.Dispose();
             }
             catch { }
             Application.Current.Shutdown();
@@ -457,14 +471,17 @@ namespace AutoActions
             adder.DialogService = DialogService;
             adder.OKClicked += (o, e) =>
             {
-                if (!Settings.ApplicationProfileAssignments.Any(pi => pi.Application.ApplicationFilePath == adder.ApplicationItem.ApplicationFilePath))
+                lock (_accessLock)
                 {
-                    var assignment = ApplicationProfileAssignment.NewAssigment(adder.ApplicationItem);
-                    if (Settings.DefaultProfile != null)
-                        assignment.Profile = Settings.DefaultProfile;
+                    if (!Settings.ApplicationProfileAssignments.Any(pi =>
+                        string.Equals(pi.Application?.ApplicationFilePath, adder.ApplicationItem?.ApplicationFilePath, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        var assignment = ApplicationProfileAssignment.NewAssigment(adder.ApplicationItem);
+                        if (Settings.DefaultProfile != null)
+                            assignment.Profile = Settings.DefaultProfile;
+                    }
+                    Settings.ApplicationProfileAssignments.Sort(x => x.Position, System.ComponentModel.ListSortDirection.Ascending);
                 }
-                Settings.ApplicationProfileAssignments.Sort(x => x.Position, System.ComponentModel.ListSortDirection.Ascending);
-
             };
             if (DialogService != null)
                 DialogService.ShowDialogModal(adder, new System.Drawing.Size(800, 600));
@@ -473,13 +490,32 @@ namespace AutoActions
 
         private void EditApplication(ApplicationProfileAssignment assignment)
         {
-
+            if (assignment == null)
+                return;
 
             ApplicationAdder adder = new ApplicationAdder(assignment.Application);
             adder.DialogService = DialogService;
             adder.OKClicked += (o, e) =>
             {
-                assignment.Application = adder.ApplicationItem;
+                lock (_accessLock)
+                {
+                    var oldApp = assignment.Application;
+                    var newApp = adder.ApplicationItem;
+                    assignment.Application = newApp;
+                    if (!ReferenceEquals(oldApp, newApp))
+                    {
+                        if (oldApp != null)
+                        {
+                            ApplicationWatcher?.RemoveProcess(oldApp);
+                            oldApp.PropertyChanged -= SaveSettingsOnPropertyChanged;
+                        }
+                        if (newApp != null)
+                        {
+                            ApplicationWatcher?.AddProcess(newApp);
+                            newApp.PropertyChanged += SaveSettingsOnPropertyChanged;
+                        }
+                    }
+                }
             };
             if (DialogService != null)
                 DialogService.ShowDialogModal(adder, new System.Drawing.Size(800, 600));
@@ -487,25 +523,31 @@ namespace AutoActions
 
         private void RemoveAssignment(ApplicationProfileAssignment assignment)
         {
-            Settings.ApplicationProfileAssignments.Remove(assignment);
-            Settings.ApplicationProfileAssignments.Sort(x => x.Position, System.ComponentModel.ListSortDirection.Ascending);
-
+            lock (_accessLock)
+            {
+                Settings.ApplicationProfileAssignments.Remove(assignment);
+                Settings.ApplicationProfileAssignments.Sort(x => x.Position, System.ComponentModel.ListSortDirection.Ascending);
+            }
         }
 
         private void MoveAssignmentDown(ApplicationProfileAssignment assignment)
         {
-            if (assignment.Position == Settings.ApplicationProfileAssignments.Count - 1)
-                return;
-            Settings.ApplicationProfileAssignments.Move(assignment.Position, assignment.Position + 1);
-
+            lock (_accessLock)
+            {
+                if (assignment == null || assignment.Position >= Settings.ApplicationProfileAssignments.Count - 1)
+                    return;
+                Settings.ApplicationProfileAssignments.Move(assignment.Position, assignment.Position + 1);
+            }
         }
 
         private void MoveAssignmentUp(ApplicationProfileAssignment assignment)
         {
-            if (assignment.Position == 0)
-                return;
-            Settings.ApplicationProfileAssignments.Move(assignment.Position, assignment.Position - 1);
-
+            lock (_accessLock)
+            {
+                if (assignment == null || assignment.Position <= 0)
+                    return;
+                Settings.ApplicationProfileAssignments.Move(assignment.Position, assignment.Position - 1);
+            }
         }
 
         private void AddProfile()
@@ -541,18 +583,21 @@ namespace AutoActions
             {
                 try
                 {
-                    if (e.PropertyName.Equals(nameof(Settings.AutoStart)))
+                    if (string.Equals(e.PropertyName, nameof(Settings.AutoStart), StringComparison.Ordinal))
                     {
-                        if (Settings.AutoStart)
-                            AutoStart.Activate(ProjectLocales.AutoActions, System.Reflection.Assembly.GetEntryAssembly().Location);
-                        else
-                            AutoStart.Deactivate(ProjectLocales.AutoActions, System.Reflection.Assembly.GetEntryAssembly().Location);
+                        string executablePath = Environment.ProcessPath ?? System.Reflection.Assembly.GetEntryAssembly()?.Location;
+                        if (!string.IsNullOrEmpty(executablePath))
+                        {
+                            if (Settings.AutoStart)
+                                AutoStart.Activate(ProjectLocales.AutoActions, executablePath);
+                            else
+                                AutoStart.Deactivate(ProjectLocales.AutoActions, executablePath);
+                        }
                     }
-                    else if (Settings.GlobalAutoActions)
+                    else if (string.Equals(e.PropertyName, nameof(Settings.GlobalAutoActions), StringComparison.Ordinal))
+                    {
                         DisplayManagerHandler.Instance.SelectedHDR = !Settings.GlobalAutoActions;
-
-
-
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -581,7 +626,7 @@ namespace AutoActions
                     foreach (Display display in e.OldItems)
                     {
                         Globals.Logs.Add($"Display removed: {display.Name}", false);
-                        display.PropertyChanged += Monitor_PropertyChanged;
+                        display.PropertyChanged -= Monitor_PropertyChanged;
                     }
                     break;
             }
@@ -623,6 +668,12 @@ namespace AutoActions
                         profile.ApplicationStarted.CollectionChanged -= ProfileActions_CollectionChanged;
                         profile.ApplicationLostFocus.CollectionChanged -= ProfileActions_CollectionChanged;
                         profile.ApplicationGotFocus.CollectionChanged -= ProfileActions_CollectionChanged;
+                        foreach (IProfileAction action in profile.ApplicationClosed.Concat(profile.ApplicationStarted)
+                            .Concat(profile.ApplicationLostFocus).Concat(profile.ApplicationGotFocus))
+                        {
+                            if (action is BaseViewModel vm)
+                                vm.PropertyChanged -= SaveSettingsOnPropertyChanged;
+                        }
                         profile.PropertyChanged -= SaveSettingsOnPropertyChanged;
                     }
                     break;
@@ -794,7 +845,7 @@ namespace AutoActions
 
         private void BuyBeer()
         {
-            Process.Start(new ProcessStartInfo((string)Application.Current.Resources["DonateLink"]));
+            Globals.OpenExternalUrl(Application.Current?.Resources["DonateLink"] as string);
         }
     }
 }

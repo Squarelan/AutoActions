@@ -172,7 +172,7 @@
     <value>AutoActions</value>
   </data>
   <data name="AutoActionsToolTip" xml:space="preserve">
-    <value>Aktivere HDR für diesen Monitor, basierend auf der Anwendung.</value>
+    <value>Aktiviere HDR für diesen Monitor, basierend auf der Anwendung.</value>
   </data>
   <data name="AutoStart" xml:space="preserve">
     <value>Auto-Start</value>
@@ -222,6 +222,24 @@
   <data name="ColorDepth" xml:space="preserve">
     <value>Farbtiefe [bit]</value>
   </data>
+  <data name="ColorDepth.BPC6" xml:space="preserve">
+    <value>6 bpc</value>
+  </data>
+  <data name="ColorDepth.BPC8" xml:space="preserve">
+    <value>8 bpc</value>
+  </data>
+  <data name="ColorDepth.BPC10" xml:space="preserve">
+    <value>10 bpc</value>
+  </data>
+  <data name="ColorDepth.BPC12" xml:space="preserve">
+    <value>12 bpc</value>
+  </data>
+  <data name="ColorDepth.BPC16" xml:space="preserve">
+    <value>16 bpc</value>
+  </data>
+  <data name="ColorDepth.BPCUnkown" xml:space="preserve">
+    <value>-</value>
+  </data>
   <data name="CompatibilityModeToolTip" xml:space="preserve">
     <value>Startet die Anwendung neu, sobald sie erstmalig erkannt wurde, da für einige Anwendung HDR vor dem Start aktiv sein muss.</value>
   </data>
@@ -232,7 +250,7 @@
     <value>Aktuelle Anwendung</value>
   </data>
   <data name="CurrentProfile" xml:space="preserve">
-    <value>Aktuelles Profile:</value>
+    <value>Aktuelles Profil:</value>
   </data>
   <data name="DeactivateHDR" xml:space="preserve">
     <value>HDR deaktivieren</value>
@@ -245,6 +263,9 @@
   </data>
   <data name="DeviceUID" xml:space="preserve">
     <value>UID</value>
+  </data>
+  <data name="Display" xml:space="preserve">
+    <value>Monitor</value>
   </data>
   <data name="DisplayAction" xml:space="preserve">
     <value>Displayaktion</value>
@@ -310,7 +331,7 @@
     <value>Starte Anwendung</value>
   </data>
   <data name="License" xml:space="preserve">
-    <value>License</value>
+    <value>Lizenz</value>
   </data>
   <data name="Local" xml:space="preserve">
     <value>Lokal</value>
@@ -355,7 +376,7 @@
     <value>Nein</value>
   </data>
   <data name="NoApplication" xml:space="preserve">
-    <value>keine Anwedung</value>
+    <value>keine Anwendung</value>
   </data>
   <data name="NoProfile" xml:space="preserve">
     <value>Kein Profil</value>
@@ -449,5 +470,14 @@
   </data>
   <data name="RestartRequired" xml:space="preserve">
     <value>Bitte starten Sie AutoActions neu, um die neue Sprache zu übernehmen.</value>
+  </data>
+  <data name="ActionGroup_HDR" xml:space="preserve">
+    <value>HDR</value>
+  </data>
+  <data name="Action_HDRSwitch" xml:space="preserve">
+    <value>HDR umschalten</value>
+  </data>
+  <data name="GitHub" xml:space="preserve">
+    <value>GitHub</value>
   </data>
 </root>

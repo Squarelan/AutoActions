@@ -19,9 +19,16 @@ namespace AutoActions.UWP
         private const string xboxPassAppFN = "Microsoft.GamingApp_8wekyb3d8bbwe";
 
 
+        private static string GetCurrentUserSid()
+        {
+            using (var identity = WindowsIdentity.GetCurrent())
+                return identity.User?.Value;
+        }
+
         public static UWPApp GetUWPApp(string packageNameOrFamilyPackageName, string identity = "")
         {
-            var package = manager.FindPackageForUser(WindowsIdentity.GetCurrent().User.Value, packageNameOrFamilyPackageName);
+            string userSid = GetCurrentUserSid();
+            var package = manager.FindPackageForUser(userSid, packageNameOrFamilyPackageName);
             if (package == null)
                 return GetUWPAppCompatible(packageNameOrFamilyPackageName, identity);
             return new UWPApp(package);
@@ -29,7 +36,8 @@ namespace AutoActions.UWP
 
         private static UWPApp GetUWPAppCompatible(string familyPackageName, string identity)
         {
-            foreach (var package in manager.FindPackagesForUser(WindowsIdentity.GetCurrent().User.Value))
+            string userSid = GetCurrentUserSid();
+            foreach (var package in manager.FindPackagesForUser(userSid))
             {
                 try
                 {
@@ -49,7 +57,7 @@ namespace AutoActions.UWP
             Globals.Logs.Add($"Retrieving UWP apps...", false);
 
             List<ApplicationItem> uwpApps = new List<ApplicationItem>();
-            IEnumerable<Package> packages = manager.FindPackagesForUser(WindowsIdentity.GetCurrent().User.Value);
+            IEnumerable<Package> packages = manager.FindPackagesForUser(GetCurrentUserSid());
             try
             {
                 foreach (var package in packages)
@@ -94,11 +102,13 @@ namespace AutoActions.UWP
 
         public static void StartUWPApp(string FamilyPackage, string applicationID)
         {
-            Process process = new Process();
-            process.StartInfo.FileName = "explorer.exe";
-            process.StartInfo.Arguments = $"shell:AppsFolder\\{FamilyPackage}!{applicationID}";
-            process.Start();
-
+            using (Process process = new Process())
+            {
+                process.StartInfo.FileName = "explorer.exe";
+                process.StartInfo.UseShellExecute = false;
+                process.StartInfo.ArgumentList.Add($"shell:AppsFolder\\{FamilyPackage}!{applicationID}");
+                process.Start();
+            }
         }
 
     }

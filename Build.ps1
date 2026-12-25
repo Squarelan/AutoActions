@@ -23,9 +23,14 @@ elseif (-not [System.IO.Path]::IsPathRooted($OutputRoot)) { $OutputRoot = Join-P
 $OutputRoot = [System.IO.Path]::GetFullPath($OutputRoot)
 $layoutScript = Join-Path $repoRoot 'scripts\verify_release_layout.ps1'
 $assemblyInfo = Join-Path $repoRoot 'Source\AutoActions\Properties\AssemblyInfo.cs'
-$match = [regex]::Match([System.IO.File]::ReadAllText($assemblyInfo), 'AssemblyFileVersion\("([0-9]+\.[0-9]+\.[0-9]+)')
+$assemblyInfoText = [System.IO.File]::ReadAllText($assemblyInfo)
+$match = [regex]::Match($assemblyInfoText, 'AssemblyFileVersion\("([0-9]+\.[0-9]+\.[0-9]+)')
 if (-not $match.Success) { throw "Cannot read AssemblyFileVersion from $assemblyInfo" }
 $version = $match.Groups[1].Value
+$asmMatch = [regex]::Match($assemblyInfoText, 'AssemblyVersion\("([0-9]+\.[0-9]+\.[0-9]+)')
+if (-not $asmMatch.Success -or $asmMatch.Groups[1].Value -ne $version) {
+    throw "AssemblyVersion ($($asmMatch.Groups[1].Value)) does not match AssemblyFileVersion ($version) in $assemblyInfo"
+}
 Write-Host "Repository: $repoRoot"
 Write-Host "Version: $version; platforms: $($Platforms -join ', '); toolset: $PlatformToolset; output: $OutputRoot"
 if (-not $Publish -and -not $NativeOnly) {
@@ -38,7 +43,9 @@ if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'Window
 if (-not (Test-Path -LiteralPath $layoutScript -PathType Leaf)) { throw "Missing layout verifier: $layoutScript" }
 
 function Find-NativeMSBuild {
-    param([string] $Toolset)
+    param([string] $Toolset, [string[]] $RequestedPlatforms)
+    $needX64 = $RequestedPlatforms -contains 'x64'
+    $needX86 = $RequestedPlatforms -contains 'x86'
     $programFiles = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
     $vswhere = Join-Path $programFiles 'Microsoft Visual Studio\Installer\vswhere.exe'
     if (-not (Test-Path -LiteralPath $vswhere -PathType Leaf)) { throw 'vswhere.exe was not found; cannot locate the installed Visual Studio toolchain.' }
@@ -50,8 +57,8 @@ function Find-NativeMSBuild {
         $vcRoot = Join-Path $installation 'MSBuild\Microsoft\VC'
         if (-not (Test-Path -LiteralPath $vcRoot -PathType Container)) { continue }
         $matchingTargets = @(Get-ChildItem -LiteralPath $vcRoot -Directory | Where-Object {
-            (Test-Path -LiteralPath (Join-Path $_.FullName "Platforms\x64\PlatformToolsets\$Toolset\Toolset.props") -PathType Leaf) -and
-            (Test-Path -LiteralPath (Join-Path $_.FullName "Platforms\Win32\PlatformToolsets\$Toolset\Toolset.props") -PathType Leaf)
+            ((-not $needX64) -or (Test-Path -LiteralPath (Join-Path $_.FullName "Platforms\x64\PlatformToolsets\$Toolset\Toolset.props") -PathType Leaf)) -and
+            ((-not $needX86) -or (Test-Path -LiteralPath (Join-Path $_.FullName "Platforms\Win32\PlatformToolsets\$Toolset\Toolset.props") -PathType Leaf))
         })
         if ($matchingTargets.Count -eq 0) { continue }
         $auxiliary = Join-Path $installation 'VC\Auxiliary\Build'
@@ -62,8 +69,8 @@ function Find-NativeMSBuild {
         if (-not (Test-Path -LiteralPath $versionFile -PathType Leaf)) { continue }
         $toolsVersion = [System.IO.File]::ReadAllText($versionFile).Trim()
         $compilerRoot = Join-Path $installation "VC\Tools\MSVC\$toolsVersion\bin\Hostx64"
-        if (-not (Test-Path -LiteralPath (Join-Path $compilerRoot 'x64\cl.exe') -PathType Leaf) -or
-                -not (Test-Path -LiteralPath (Join-Path $compilerRoot 'x86\cl.exe') -PathType Leaf)) { continue }
+        if (($needX64 -and -not (Test-Path -LiteralPath (Join-Path $compilerRoot 'x64\cl.exe') -PathType Leaf)) -or
+                ($needX86 -and -not (Test-Path -LiteralPath (Join-Path $compilerRoot 'x86\cl.exe') -PathType Leaf))) { continue }
         foreach ($relative in @('MSBuild\Current\Bin\amd64\MSBuild.exe', 'MSBuild\Current\Bin\MSBuild.exe')) {
             $candidate = Join-Path $installation $relative
             if (Test-Path -LiteralPath $candidate -PathType Leaf) {
@@ -165,7 +172,7 @@ foreach ($platform in $Platforms) {
         throw "Refusing to overwrite an existing artifact: $($destinations[$platform]). Choose another OutputRoot."
     }
 }
-$msbuild = Find-NativeMSBuild -Toolset $PlatformToolset
+$msbuild = Find-NativeMSBuild -Toolset $PlatformToolset -RequestedPlatforms $Platforms
 $dotnet = if ($Publish) { (Get-Command dotnet -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source } else { $null }
 $tempRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())
 $stageRoot = [System.IO.Path]::GetFullPath((Join-Path $tempRoot ('AutoActions-stage-' + [Guid]::NewGuid().ToString('N'))))

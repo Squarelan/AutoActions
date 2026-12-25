@@ -9,12 +9,6 @@
              xmlns:local="clr-namespace:AutoActions.Views"
              mc:Ignorable="d" MinWidth="600" MinHeight="600"  >
 
-    <i:Interaction.Triggers>
-        <i:EventTrigger EventName="Loaded">
-            <i:InvokeCommandAction Command="{Binding LoadedCommand}"/>
-        </i:EventTrigger>
-    </i:Interaction.Triggers>
-
     <UserControl.Resources>
         <Style x:Key="InfoText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="16" />

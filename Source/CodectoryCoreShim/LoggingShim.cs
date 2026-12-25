@@ -62,7 +62,7 @@ namespace CodectoryCore.Logging
             => AppendLogEntry(entry);
 
         public void AddException(Exception exception)
-            => AddException(exception.Message, exception);
+            => AddException(exception?.Message ?? "Unknown exception", exception);
 
         public void AddException(string message, Exception exception)
             => AppendLogEntry(new LogEntry($"{message}\r\n{exception}", LogEntryType.Error));

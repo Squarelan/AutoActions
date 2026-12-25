@@ -53,7 +53,7 @@ namespace AutoActions.Profiles.Actions
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                bool result = false;
+                bool allSucceeded = true;
                 runningProcesses = Process.GetProcesses();
                 bool processFound = false;
                 CallNewLog(new LogEntry($"Searching for{ProcessName}..."));
@@ -66,11 +66,12 @@ namespace AutoActions.Profiles.Actions
                     if (string.Equals(process.ProcessName, searchName, StringComparison.OrdinalIgnoreCase))
                     {
                         processFound = true;
+                        bool instanceClosed = false;
                         try
                         {
                             CallNewLog(new LogEntry($"Closing {ProcessName}..."));
 
-                            result = process.CloseMainWindow();
+                            instanceClosed = process.CloseMainWindow();
                             var wait = Stopwatch.StartNew();
                             while (!process.WaitForExit(100) && wait.ElapsedMilliseconds < 3000)
                                 cancellationToken.ThrowIfCancellationRequested();
@@ -94,7 +95,7 @@ namespace AutoActions.Profiles.Actions
                                 {
                                     process.Kill();
                                     CallNewLog(new LogEntry($"Process  {ProcessName} killed.."));
-                                    result = true;
+                                    instanceClosed = true;
 
                                 }
                                 catch (Exception ex)
@@ -103,16 +104,21 @@ namespace AutoActions.Profiles.Actions
                                 }
                             }
                             else
-                                result = false;
+                                instanceClosed = false;
                         }
                         else
+                        {
+                            instanceClosed = true;
                             CallNewLog(new LogEntry($"Process  {ProcessName} closed."));
+                        }
+
+                        allSucceeded &= instanceClosed;
                     }
                 }
                 if (!processFound)
                     CallNewLog(new LogEntry($"Process {ProcessName} not found."));
 
-                return new ActionEndResult(result);
+                return new ActionEndResult(processFound && allSucceeded);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {

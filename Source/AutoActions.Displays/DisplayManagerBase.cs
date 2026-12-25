@@ -60,7 +60,11 @@ namespace AutoActions.Displays
             }
         }
 
-        public bool GlobalAutoActions => !SelectedHDR;
+        public bool GlobalAutoActions
+        {
+            get => !SelectedHDR;
+            set => SelectedHDR = !value;
+        }
 
         public event EventHandler HDRIsActiveChanged;
 

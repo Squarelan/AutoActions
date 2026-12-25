@@ -64,9 +64,9 @@
                     <TextBlock Style="{StaticResource DefaultTextBlock}" Grid.Column="1" Grid.Row="5" Text="{Binding ColorDepth, Converter={StaticResource EnumLocaleConverter}, ConverterParameter={x:Static pres:ProjectLocales.ResourceManager}}" Margin="5" VerticalAlignment="Center" HorizontalAlignment="Left" />
 
                     <TextBlock Style="{StaticResource DefaultTextBlock}" TextTrimming="CharacterEllipsis" Grid.Column="1" Grid.Row="6" Text="{Binding GraphicsCard}" Margin="5" VerticalAlignment="Center" HorizontalAlignment="Left" MaxWidth="250" ToolTip="{Binding GraphicsCard}"/>
-                    <ui:ToggleSwitch IsEnabled="False" IsChecked="{Binding HDRState}" Grid.Column="1"  Grid.Row="7"  VerticalAlignment="Center" Margin="7,5,10,5" HorizontalAlignment="Left"/>
+                    <ui:ToggleSwitch IsEnabled="False" IsChecked="{Binding HDRState, Mode=OneWay}" Grid.Column="1"  Grid.Row="7"  VerticalAlignment="Center" Margin="7,5,10,5" HorizontalAlignment="Left"/>
 
-                    <ui:ToggleSwitch IsEnabled="False" IsChecked="{Binding IsPrimary}" Grid.Column="1"  Grid.Row="8"  VerticalAlignment="Center"  Margin="7,5,10,5" HorizontalAlignment="Left"/>
+                    <ui:ToggleSwitch IsEnabled="False" IsChecked="{Binding IsPrimary, Mode=OneWay}" Grid.Column="1"  Grid.Row="8"  VerticalAlignment="Center"  Margin="7,5,10,5" HorizontalAlignment="Left"/>
 
 
                     <ui:ToggleSwitch IsEnabled="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type UserControl}}, Path=DataContext.GlobalAutoActions, Converter={StaticResource InvertBooleanConverter}}" Grid.Column="1" Grid.Row="9"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" IsChecked="{Binding Managed, Mode=TwoWay}" Margin="5" HorizontalAlignment="Left"  />
@@ -97,7 +97,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Style="{StaticResource DefaultTextBlock}" Text="{x:Static pres:ProjectLocales.GlobalAutoHDR}" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0" />
 
-                <ui:ToggleSwitch IsEnabled="False" IsChecked="{Binding GlobalAutoActions}"  Grid.Row="0"  Grid.Column="1"   VerticalAlignment="Center" Margin="7,5,10,5" HorizontalAlignment="Left"/>
+                <ui:ToggleSwitch IsEnabled="False" IsChecked="{Binding GlobalAutoActions, Mode=OneWay}"  Grid.Row="0"  Grid.Column="1"   VerticalAlignment="Center" Margin="7,5,10,5" HorizontalAlignment="Left"/>
 
                 <ItemsControl  Grid.Row="1" Grid.ColumnSpan="2"  x:Name="DisplayList" VerticalContentAlignment="Top"  HorizontalContentAlignment="Stretch" ItemsPanel="{StaticResource WrapListViewTemplate}"  ItemTemplate="{StaticResource DisplayTemplate}" ItemsSource="{Binding Displays}"  Background="{x:Null}"  BorderThickness="0"/>
             </Grid>

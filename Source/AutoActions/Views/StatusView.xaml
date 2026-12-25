@@ -95,7 +95,7 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <ui:TextBlock FontTypography="BodyStrong" Grid.Row="0" Grid.Column="0" Text="{x:Static pres:ProjectLocales.HDR}" Margin="4,8" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                <ui:ToggleSwitch Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,4" IsEnabled="False" IsChecked="{Binding HDRIsActive}"/>
+                <ui:ToggleSwitch Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,4" IsEnabled="False" IsChecked="{Binding HDRIsActive, Mode=OneWay}"/>
 
                 <ui:TextBlock FontTypography="BodyStrong" Grid.Row="1" Grid.Column="0" Margin="4,8" HorizontalAlignment="Left" Text="{x:Static pres:ProjectLocales.CurrentApplication}" VerticalAlignment="Center"/>
                 <Grid Grid.Row="1" Grid.Column="1" Margin="12,4">

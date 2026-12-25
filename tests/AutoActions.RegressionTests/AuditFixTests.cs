@@ -6,8 +6,12 @@ using AutoActions.Displays;
 using AutoActions.Profiles;
 using AutoActions.Profiles.Actions;
 using AutoActions.Threading;
+using AutoActions.Views;
 using AudioSwitcher.AudioApi.CoreAudio;
+using CodectoryCore;
 using CodectoryCore.Windows.Icons;
+using System.Windows.Controls;
+using Wpf.Ui.Controls;
 
 namespace AutoActions.RegressionTests;
 
@@ -28,6 +32,7 @@ internal static class AuditFixTests
         yield return ("AuditFix.ExternalUrlValidatorRejectsNonHttpSchemes", ExternalUrlValidatorRejectsNonHttpSchemes);
         yield return ("AuditFix.DisplayAllDisplaysFollowsCultureChange", DisplayAllDisplaysFollowsCultureChange);
         yield return ("AuditFix.ShFileInfoMatchesUnicodeAbi", ShFileInfoMatchesUnicodeAbi);
+        yield return ("AuditFix.MonitorManagerAndSettingsBindingsSucceed", MonitorManagerAndSettingsBindingsSucceed);
     }
 
     private static void DisplayInteropStructSizes()
@@ -194,6 +199,56 @@ internal static class AuditFixTests
         using var icon = IconHelper.GetFileIcon(Environment.ProcessPath!);
         Check.True(icon != null && icon.Width > 0 && icon.Height > 0,
             "Current process executable icon must load cleanly without stack corruption.");
+    }
+
+    private static void MonitorManagerAndSettingsBindingsSucceed()
+    {
+        var stub = new StubDisplayManager();
+        Check.True(stub.GlobalAutoActions, "GlobalAutoActions must start true when SelectedHDR is false.");
+        stub.GlobalAutoActions = false;
+        Check.True(stub.SelectedHDR, "Setting GlobalAutoActions=false must set SelectedHDR=true.");
+        stub.SelectedHDR = false;
+        Check.True(stub.GlobalAutoActions, "Setting SelectedHDR=false must restore GlobalAutoActions=true.");
+
+        var settings = new UserAppSettings
+        {
+            AutoStart = true,
+            Language = "zh-Hans"
+        };
+        settings.ApplicationProfiles.Add(new Profile { Name = "HDR" });
+        Globals.Instance.Settings = settings;
+
+        using var surface = new FluentTestSurface(dark: true, width: 1000, height: 800);
+        System.Windows.Application.Current.Resources["WrapPanelTemplate"] =
+            System.Windows.Markup.XamlReader.Parse(
+                "<ItemsPanelTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><WrapPanel Orientation=\"Horizontal\"/></ItemsPanelTemplate>");
+        var monitorView = new MonitorManagerView { DataContext = stub };
+        var settingsView = new UserAppSettingsView { DataContext = settings };
+        var host = new StackPanel();
+        host.Children.Add(monitorView);
+        host.Children.Add(settingsView);
+        surface.Mount(host);
+
+        var monitorSwitches = FluentTestSurface.Descendants<ToggleSwitch>(monitorView).ToList();
+        Check.True(monitorSwitches.Count > 0, "MonitorManagerView must render the GlobalAutoActions ToggleSwitch.");
+        Check.True(monitorSwitches[0].IsChecked == true, "GlobalAutoActions ToggleSwitch must bind to true.");
+
+        var settingsSwitches = FluentTestSurface.Descendants<ToggleSwitch>(settingsView).ToList();
+        Check.True(settingsSwitches.Count >= 9, "UserAppSettingsView must render all setting switches.");
+        Check.True(settingsSwitches[0].IsChecked == true, "AutoStart ToggleSwitch must bind to true.");
+
+        var combos = FluentTestSurface.Descendants<ComboBox>(settingsView).ToList();
+        Check.Equal(2, combos.Count, "UserAppSettingsView must render DefaultProfile and Language dropdowns.");
+        Check.Equal(1, combos[0].Items.Count, "DefaultProfile ComboBox must contain the configured profile.");
+        Check.Equal(5, combos[1].Items.Count, "Language ComboBox must contain all 5 language options.");
+        Check.Equal("zh-Hans", combos[1].SelectedValue?.ToString(), "Language ComboBox must select zh-Hans.");
+    }
+
+    private sealed class StubDisplayManager : DisplayManagerBase
+    {
+        public override GraphicsCardType GraphicsCardType => GraphicsCardType.OTHER;
+        public override List<Display> GetActiveMonitors() => new();
+        public override void SetColorDepth(Display display, ColorDepth colorDepth) { }
     }
 
     private sealed class DummyManagedThread : IManagedThread

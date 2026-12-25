@@ -139,7 +139,7 @@ namespace CodectoryCore.Windows.Icons
 {
     public static class IconHelper
     {
-        [StructLayout(LayoutKind.Sequential)]
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         private struct SHFILEINFO
         {
             public IntPtr hIcon;
@@ -154,7 +154,7 @@ namespace CodectoryCore.Windows.Icons
         private const uint SHGFI_ICON = 0x000000100;
         private const uint SHGFI_LARGEICON = 0x000000000;
 
-        [DllImport("shell32.dll", CharSet = CharSet.Auto)]
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         private static extern IntPtr SHGetFileInfo(string pszPath, uint fileAttributes, ref SHFILEINFO psfi, uint fileInfoSize, uint flags);
 
         [DllImport("user32.dll")]

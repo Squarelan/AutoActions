@@ -7,6 +7,7 @@ using AutoActions.Profiles;
 using AutoActions.Profiles.Actions;
 using AutoActions.Threading;
 using AudioSwitcher.AudioApi.CoreAudio;
+using CodectoryCore.Windows.Icons;
 
 namespace AutoActions.RegressionTests;
 
@@ -26,6 +27,7 @@ internal static class AuditFixTests
         yield return ("AuditFix.UpdaterReplacesAndCleansReadOnlyFiles", UpdaterReplacesAndCleansReadOnlyFiles);
         yield return ("AuditFix.ExternalUrlValidatorRejectsNonHttpSchemes", ExternalUrlValidatorRejectsNonHttpSchemes);
         yield return ("AuditFix.DisplayAllDisplaysFollowsCultureChange", DisplayAllDisplaysFollowsCultureChange);
+        yield return ("AuditFix.ShFileInfoMatchesUnicodeAbi", ShFileInfoMatchesUnicodeAbi);
     }
 
     private static void DisplayInteropStructSizes()
@@ -178,6 +180,20 @@ internal static class AuditFixTests
         {
             CultureInfo.CurrentUICulture = previous;
         }
+    }
+
+    private static void ShFileInfoMatchesUnicodeAbi()
+    {
+        Type shFileInfoType = typeof(IconHelper).GetNestedType("SHFILEINFO", BindingFlags.NonPublic)!;
+        int expectedSize = IntPtr.Size == 8 ? 696 : 692;
+        Check.Equal(expectedSize, Marshal.SizeOf(shFileInfoType), "SHFILEINFOW must match the Win32 Unicode ABI.");
+
+        Check.True(IconHelper.GetFileIcon(@"C:\__NonExistent_SHGetFileInfo_Probe__\missing.exe") == null,
+            "Non-existent path must return null without crashing.");
+
+        using var icon = IconHelper.GetFileIcon(Environment.ProcessPath!);
+        Check.True(icon != null && icon.Width > 0 && icon.Height > 0,
+            "Current process executable icon must load cleanly without stack corruption.");
     }
 
     private sealed class DummyManagedThread : IManagedThread

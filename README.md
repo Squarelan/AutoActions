@@ -10,12 +10,12 @@ This is [Squarelan/AutoActions](https://github.com/Squarelan/AutoActions), a Chi
 
 ## Download and use
 
-Get version **1.11.2** from the [release page](https://github.com/Squarelan/AutoActions/releases/tag/1.11.2):
+Get version **1.11.3** from the [release page](https://github.com/Squarelan/AutoActions/releases/tag/1.11.3):
 
 | Architecture | Self-contained download |
 | --- | --- |
-| x64 | [Release_AutoActions_1.11.2_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x64.zip) |
-| x86 | [Release_AutoActions_1.11.2_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x86.zip) |
+| x64 | [Release_AutoActions_1.11.3_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.3/Release_AutoActions_1.11.3_x64.zip) |
+| x86 | [Release_AutoActions_1.11.3_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.3/Release_AutoActions_1.11.3_x86.zip) |
 
 Both ZIP packages include the required runtime: **you do not need to install .NET separately to run the release**.
 
@@ -27,12 +27,23 @@ Both ZIP packages include the required runtime: **you do not need to install .NE
 
 Before upgrading, **fully exit the old version and back up the entire installation directory**, including `UserSettings.json`. Keep your settings, logs, backups and custom files. For a manual update, extract the new package into the installation directory only while AutoActions is stopped, preserving those user files.
 
-- **From 1.11.0 or 1.11.1:** in-app updating through the graphical updater is supported. Reopen the old version after making your backup if you choose this route.
+- **From 1.11.0, 1.11.1 or 1.11.2:** in-app updating through the graphical updater is supported. Reopen the old version after making your backup if you choose this route.
 - **From 1.10.2:** the first update still runs the installed legacy updater. It can read the new package's **14-entry exact-file cleanup allowlist**, but does **not** gain the newer updater's transactional rollback protection for that first update.
 - Cleanup targets known obsolete program files, not every file absent from the new package. Unknown configuration, log and custom files are not swept away.
 - The complete **1.10.2 end-to-end upgrade has not been run**. Compatibility checks are not a guarantee of loss-free upgrades on every machine; keep the full backup until you have checked the new installation.
 
 See the [historical upgrade compatibility analysis and its limits](docs/verification/2026-09-08-upgrade-compatibility.md) and the [exact-file cleanup follow-up](docs/verification/2026-09-08-font-tray-upgrade.md). The former includes a historical empty-allowlist snapshot, not the current package's cleanup policy.
+
+## Improvements in 1.11.3
+
+The **2026-12-26 maintenance and security revision** builds on **1.11.2** with broad correctness, interop, security and stability fixes:
+
+- **Exact executable path matching:** process monitoring queries full executable paths on demand (`QueryFullProcessImageName`) so executables sharing the same filename in different folders no longer cross-trigger profiles. Name-matching fallback is preserved when the path is inaccessible (e.g., anti-cheat/PPL) or configured as `.lnk`. Also fixes `ApplicationFrameHost` foreground UWP window detection.
+- **Native HDR, display, audio and icon interop fixes:** rewrites `HDRController.dll` (Windows 11 24H2 build check `26100`, `UseNewApi()` call fix, real `QueryActiveDisplayConfig` sizing and target filtering, `_GetColorDepth` and leak fixes); restores `DEVMODEA` 156-byte sequential layout, Optimus/non-NVIDIA resilience and thread-safe `DisplayManager`; fixes CoreAudio `IMMEndpoint` `[PreserveSig]`, `Blob`/`PropVariant` layouts, COM cleanup, AB-BA deadlock and safe volume callbacks; fixes `IconHelper.SHFILEINFO` to use `CharSet.Unicode` matching `SHGetFileInfoW`, eliminating a ~340-byte stack buffer overflow causing x86 `AccessViolationException` when loading file icons.
+- **Updater hardening and dependency upgrade:** enforces HTTPS and trusted GitHub host allowlists (`github.com` / `*.githubusercontent.com`) across manual redirect hops, adds idle timeouts, download/extraction size and entry caps, `QueryFullProcessImageName` PID verification, read-only attribute cleanup and scoped reparse-point checks. Upgrades `Newtonsoft.Json` from `13.0.1` to `13.0.4` (fixes CVE-2024-21907; 0 known vulnerabilities).
+- **Lifecycle, UI and hygiene fixes:** fixes `FixAssignments` infinite loop, daemon/settings lifecycle issues, tray cross-thread marshaling and disposal, `ApplicationItem` GDI+ file-lock leak, XAML/theme consistency, build script and localization issues, removes stray tracked files, and adds **18 new regression tests** (`Process.*` and `AuditFix.*`, bringing the suite to **328 cases**).
+
+See the [1.11.3 release verification record](docs/verification/2026-12-26-release-1.11.3.md) for specific results and limitations. **UI layout is unchanged from 1.11.2**, and Windows 10, physical HDR hardware, multi-monitor DPI switching and the full `1.10.2` end-to-end upgrade have not been hardware-certified.
 
 ## Improvements in 1.11.2
 
@@ -116,13 +127,13 @@ Run these commands from the repository root in PowerShell 7:
 
 ```powershell
 .\scripts\run_verification.ps1 -Platforms x64 -Configurations Release
-.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.2
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.3
 ```
 
 - If you use a different **already installed** C++ toolchain, append `-PlatformToolset` to the `Build.ps1` command, for example `-PlatformToolset v145`.
 - Publishing **refuses to overwrite existing packages** in the output directory. Choose another output directory if the target packages already exist.
 - Running **x86 tests** requires the **x86 .NET 10 Desktop Runtime**. Without it, use `-BuildOnly` with `run_verification.ps1` to check compilation without running the regression tests. This developer requirement does not apply to running the self-contained release ZIPs.
-- Build success is not an all-tests-pass claim. A previous full verification run failed the `Fluent.ActionEditor` foreground-window handle assertion; consult the [1.11.2 verification results and limitations](docs/verification/2026-09-10-release-1.11.2.md) and [historical upgrade compatibility evidence](docs/verification/2026-09-08-upgrade-compatibility.md) for the actual scope.
+- Build success is not an all-tests-pass claim. Some interactive desktop runs hit the known `Fluent.ActionEditor` foreground-window handle assertion; consult the [1.11.3 verification results and limitations](docs/verification/2026-12-26-release-1.11.3.md) and [historical upgrade compatibility evidence](docs/verification/2026-09-08-upgrade-compatibility.md) for the actual scope.
 
 ## License and modification notices
 
@@ -133,3 +144,4 @@ Licensed under the [GNU General Public License v3.0](LICENSE). Original copyrigh
 - **2026-07-21:** Squarelan added Simplified Chinese (`zh-Hans`) and Traditional Chinese (`zh-Hant`) translations in `ProjectLocales.zh-Hans.resx`, `ProjectLocales.zh-Hant.resx`, `Locale.zh-Hans.resx` and `Locale.zh-Hant.resx`, registered in the corresponding `.csproj` files. The full GPL license text (`LicenseContent`) remains untranslated and falls back to English.
 - **2026-09-09:** this fork includes the **1.11.1** WPF UI and stability revisions: compact and aligned tray menus, window state persistence with save retries, native window transition support, caption-button feedback, and updated documentation and screenshots. The application remains WPF + .NET 10 + WPF-UI 4.3.0.
 - **2026-09-10:** **1.11.2** adds four-language updater localization, native Windows 11 corners, duplicate-caption fixes, ten-size icons and rounded startup/update images, with updated documentation and screenshots.
+- **2026-12-26:** **1.11.3** adds exact executable path matching, native `HDRController.dll`/Display/CoreAudio interop fixes, `SHFILEINFO` Unicode ABI fix (resolving x86 stack corruption), updater security hardening, `Newtonsoft.Json 13.0.4` (CVE-2024-21907), daemon/tray/UI stability fixes, and 18 new regression tests.

@@ -4,16 +4,16 @@
 
 AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行显示器、音频设备及程序动作。
 
-> 本仓库是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的中文化分支，由 Squarelan 维护。2026-07-21 新增简体中文（zh-Hans）和繁体中文（zh-Hant）界面资源；2026-09-09 的 1.11.1 更新托盘、窗口记忆与稳定性；2026-09-10 的 1.11.2 增加升级器四语、原生圆角、标题栏修复与图标/启动图改进。原始版权 © Heiko Thome / Codectory，继续遵循 **GNU GPL v3**；许可证正文不翻译。
+> 本仓库是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的中文化分支，由 Squarelan 维护。2026-07-21 新增简体中文（zh-Hans）和繁体中文（zh-Hant）界面资源；2026-09-09 的 1.11.1 更新托盘、窗口记忆与稳定性；2026-09-10 的 1.11.2 增加升级器四语、原生圆角、标题栏修复与图标/启动图改进；2026-12-26 的 1.11.3 修复同名进程误触发、原生 HDR/显示/音频及 x86 `SHFILEINFO` 互操作问题，加固升级器并将 `Newtonsoft.Json` 升至 `13.0.4`。原始版权 © Heiko Thome / Codectory，继续遵循 **GNU GPL v3**；许可证正文不翻译。
 
 ## 下载与快速开始
 
-当前版本：**1.11.2**（[发布页](https://github.com/Squarelan/AutoActions/releases/tag/1.11.2)）。
+当前版本：**1.11.3**（[发布页](https://github.com/Squarelan/AutoActions/releases/tag/1.11.3)）。
 
 | 系统 | 下载 |
 | --- | --- |
-| 64 位 Windows（推荐） | [Release_AutoActions_1.11.2_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x64.zip) |
-| 32 位 Windows | [Release_AutoActions_1.11.2_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x86.zip) |
+| 64 位 Windows（推荐） | [Release_AutoActions_1.11.3_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.3/Release_AutoActions_1.11.3_x64.zip) |
+| 32 位 Windows | [Release_AutoActions_1.11.3_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.3/Release_AutoActions_1.11.3_x86.zip) |
 
 - 面向 **Windows 10 / 11**；压缩包自带 **.NET 10 Windows Desktop Runtime**，无需额外安装 .NET。
 - 解压到有写入权限的目录，运行 `AutoActions.exe`，然后建立配置、添加应用并分配配置。
@@ -22,9 +22,20 @@ AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行�
 
 ### 从旧版本升级
 
-1.11.0 / 1.11.1 可通过程序内检查更新获取本版。**从 1.10.2 首次升级请先完整备份**：第一次仍由旧版本自带的升级器执行，不会中途变成新版图形界面，也没有新版事务回滚保障。
+1.11.0 / 1.11.1 / 1.11.2 可通过程序内检查更新获取本版。**从 1.10.2 首次升级请先完整备份**：第一次仍由旧版本自带的升级器执行，不会中途变成新版图形界面，也没有新版事务回滚保障。
 
 新包中的 `UpdateData.json` 包含 14 项精确旧文件清理名单，不是按“新包中不存在”删除所有未知文件；配置、日志、备份与自定义文件保留。旧升级器完整端到端尚未实跑，不能保证所有机器和网络环境都无差异，详见[升级兼容性说明](docs/verification/2026-09-08-upgrade-compatibility.md)。
+
+## 1.11.3 的主要改进
+
+**2026-12-26 维护与安全修订**在 **1.11.2** 基础上集中修复进程匹配、底层互操作、升级器安全与稳定性问题：
+
+- **精确可执行路径匹配**：按需通过 `QueryFullProcessImageName` 查询受监控进程的完整路径，解决不同目录下同名 `.exe` 互相误触发配置的问题；当进程路径不可读（如反作弊/PPL）或配置为 `.lnk` 时平滑回退到进程名匹配。同时修复 `ApplicationFrameHost` 前台 UWP 窗口识别。
+- **原生 HDR、显示、音频与图标互操作修复**：重写 `HDRController.dll`（修正 Windows 11 24H2 构建号 `26100`、`UseNewApi()` 调用、`QueryActiveDisplayConfig` 真实长度与目标筛选、`_GetColorDepth` 与内存泄漏）；恢复 `DEVMODEA` 156 字节顺序布局、Optimus/非 NVIDIA 容错与线程安全 `DisplayManager`；修复 CoreAudio `IMMEndpoint` `[PreserveSig]`、`Blob`/`PropVariant` 布局、COM 释放、AB-BA 死锁与音量回调重入；将 `IconHelper.SHFILEINFO` 修正为 `CharSet.Unicode` 以匹配 `SHGetFileInfoW`，消除读取图标时约 340 字节的栈缓冲区溢出及 x86 `AccessViolationException` 崩溃。
+- **升级器安全加固与依赖升级**：在初始请求及每次手动重定向时强制 HTTPS 与可信 GitHub 域名白名单（`github.com` / `*.githubusercontent.com`），增加空闲超时、下载与解压体积/条目上限、`QueryFullProcessImageName` PID 校验、只读属性清理与受限目录重解析点检查。`Newtonsoft.Json` 从 `13.0.1` 升级至 `13.0.4`（修复 CVE-2024-21907，当前 0 已知漏洞）。
+- **生命周期、界面与回归测试**：修复 `FixAssignments` 死循环、后台服务/设置生命周期、托盘跨线程封送与资源释放、`ApplicationItem` GDI+ 文件锁泄漏、XAML/主题一致性、构建脚本与本地化细节，清理多余的已跟踪临时文件，并新增 **18 项回归测试**（`Process.*` 与 `AuditFix.*`，总计 **328 项**）。
+
+本版具体结果与限制见[1.11.3 发布验证记录](docs/verification/2026-12-26-release-1.11.3.md)。**界面布局较 1.11.2 未变**，下方仍展示 1.11.2 演示截图；Windows 10、物理 HDR 硬件、跨显示器 DPI 切换及 `1.10.2` 完整端到端升级未在本轮实机认证。
 
 ## 1.11.2 的主要改进
 
@@ -101,10 +112,10 @@ AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行�
 .\Build.ps1
 
 # 生成新的自包含 x64/x86 压缩包，不覆盖已有同名产物
-.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.2
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.3
 ```
 
-执行 x86 回归需要 x86 .NET 10 Desktop Runtime；只检查编译可加 `-BuildOnly`。旧全量验证曾在 `Fluent.ActionEditor` 的前台窗口句柄断言处失败，构建成功不代表回归测试全部通过；本版具体结果与限制见[1.11.2 发布验证记录](docs/verification/2026-09-10-release-1.11.2.md)。测试使用隔离窗口与替身设备，不应执行真实用户动作。
+执行 x86 回归需要 x86 .NET 10 Desktop Runtime；只检查编译可加 `-BuildOnly`。交互式桌面验证中可能触发既有的 `Fluent.ActionEditor` 前台窗口句柄断言，构建成功不代表回归测试全部通过；本版具体结果与限制见[1.11.3 发布验证记录](docs/verification/2026-12-26-release-1.11.3.md)。测试使用隔离窗口与替身设备，不应执行真实用户动作。
 
 ## 许可证
 

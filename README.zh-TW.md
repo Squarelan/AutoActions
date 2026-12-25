@@ -10,12 +10,12 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 
 ## 下載與使用
 
-從 [1.11.2 發行頁面](https://github.com/Squarelan/AutoActions/releases/tag/1.11.2)下載 **1.11.2**：
+從 [1.11.3 發行頁面](https://github.com/Squarelan/AutoActions/releases/tag/1.11.3)下載 **1.11.3**：
 
 | 架構 | 自含式下載套件 |
 | --- | --- |
-| x64 | [Release_AutoActions_1.11.2_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x64.zip) |
-| x86 | [Release_AutoActions_1.11.2_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.2/Release_AutoActions_1.11.2_x86.zip) |
+| x64 | [Release_AutoActions_1.11.3_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.3/Release_AutoActions_1.11.3_x64.zip) |
+| x86 | [Release_AutoActions_1.11.3_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.3/Release_AutoActions_1.11.3_x86.zip) |
 
 兩種 ZIP 套件皆已包含所需執行階段，**使用發行版不必另行安裝 .NET**。
 
@@ -27,12 +27,23 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 
 升級前請**完全結束舊版，並備份整個安裝目錄**，包含 `UserSettings.json`。請保留設定、日誌、備份與自訂檔案。手動更新時，僅在 AutoActions 已停止執行的情況下，將新套件解壓縮至安裝目錄，並保留上述使用者檔案。
 
-- **從 1.11.0 或 1.11.1 升級：**支援透過圖形化更新程式進行程式內更新；若選擇此方式，請先完成備份，再重新開啟舊版啟動更新。
+- **從 1.11.0、1.11.1 或 1.11.2 升級：**支援透過圖形化更新程式進行程式內更新；若選擇此方式，請先完成備份，再重新開啟舊版啟動更新。
 - **從 1.10.2 升級：**首次更新仍由已安裝的舊版更新程式執行。它能讀取新套件的 **14 項精確檔名清理允許清單**，但此次更新**不具備**新版更新程式的交易式回復保護。
 - 清理僅針對已知的過時程式檔案，不會將所有未包含於新套件的檔案一律刪除；未知的設定、日誌與自訂檔案不會遭到全面掃除。
 - **尚未實際執行完整的 1.10.2 端對端升級流程。**相容性檢查並不代表能保證所有電腦皆可無損升級；確認新安裝正常前，請保留完整備份。
 
 詳見[歷史升級相容性分析及其限制](docs/verification/2026-09-08-upgrade-compatibility.md)與[精確檔名清理的後續記錄](docs/verification/2026-09-08-font-tray-upgrade.md)。前者包含清理清單為空時的歷史快照，並非目前套件的清理政策。
+
+## 1.11.3 改進
+
+**2026-12-26 維護與安全性修訂**以 **1.11.2** 為基礎，集中修復處理程序比對、底層互通、更新程式安全與穩定性問題：
+
+- **精確可執行檔路徑比對：**按需透過 `QueryFullProcessImageName` 查詢受監控處理程序的完整路徑，避免不同資料夾中同名 `.exe` 互相誤觸發設定檔；當路徑無法讀取（如反作弊/PPL）或設定為 `.lnk` 時平滑退回名稱比對。同時修正 `ApplicationFrameHost` 前景 UWP 視窗識別。
+- **原生 HDR、顯示器、音訊與圖示互通修復：**重寫 `HDRController.dll`（修正 Windows 11 24H2 組建編號 `26100`、`UseNewApi()` 呼叫、`QueryActiveDisplayConfig` 真實長度與目標篩選、`_GetColorDepth` 與記憶體洩漏）；恢復 `DEVMODEA` 156 位元組循序配置、Optimus/非 NVIDIA 容錯與執行緒安全 `DisplayManager`；修正 CoreAudio `IMMEndpoint` `[PreserveSig]`、`Blob`/`PropVariant` 配置、COM 釋放、AB-BA 死結與音量回呼重入；將 `IconHelper.SHFILEINFO` 修正為 `CharSet.Unicode` 以符合 `SHGetFileInfoW`，消除讀取圖示時約 340 位元組的堆疊緩衝區溢位與 x86 `AccessViolationException` 當機。
+- **更新程式安全強化與相依套件升級：**在初始請求與每次手動重新導向時強制 HTTPS 與受信任 GitHub 網域白名單（`github.com` / `*.githubusercontent.com`），加入閒置逾時、下載與解壓縮大小/項目上限、`QueryFullProcessImageName` PID 驗證、唯讀屬性清理與範圍受限的重解析點檢查。`Newtonsoft.Json` 由 `13.0.1` 升級至 `13.0.4`（修復 CVE-2024-21907，目前 0 項已知漏洞）。
+- **生命週期、介面與回歸測試：**修正 `FixAssignments` 無窮迴圈、背景服務/設定生命週期、系統匣跨執行緒封送與資源釋放、`ApplicationItem` GDI+ 檔案鎖定洩漏、XAML/佈景主題一致性、建置指令碼與在地化細節，移除多餘的已追蹤暫存檔，並新增 **18 項回歸測試**（`Process.*` 與 `AuditFix.*`，總計 **328 項**）。
+
+本版具體結果與限制請參閱[1.11.3 發行驗證記錄](docs/verification/2026-12-26-release-1.11.3.md)。**介面版面較 1.11.2 未變**，下方仍沿用 1.11.2 示範截圖；Windows 10、實體 HDR 硬體、多顯示器 DPI 切換及完整 `1.10.2` 端對端升級未在本輪實機認證。
 
 ## 1.11.2 改進
 
@@ -116,13 +127,13 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 
 ```powershell
 .\scripts\run_verification.ps1 -Platforms x64 -Configurations Release
-.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.2
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.3
 ```
 
 - 若使用其他**已安裝**的 C++ 工具鏈，請在 `Build.ps1` 命令加上 `-PlatformToolset`，例如 `-PlatformToolset v145`。
 - 發佈流程**拒絕覆寫輸出目錄中既有的套件**；若目標套件已存在，請改用其他輸出目錄。
 - 執行 **x86 測試**需要 **x86 .NET 10 Desktop Runtime**；若未安裝，可在 `run_verification.ps1` 加上 `-BuildOnly`，僅檢查編譯、不執行回歸測試。這項開發需求不適用於執行自含式 ZIP 發行版。
-- 建置成功不代表所有測試通過。舊全量驗證曾在 `Fluent.ActionEditor` 的前景視窗控制代碼斷言處失敗；實際驗證範圍與限制請參閱[1.11.2 驗證結果](docs/verification/2026-09-10-release-1.11.2.md)及[歷史升級相容性證據](docs/verification/2026-09-08-upgrade-compatibility.md)。
+- 建置成功不代表所有測試通過。互動式桌面驗證可能觸發既有的 `Fluent.ActionEditor` 前景視窗控制代碼斷言；實際驗證範圍與限制請參閱[1.11.3 驗證結果](docs/verification/2026-12-26-release-1.11.3.md)及[歷史升級相容性證據](docs/verification/2026-09-08-upgrade-compatibility.md)。
 
 ## 授權條款與變更告知
 
@@ -133,3 +144,4 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 - **2026-07-21：**Squarelan 新增簡體中文（`zh-Hans`）及繁體中文（`zh-Hant`）翻譯，包含 `ProjectLocales.zh-Hans.resx`、`ProjectLocales.zh-Hant.resx`、`Locale.zh-Hans.resx` 與 `Locale.zh-Hant.resx`，並在對應的 `.csproj` 檔案中註冊。GPL 授權全文（`LicenseContent`）未翻譯，仍回退使用英文。
 - **2026-09-09：**本分支納入 **1.11.1** 的 WPF 介面與穩定性修訂：精簡並對齊系統匣選單、視窗狀態儲存與失敗重試、原生視窗轉場支援、標題列按鈕回饋，以及更新的文件與截圖。應用程式仍採用 WPF + .NET 10 + WPF-UI 4.3.0。
 - **2026-09-10：** **1.11.2** 新增更新程式四語在地化、Windows 11 原生圓角、重複標題列修正、多尺寸圖示及啟動/升級圖片圓角，並更新文件與截圖。
+- **2026-12-26：** **1.11.3** 新增精確處理程序路徑比對、原生 `HDRController.dll`/顯示器/CoreAudio 互通修復、`SHFILEINFO` Unicode ABI 修正（解決 x86 堆疊損毀）、更新程式安全強化、`Newtonsoft.Json 13.0.4`（CVE-2024-21907）、背景服務/系統匣/介面穩定性修正，以及 18 項新回歸測試。

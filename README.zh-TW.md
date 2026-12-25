@@ -10,12 +10,12 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 
 ## 下載與使用
 
-從 [1.11.3 發行頁面](https://github.com/Squarelan/AutoActions/releases/tag/1.11.3)下載 **1.11.3**：
+從 [1.11.4 發行頁面](https://github.com/Squarelan/AutoActions/releases/tag/1.11.4)下載 **1.11.4**：
 
 | 架構 | 自含式下載套件 |
 | --- | --- |
-| x64 | [Release_AutoActions_1.11.3_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.3/Release_AutoActions_1.11.3_x64.zip) |
-| x86 | [Release_AutoActions_1.11.3_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.3/Release_AutoActions_1.11.3_x86.zip) |
+| x64 | [Release_AutoActions_1.11.4_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.4/Release_AutoActions_1.11.4_x64.zip) |
+| x86 | [Release_AutoActions_1.11.4_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.4/Release_AutoActions_1.11.4_x86.zip) |
 
 兩種 ZIP 套件皆已包含所需執行階段，**使用發行版不必另行安裝 .NET**。
 
@@ -27,12 +27,20 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 
 升級前請**完全結束舊版，並備份整個安裝目錄**，包含 `UserSettings.json`。請保留設定、日誌、備份與自訂檔案。手動更新時，僅在 AutoActions 已停止執行的情況下，將新套件解壓縮至安裝目錄，並保留上述使用者檔案。
 
-- **從 1.11.0、1.11.1 或 1.11.2 升級：**支援透過圖形化更新程式進行程式內更新；若選擇此方式，請先完成備份，再重新開啟舊版啟動更新。
+- **從 1.11.0、1.11.1、1.11.2 或 1.11.3 升級：**支援透過圖形化更新程式進行程式內更新；若選擇此方式，請先完成備份，再重新開啟舊版啟動更新。
 - **從 1.10.2 升級：**首次更新仍由已安裝的舊版更新程式執行。它能讀取新套件的 **14 項精確檔名清理允許清單**，但此次更新**不具備**新版更新程式的交易式回復保護。
 - 清理僅針對已知的過時程式檔案，不會將所有未包含於新套件的檔案一律刪除；未知的設定、日誌與自訂檔案不會遭到全面掃除。
 - **尚未實際執行完整的 1.10.2 端對端升級流程。**相容性檢查並不代表能保證所有電腦皆可無損升級；確認新安裝正常前，請保留完整備份。
 
 詳見[歷史升級相容性分析及其限制](docs/verification/2026-09-08-upgrade-compatibility.md)與[精確檔名清理的後續記錄](docs/verification/2026-09-08-font-tray-upgrade.md)。前者包含清理清單為空時的歷史快照，並非目前套件的清理政策。
+
+## 1.11.4 改進
+
+**2026-12-26 緊急修正**解決 **1.11.3** 引入的 WPF `DataBindEngine` 繫結回歸問題：
+
+- **恢復設定頁開關與下拉式選單顯示：**`1.11.3` 誤將 `DisplayManagerBase.GlobalAutoActions` 改為唯讀屬性，而 `MonitorManagerView.xaml` 的 `ToggleSwitch.IsChecked` 預設為 `TwoWay` 繫結，觸發例外中斷後續繫結佇列，導致設定頁顯示為空（既有 `UserSettings.json` 並未遺失）。本版恢復 `GlobalAutoActions` setter 轉發至 `SelectedHDR`，將 `MonitorManagerView.xaml` 與 `StatusView.xaml` 的唯讀開關改為 `Mode=OneWay`，並新增 `AuditFix.MonitorManagerAndSettingsBindingsSucceed`。
+
+本版驗證結果請參閱[1.11.4 發行驗證記錄](docs/verification/2026-12-26-release-1.11.4.md)。
 
 ## 1.11.3 改進
 
@@ -127,13 +135,13 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 
 ```powershell
 .\scripts\run_verification.ps1 -Platforms x64 -Configurations Release
-.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.3
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.4
 ```
 
 - 若使用其他**已安裝**的 C++ 工具鏈，請在 `Build.ps1` 命令加上 `-PlatformToolset`，例如 `-PlatformToolset v145`。
 - 發佈流程**拒絕覆寫輸出目錄中既有的套件**；若目標套件已存在，請改用其他輸出目錄。
 - 執行 **x86 測試**需要 **x86 .NET 10 Desktop Runtime**；若未安裝，可在 `run_verification.ps1` 加上 `-BuildOnly`，僅檢查編譯、不執行回歸測試。這項開發需求不適用於執行自含式 ZIP 發行版。
-- 建置成功不代表所有測試通過。互動式桌面驗證可能觸發既有的 `Fluent.ActionEditor` 前景視窗控制代碼斷言；實際驗證範圍與限制請參閱[1.11.3 驗證結果](docs/verification/2026-12-26-release-1.11.3.md)及[歷史升級相容性證據](docs/verification/2026-09-08-upgrade-compatibility.md)。
+- 建置成功不代表所有測試通過。互動式桌面驗證可能觸發既有的 `Fluent.ActionEditor` 前景視窗控制代碼斷言；實際驗證範圍與限制請參閱[1.11.4 驗證結果](docs/verification/2026-12-26-release-1.11.4.md)及[歷史升級相容性證據](docs/verification/2026-09-08-upgrade-compatibility.md)。
 
 ## 授權條款與變更告知
 
@@ -145,3 +153,4 @@ AutoActions 可在 **Windows 10/11** 上自動執行顯示器、音訊與程式�
 - **2026-09-09：**本分支納入 **1.11.1** 的 WPF 介面與穩定性修訂：精簡並對齊系統匣選單、視窗狀態儲存與失敗重試、原生視窗轉場支援、標題列按鈕回饋，以及更新的文件與截圖。應用程式仍採用 WPF + .NET 10 + WPF-UI 4.3.0。
 - **2026-09-10：** **1.11.2** 新增更新程式四語在地化、Windows 11 原生圓角、重複標題列修正、多尺寸圖示及啟動/升級圖片圓角，並更新文件與截圖。
 - **2026-12-26：** **1.11.3** 新增精確處理程序路徑比對、原生 `HDRController.dll`/顯示器/CoreAudio 互通修復、`SHFILEINFO` Unicode ABI 修正（解決 x86 堆疊損毀）、更新程式安全強化、`Newtonsoft.Json 13.0.4`（CVE-2024-21907）、背景服務/系統匣/介面穩定性修正，以及 18 項新回歸測試。
+- **2026-12-26：** **1.11.4** 修正 `1.11.3` 中 `GlobalAutoActions` 唯讀 `TwoWay` 繫結中斷設定頁顯示的問題，將唯讀開關改為 `Mode=OneWay`，並新增 `AuditFix.MonitorManagerAndSettingsBindingsSucceed`。

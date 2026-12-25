@@ -4,16 +4,16 @@
 
 AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行显示器、音频设备及程序动作。
 
-> 本仓库是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的中文化分支，由 Squarelan 维护。2026-07-21 新增简体中文（zh-Hans）和繁体中文（zh-Hant）界面资源；2026-09-09 的 1.11.1 更新托盘、窗口记忆与稳定性；2026-09-10 的 1.11.2 增加升级器四语、原生圆角、标题栏修复与图标/启动图改进；2026-12-26 的 1.11.3 修复同名进程误触发、原生 HDR/显示/音频及 x86 `SHFILEINFO` 互操作问题，加固升级器并将 `Newtonsoft.Json` 升至 `13.0.4`。原始版权 © Heiko Thome / Codectory，继续遵循 **GNU GPL v3**；许可证正文不翻译。
+> 本仓库是 [Codectory/AutoActions](https://github.com/Codectory/AutoActions) 的中文化分支，由 Squarelan 维护。2026-07-21 新增简体中文（zh-Hans）和繁体中文（zh-Hant）界面资源；2026-09-09 的 1.11.1 更新托盘、窗口记忆与稳定性；2026-09-10 的 1.11.2 增加升级器四语、原生圆角、标题栏修复与图标/启动图改进；2026-12-26 的 1.11.3 修复同名进程误触发、原生 HDR/显示/音频及 x86 `SHFILEINFO` 互操作问题，加固升级器并将 `Newtonsoft.Json` 升至 `13.0.4`；同日 1.11.4 紧急修复 `1.11.3` 中 `GlobalAutoActions` 只读绑定导致设置页开关与下拉框为空的问题。原始版权 © Heiko Thome / Codectory，继续遵循 **GNU GPL v3**；许可证正文不翻译。
 
 ## 下载与快速开始
 
-当前版本：**1.11.3**（[发布页](https://github.com/Squarelan/AutoActions/releases/tag/1.11.3)）。
+当前版本：**1.11.4**（[发布页](https://github.com/Squarelan/AutoActions/releases/tag/1.11.4)）。
 
 | 系统 | 下载 |
 | --- | --- |
-| 64 位 Windows（推荐） | [Release_AutoActions_1.11.3_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.3/Release_AutoActions_1.11.3_x64.zip) |
-| 32 位 Windows | [Release_AutoActions_1.11.3_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.3/Release_AutoActions_1.11.3_x86.zip) |
+| 64 位 Windows（推荐） | [Release_AutoActions_1.11.4_x64.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.4/Release_AutoActions_1.11.4_x64.zip) |
+| 32 位 Windows | [Release_AutoActions_1.11.4_x86.zip](https://github.com/Squarelan/AutoActions/releases/download/1.11.4/Release_AutoActions_1.11.4_x86.zip) |
 
 - 面向 **Windows 10 / 11**；压缩包自带 **.NET 10 Windows Desktop Runtime**，无需额外安装 .NET。
 - 解压到有写入权限的目录，运行 `AutoActions.exe`，然后建立配置、添加应用并分配配置。
@@ -22,9 +22,17 @@ AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行�
 
 ### 从旧版本升级
 
-1.11.0 / 1.11.1 / 1.11.2 可通过程序内检查更新获取本版。**从 1.10.2 首次升级请先完整备份**：第一次仍由旧版本自带的升级器执行，不会中途变成新版图形界面，也没有新版事务回滚保障。
+1.11.0 / 1.11.1 / 1.11.2 / 1.11.3 可通过程序内检查更新获取本版。**从 1.10.2 首次升级请先完整备份**：第一次仍由旧版本自带的升级器执行，不会中途变成新版图形界面，也没有新版事务回滚保障。
 
 新包中的 `UpdateData.json` 包含 14 项精确旧文件清理名单，不是按“新包中不存在”删除所有未知文件；配置、日志、备份与自定义文件保留。旧升级器完整端到端尚未实跑，不能保证所有机器和网络环境都无差异，详见[升级兼容性说明](docs/verification/2026-09-08-upgrade-compatibility.md)。
+
+## 1.11.4 的主要改进
+
+**2026-12-26 紧急修复**解决 **1.11.3** 引入的 WPF `DataBindEngine` 绑定回归：
+
+- **恢复设置页开关与下拉框显示**：`1.11.3` 误将 `DisplayManagerBase.GlobalAutoActions` 改为只读属性，而 `MonitorManagerView.xaml` 的 `ToggleSwitch.IsChecked` 默认使用 `TwoWay` 绑定，触发异常中断了后续绑定队列，导致设置页显示为空（用户的 `UserSettings.json` 并未丢失）。本版恢复 `GlobalAutoActions` setter 转发至 `SelectedHDR`，将 `MonitorManagerView.xaml` 与 `StatusView.xaml` 的只读开关改为 `Mode=OneWay`，并新增 `AuditFix.MonitorManagerAndSettingsBindingsSucceed`。
+
+本版验证结果见[1.11.4 发布验证记录](docs/verification/2026-12-26-release-1.11.4.md)。
 
 ## 1.11.3 的主要改进
 
@@ -112,10 +120,10 @@ AutoActions 根据应用程序的启动、关闭和焦点变化，自动执行�
 .\Build.ps1
 
 # 生成新的自包含 x64/x86 压缩包，不覆盖已有同名产物
-.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.3
+.\Build.ps1 -Publish -Platforms x64,x86 -OutputRoot .\Releases\1.11.4
 ```
 
-执行 x86 回归需要 x86 .NET 10 Desktop Runtime；只检查编译可加 `-BuildOnly`。交互式桌面验证中可能触发既有的 `Fluent.ActionEditor` 前台窗口句柄断言，构建成功不代表回归测试全部通过；本版具体结果与限制见[1.11.3 发布验证记录](docs/verification/2026-12-26-release-1.11.3.md)。测试使用隔离窗口与替身设备，不应执行真实用户动作。
+执行 x86 回归需要 x86 .NET 10 Desktop Runtime；只检查编译可加 `-BuildOnly`。交互式桌面验证中可能触发既有的 `Fluent.ActionEditor` 前台窗口句柄断言，构建成功不代表回归测试全部通过；本版具体结果与限制见[1.11.4 发布验证记录](docs/verification/2026-12-26-release-1.11.4.md)。测试使用隔离窗口与替身设备，不应执行真实用户动作。
 
 ## 许可证
 
